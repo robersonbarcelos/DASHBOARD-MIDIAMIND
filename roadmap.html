@@ -102,6 +102,14 @@
       <div class="card-top"><span class="dot g"></span><span class="card-title">Compartilhar por link sem login</span><span class="effort">—</span></div>
       <div class="card-body">Já é assim hoje — qualquer link do Vercel abre direto, sem senha nem conta.</div>
     </div>
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Referência de métricas de anúncios (aba Meta Ads)</span><span class="effort">—</span></div>
+      <div class="card-body">As 9 métricas que o <span class="mono">meta-ads-ratos</span> sabe calcular (CTR, CPC, CPM, Frequência, Custo/mensagem, CPL, CPA, ROAS, Custo/instalação), com fórmula, direção saudável, e quais se aplicam à Servitec hoje — direto na aba Meta Ads do dashboard.</div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Servitec registrada em <span class="mono">contas.yaml</span></span><span class="effort">—</span></div>
+      <div class="card-body">Achado: o cliente nunca tinha sido cadastrado no arquivo de contas do <span class="mono">meta-ads-ratos</span> — o dado do dashboard vinha de coleta manual, não do motor automatizado. Corrigido (page_id descoberto via Graph API). <span class="mono">limiares.yaml</span> segue pendente — falta decidir com o cliente a meta numérica por KPI.</div>
+    </div>
   </div>
 
   <!-- FASE 1 -->
@@ -152,6 +160,22 @@
       <div class="req"><span>Supabase (tabela clientes)</span><span>Vercel Function</span><span>Seletor de métricas por rede</span></div>
       <div class="dep"><b>Depende de:</b> modelo "item de trabalho".</div>
     </div>
+
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Perfil do Cliente — Identidade, Contrato, Concorrentes e Linha Editorial</span><span class="effort">baixo-médio</span></div>
+      <div class="card-body">
+        Sub-abas dentro do perfil de cada cliente, juntando o que já existe com o que falta criar:
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li><b>Identidade</b> — já existe: <span class="mono">CLAUDE.md</span> / <span class="mono">brand-spec.md</span> / <span class="mono">visual-system.md</span> de cada cliente no Master Social Design System. Falta só <i>expor</i> isso lendo direto no dashboard, não recriar do zero.</li>
+          <li><b>Memória do cliente</b> (histórico de decisões, "o que já testamos", correções recorrentes) — <i>novo</i>: hoje só existe espalhado em <span class="mono">aprendizados.md</span> por skill, não por cliente. Precisa de 1 tabela própria.</li>
+          <li><b>Contrato</b> (valor, vencimento, escopo mensal: ex. 12 posts + 4 reels + tráfego) — <i>novo</i>, não existe em lugar nenhum hoje. É a peça que alimenta a barra "escopo do mês" do Mapa de Clientes.</li>
+          <li><b>Lista de concorrentes + inspirações</b> — <i>novo</i>: lista manual (handles, links, prints de referência) por cliente. Não é a "Análise de Concorrente" automatizada (essa continua bloqueada) — é só um repositório de referência organizado, sem puxar métrica de ninguém.</li>
+          <li><b>Linhas editoriais aprovadas</b> — <i>novo</i>: hoje os pilares/tom de voz aprovados vivem soltos dentro do <span class="mono">CLAUDE.md</span> de alguns clientes (ex: intus-hub-brand). Precisa virar uma lista estruturada e visível — "esses são os ângulos que o cliente já aprovou usar, esses foram recusados".</li>
+        </ul>
+      </div>
+      <div class="req"><span>Supabase (4 tabelas novas)</span><span>Vercel Function (ler MD do Master)</span></div>
+      <div class="dep">Sem dependência de "item de trabalho" — pode ser construído em paralelo à fase 2.</div>
+    </div>
   </div>
 
   <!-- FASE 3 -->
@@ -162,9 +186,9 @@
     </div>
 
     <div class="card">
-      <div class="card-top"><span class="dot g"></span><span class="card-title">Tela "Hoje"</span><span class="effort">baixo-médio</span></div>
-      <div class="card-body">O que precisa ser feito hoje, somando todos os clientes, + alertas (aprovação parada 48h, pagamento vencido, campanha sem dado há 3 dias).</div>
-      <div class="req"><span>Supabase (query)</span></div>
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Tela "Hoje / Minhas Tarefas"</span><span class="effort">baixo-médio</span></div>
+      <div class="card-body">Tudo que você tem pra fazer, somando todos os clientes, com filtro de período (Hoje / Esta semana / Este mês) — não só o dia. Mesma lista, só reagrupada por data. + alertas (aprovação parada 48h, pagamento vencido, campanha sem dado há 3 dias).</div>
+      <div class="req"><span>Supabase (query)</span><span>Filtro de período (pills dia/semana/mês)</span></div>
       <div class="dep"><b>Depende de:</b> modelo "item de trabalho".</div>
     </div>
 
