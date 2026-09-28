@@ -119,6 +119,18 @@
   .rank-meta b{color:var(--ink); font-weight:700;}
   .rank-menu{color:var(--muted-2); font-size:16px; flex:none; padding:0 4px; opacity:.6;}
 
+  .posts-filters{display:flex; flex-wrap:wrap; gap:22px; margin:14px 0 18px; padding-bottom:16px; border-bottom:1px solid var(--line);}
+  .filter-group{display:flex; flex-direction:column; gap:8px;}
+  .filter-label{font-size:10px; font-weight:800; letter-spacing:.05em; color:var(--muted-2);}
+  .pills{display:flex; gap:6px; flex-wrap:wrap;}
+  .pill-btn{background:var(--panel-2); border:1px solid var(--line); color:var(--muted); font-size:11.5px; font-weight:700; padding:6px 13px; border-radius:20px; cursor:pointer; transition:.15s; font-family:inherit;}
+  .pill-btn:hover:not(:disabled){color:var(--ink); border-color:var(--muted);}
+  .pill-btn.active{background:var(--purple); color:#fff; border-color:var(--purple);}
+  .pill-btn:disabled{opacity:.35; cursor:not-allowed;}
+  .tbl th[data-sortcol]{cursor:pointer; user-select:none;}
+  .tbl th[data-sortcol]:hover{color:var(--ink);}
+  .tbl th.sort-active{color:var(--purple);}
+
   .type-chip{display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700;}
   .type-dot{width:7px; height:7px; border-radius:2px;}
   .type-dot.img{background:var(--blue);} .type-dot.car{background:var(--purple);} .type-dot.reel{background:var(--orange);}
@@ -431,26 +443,76 @@
 
       <div class="section">
         <div class="card">
-          <h2>📋 Painel de posts <span class="accent">12 posts no período</span></h2>
+          <h2>📋 Painel de Posts <span class="accent" id="postsCount">12 posts no período</span></h2>
+
+          <div class="posts-filters">
+            <div class="filter-group">
+              <div class="filter-label">PERÍODO</div>
+              <div class="pills">
+                <button class="pill-btn active" disabled>Tudo (12 posts)</button>
+                <button class="pill-btn" disabled title="Só coletamos os últimos 12 posts até agora — ainda não dá pra recortar por período menor">30 dias</button>
+                <button class="pill-btn" disabled title="Precisaria de coleta histórica maior via API">90 dias</button>
+              </div>
+            </div>
+            <div class="filter-group">
+              <div class="filter-label">ORDENAR</div>
+              <div class="pills" id="sortPills">
+                <button class="pill-btn active" data-sort="alcance">Alcance</button>
+                <button class="pill-btn" data-sort="interacoes">Interações</button>
+                <button class="pill-btn" data-sort="likes">Likes</button>
+                <button class="pill-btn" data-sort="comentarios">Comentários</button>
+                <button class="pill-btn" data-sort="shares">Shares</button>
+                <button class="pill-btn" data-sort="saves">Saves</button>
+                <button class="pill-btn" data-sort="data">Recentes</button>
+              </div>
+            </div>
+            <div class="filter-group">
+              <div class="filter-label">TIPO</div>
+              <div class="pills" id="typePills">
+                <button class="pill-btn active" data-type="todos">Todos</button>
+                <button class="pill-btn" data-type="reel">Reels</button>
+                <button class="pill-btn" data-type="car">Carrosséis</button>
+                <button class="pill-btn" data-type="img">Feed</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid g5" style="margin-bottom:18px;">
+            <div class="kpi"><div class="l">Posts</div><div class="v mono" id="sumPosts">12</div></div>
+            <div class="kpi"><div class="l">Alcance total</div><div class="v mono" id="sumAlcance">1.528</div></div>
+            <div class="kpi"><div class="l">Interações</div><div class="v mono" id="sumInteracoes">93</div></div>
+            <div class="kpi"><div class="l">Likes</div><div class="v mono" id="sumLikes">59</div></div>
+            <div class="kpi"><div class="l">Shares</div><div class="v mono" id="sumShares">11</div></div>
+          </div>
+
           <div class="tbl-wrap">
-            <table class="tbl">
-              <thead><tr><th>Data</th><th>Tipo</th><th>Legenda</th><th>Alcance</th><th>Interações</th><th>Likes</th><th>Coments</th><th>Saves</th><th>Shares</th></tr></thead>
+            <table class="tbl" id="postsTable">
+              <thead><tr>
+                <th data-sortcol="data">Data</th><th>Tipo</th><th>Legenda</th>
+                <th data-sortcol="alcance" class="sort-active">Alcance</th>
+                <th data-sortcol="interacoes">Interações</th>
+                <th data-sortcol="likes">Likes</th>
+                <th data-sortcol="comentarios">Coments</th>
+                <th data-sortcol="saves">Saves</th>
+                <th data-sortcol="shares">Shares</th>
+              </tr></thead>
               <tbody>
-                <tr><td class="mono">25/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">DeWalt DCD7781D2 — kit R$1.034,90</span></td><td class="mono">60</td><td class="mono">6</td><td class="mono">3</td><td class="mono">0</td><td class="mono">0</td><td class="mono">1</td></tr>
-                <tr><td class="mono">25/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">Spotcheck + gatilho aplicador grátis</span></td><td class="mono">29</td><td class="mono">8</td><td class="mono">4</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td></tr>
-                <tr><td class="mono">23/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">Dia do Soldador</span></td><td class="mono">80</td><td class="mono">6</td><td class="mono">4</td><td class="mono">0</td><td class="mono">0</td><td class="mono">1</td></tr>
-                <tr><td class="mono">23/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">Dia do Técnico Industrial</span></td><td class="mono">34</td><td class="mono">8</td><td class="mono">4</td><td class="mono">2</td><td class="mono">0</td><td class="mono">0</td></tr>
-                <tr><td class="mono">16/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">Spotcheck SKL-WP2 R$74,50</span></td><td class="mono">114</td><td class="mono">4</td><td class="mono">3</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td></tr>
-                <tr><td class="mono">15/09</td><td><span class="type-chip"><span class="type-dot car"></span>Carrossel</span></td><td><span class="caption-cell">Dia do Cliente — 5 produtos</span></td><td class="mono">368</td><td class="mono">15</td><td class="mono">11</td><td class="mono">0</td><td class="mono">0</td><td class="mono">3</td></tr>
-                <tr><td class="mono">11/09</td><td><span class="type-chip"><span class="type-dot car"></span>Carrossel</span></td><td><span class="caption-cell">Carrossel institucional</span></td><td class="mono">206</td><td class="mono">4</td><td class="mono">2</td><td class="mono">0</td><td class="mono">0</td><td class="mono">1</td></tr>
-                <tr><td class="mono">11/09</td><td><span class="type-chip"><span class="type-dot reel"></span>Reel</span></td><td><span class="caption-cell">Reel institucional</span></td><td class="mono">171</td><td class="mono">5</td><td class="mono">3</td><td class="mono">0</td><td class="mono">0</td><td class="mono">1</td></tr>
-                <tr><td class="mono">10/09</td><td><span class="type-chip"><span class="type-dot car"></span>Carrossel</span></td><td><span class="caption-cell">Carrossel de ofertas</span></td><td class="mono">43</td><td class="mono">10</td><td class="mono">8</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td></tr>
-                <tr><td class="mono">07/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">Post 07/09</span></td><td class="mono">211</td><td class="mono">10</td><td class="mono">5</td><td class="mono">1</td><td class="mono">0</td><td class="mono">3</td></tr>
-                <tr><td class="mono">04/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">Post 04/09</span></td><td class="mono">171</td><td class="mono">9</td><td class="mono">6</td><td class="mono">0</td><td class="mono">1</td><td class="mono">1</td></tr>
-                <tr><td class="mono">03/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">Post 03/09</span></td><td class="mono">41</td><td class="mono">8</td><td class="mono">6</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td></tr>
+                <tr data-type="car" data-date="2026-09-15" data-alcance="368" data-interacoes="15" data-likes="11" data-comentarios="0" data-saves="0" data-shares="3"><td class="mono">15/09</td><td><span class="type-chip"><span class="type-dot car"></span>Carrossel</span></td><td><span class="caption-cell">Dia do Cliente — 5 produtos</span></td><td class="mono">368</td><td class="mono">15</td><td class="mono">11</td><td class="mono">0</td><td class="mono">0</td><td class="mono">3</td></tr>
+                <tr data-type="img" data-date="2026-09-07" data-alcance="211" data-interacoes="10" data-likes="5" data-comentarios="1" data-saves="0" data-shares="3"><td class="mono">07/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">Post 07/09</span></td><td class="mono">211</td><td class="mono">10</td><td class="mono">5</td><td class="mono">1</td><td class="mono">0</td><td class="mono">3</td></tr>
+                <tr data-type="car" data-date="2026-09-11" data-alcance="206" data-interacoes="4" data-likes="2" data-comentarios="0" data-saves="0" data-shares="1"><td class="mono">11/09</td><td><span class="type-chip"><span class="type-dot car"></span>Carrossel</span></td><td><span class="caption-cell">Carrossel institucional</span></td><td class="mono">206</td><td class="mono">4</td><td class="mono">2</td><td class="mono">0</td><td class="mono">0</td><td class="mono">1</td></tr>
+                <tr data-type="reel" data-date="2026-09-11" data-alcance="171" data-interacoes="5" data-likes="3" data-comentarios="0" data-saves="0" data-shares="1"><td class="mono">11/09</td><td><span class="type-chip"><span class="type-dot reel"></span>Reel</span></td><td><span class="caption-cell">Reel institucional</span></td><td class="mono">171</td><td class="mono">5</td><td class="mono">3</td><td class="mono">0</td><td class="mono">0</td><td class="mono">1</td></tr>
+                <tr data-type="img" data-date="2026-09-04" data-alcance="171" data-interacoes="9" data-likes="6" data-comentarios="0" data-saves="1" data-shares="1"><td class="mono">04/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">Post 04/09</span></td><td class="mono">171</td><td class="mono">9</td><td class="mono">6</td><td class="mono">0</td><td class="mono">1</td><td class="mono">1</td></tr>
+                <tr data-type="img" data-date="2026-09-16" data-alcance="114" data-interacoes="4" data-likes="3" data-comentarios="0" data-saves="0" data-shares="0"><td class="mono">16/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">Spotcheck SKL-WP2 R$74,50</span></td><td class="mono">114</td><td class="mono">4</td><td class="mono">3</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td></tr>
+                <tr data-type="img" data-date="2026-09-23" data-alcance="80" data-interacoes="6" data-likes="4" data-comentarios="0" data-saves="0" data-shares="1"><td class="mono">23/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">Dia do Soldador</span></td><td class="mono">80</td><td class="mono">6</td><td class="mono">4</td><td class="mono">0</td><td class="mono">0</td><td class="mono">1</td></tr>
+                <tr data-type="img" data-date="2026-09-25" data-alcance="60" data-interacoes="6" data-likes="3" data-comentarios="0" data-saves="0" data-shares="1"><td class="mono">25/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">DeWalt DCD7781D2 — kit R$1.034,90</span></td><td class="mono">60</td><td class="mono">6</td><td class="mono">3</td><td class="mono">0</td><td class="mono">0</td><td class="mono">1</td></tr>
+                <tr data-type="car" data-date="2026-09-10" data-alcance="43" data-interacoes="10" data-likes="8" data-comentarios="0" data-saves="0" data-shares="0"><td class="mono">10/09</td><td><span class="type-chip"><span class="type-dot car"></span>Carrossel</span></td><td><span class="caption-cell">Carrossel de ofertas</span></td><td class="mono">43</td><td class="mono">10</td><td class="mono">8</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td></tr>
+                <tr data-type="img" data-date="2026-09-03" data-alcance="41" data-interacoes="8" data-likes="6" data-comentarios="0" data-saves="0" data-shares="0"><td class="mono">03/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">Post 03/09</span></td><td class="mono">41</td><td class="mono">8</td><td class="mono">6</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td></tr>
+                <tr data-type="img" data-date="2026-09-23" data-alcance="34" data-interacoes="8" data-likes="4" data-comentarios="2" data-saves="0" data-shares="0"><td class="mono">23/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">Dia do Técnico Industrial</span></td><td class="mono">34</td><td class="mono">8</td><td class="mono">4</td><td class="mono">2</td><td class="mono">0</td><td class="mono">0</td></tr>
+                <tr data-type="img" data-date="2026-09-25" data-alcance="29" data-interacoes="8" data-likes="4" data-comentarios="0" data-saves="0" data-shares="0"><td class="mono">25/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">Spotcheck + gatilho aplicador grátis</span></td><td class="mono">29</td><td class="mono">8</td><td class="mono">4</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td></tr>
               </tbody>
             </table>
           </div>
+          <div class="note">Ordenar e filtrar por tipo funcionam de verdade (clique nos botões ou no cabeçalho da coluna). Filtro de período é decorativo por enquanto — só coletamos esses 12 posts mais recentes, não o histórico completo (185 posts na conta). Sem colunas "Score" e "Seguid." de propósito: Score não tinha valor pra maioria dos posts na referência, e ganho de seguidor é métrica de conta, não de post.</div>
         </div>
       </div>
 
@@ -528,6 +590,63 @@
   }
   tabButtons.forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.view); }); });
   railButtons.forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.view); }); });
+
+  // Painel de Posts — sort + filtro por tipo (funcional, sobre os 12 posts reais)
+  var postsTable = document.getElementById('postsTable');
+  if (postsTable) {
+    var tbody = postsTable.querySelector('tbody');
+    var sortPills = document.querySelectorAll('#sortPills .pill-btn');
+    var typePills = document.querySelectorAll('#typePills .pill-btn');
+    var sortHeaders = postsTable.querySelectorAll('th[data-sortcol]');
+    var currentSort = 'alcance';
+    var currentType = 'todos';
+    var countEl = document.getElementById('postsCount');
+
+    function applySort(key){
+      var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+      rows.sort(function(a, b){
+        if (key === 'data') return b.dataset.date.localeCompare(a.dataset.date);
+        return parseFloat(b.dataset[key]) - parseFloat(a.dataset[key]);
+      });
+      rows.forEach(function(r){ tbody.appendChild(r); });
+    }
+    function applyFilter(type){
+      var rows = tbody.querySelectorAll('tr');
+      var visible = 0;
+      rows.forEach(function(r){
+        var show = (type === 'todos' || r.dataset.type === type);
+        r.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      if (countEl) countEl.textContent = visible + (visible === 1 ? ' post no período' : ' posts no período');
+    }
+    sortPills.forEach(function(b){
+      b.addEventListener('click', function(){
+        sortPills.forEach(function(x){ x.classList.remove('active'); });
+        b.classList.add('active');
+        currentSort = b.dataset.sort;
+        sortHeaders.forEach(function(h){ h.classList.toggle('sort-active', h.dataset.sortcol === currentSort); });
+        applySort(currentSort);
+      });
+    });
+    sortHeaders.forEach(function(h){
+      h.addEventListener('click', function(){
+        var key = h.dataset.sortcol;
+        sortPills.forEach(function(x){ x.classList.toggle('active', x.dataset.sort === key); });
+        sortHeaders.forEach(function(x){ x.classList.toggle('sort-active', x === h); });
+        currentSort = key;
+        applySort(currentSort);
+      });
+    });
+    typePills.forEach(function(b){
+      b.addEventListener('click', function(){
+        typePills.forEach(function(x){ x.classList.remove('active'); });
+        b.classList.add('active');
+        currentType = b.dataset.type;
+        applyFilter(currentType);
+      });
+    });
+  }
 
 })();
 </script>
