@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roadmap — Dashboard de Ads &amp; Social Media</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+  :root{
+    color-scheme: dark;
+    --bg: oklch(17% 0.02 265);
+    --panel: oklch(21% 0.022 265);
+    --panel-2: oklch(24% 0.024 265);
+    --line: oklch(30% 0.02 265);
+    --ink: oklch(93% 0.01 265);
+    --muted: oklch(65% 0.02 265);
+    --muted-2: oklch(52% 0.02 265);
+
+    --blue: oklch(62% 0.17 258);
+    --green: oklch(68% 0.15 155);
+    --purple: oklch(60% 0.17 300);
+    --orange: oklch(72% 0.15 65);
+    --red: oklch(62% 0.19 25);
+    --yellow: oklch(80% 0.15 95);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    font-size:13.5px; line-height:1.5;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums;}
+  a{color:var(--blue);}
+  main{max-width:980px; margin:0 auto; padding:28px 20px 60px;}
+
+  header.top{display:flex; align-items:center; gap:12px; margin-bottom:6px;}
+  header.top .logo{width:34px; height:34px; border-radius:9px; background:var(--purple); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; flex:none;}
+  header.top h1{font-size:19px; font-weight:800; margin:0;}
+  header.top p{margin:2px 0 0; color:var(--muted); font-size:12.5px;}
+  .backlink{font-size:12px; color:var(--muted); text-decoration:none; margin-left:auto;}
+  .backlink:hover{color:var(--ink);}
+
+  .legend{display:flex; gap:16px; flex-wrap:wrap; margin:18px 0 26px; padding:14px 16px; background:var(--panel); border:1px solid var(--line); border-radius:10px;}
+  .legend .it{display:flex; align-items:center; gap:7px; font-size:12px; color:var(--muted);}
+  .dot{width:9px; height:9px; border-radius:50%; flex:none;}
+  .dot.g{background:var(--green);} .dot.y{background:var(--yellow);} .dot.r{background:var(--red);}
+
+  .phase{margin-bottom:28px;}
+  .phase-head{display:flex; align-items:baseline; gap:10px; margin-bottom:10px;}
+  .phase-num{width:26px; height:26px; border-radius:50%; background:var(--panel-2); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px; color:var(--muted); flex:none;}
+  .phase-head h2{font-size:15px; font-weight:800; margin:0;}
+  .phase-head .tag{font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:20px; margin-left:auto;}
+  .tag.done{background:oklch(30% 0.06 155); color:var(--green);}
+  .tag.next{background:oklch(30% 0.07 300); color:var(--purple);}
+
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:10px;}
+  .card-top{display:flex; align-items:flex-start; gap:12px;}
+  .card-top .dot{margin-top:5px;}
+  .card-title{font-size:13.5px; font-weight:700; flex:1;}
+  .effort{font-size:10.5px; font-weight:700; color:var(--muted-2); white-space:nowrap; flex:none; font-family:'IBM Plex Mono',monospace;}
+  .card-body{margin:10px 0 0 21px; color:var(--muted); font-size:12.5px;}
+  .req{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;}
+  .req span{background:var(--panel-2); border:1px solid var(--line); border-radius:6px; padding:3px 9px; font-size:11px; color:var(--muted); font-family:'IBM Plex Mono',monospace;}
+  .dep{margin-top:8px; font-size:11.5px; color:var(--muted-2);}
+  .dep b{color:var(--muted);}
+
+  .blocked{background:oklch(20% 0.03 25); border-color:oklch(35% 0.08 25);}
+  .blocked .card-title{color:oklch(80% 0.1 25);}
+
+  footer{margin-top:40px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted-2); font-size:11.5px;}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="logo">SR</div>
+    <div>
+      <h1>🗺️ Roadmap — Dashboard de Ads &amp; Social Media</h1>
+      <p>Sequência por facilidade de implementação · atualizado 28/set/2026</p>
+    </div>
+    <a class="backlink" href="/dashboard-servitec.html">← voltar pro dashboard</a>
+  </header>
+
+  <div class="legend">
+    <span class="it"><i class="dot g"></i> Vercel + GitHub + Supabase bastam</span>
+    <span class="it"><i class="dot y"></i> Precisa de 1 conta externa gratuita a mais (Telegram/SMTP)</span>
+    <span class="it"><i class="dot r"></i> Bloqueado — nenhuma stack resolve sozinha</span>
+  </div>
+
+  <!-- FASE 0 -->
+  <div class="phase">
+    <div class="phase-head">
+      <div class="phase-num">0</div>
+      <h2>Já feito</h2>
+      <span class="tag done">CONCLUÍDO</span>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Analytics real da Servitec (Instagram + Meta Ads)</span><span class="effort">—</span></div>
+      <div class="card-body">dashboard-servitec.html publicado no Vercel, com 50 posts reais via Graph API, Top 10, painel filtrável, campanhas de Meta Ads.</div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Compartilhar por link sem login</span><span class="effort">—</span></div>
+      <div class="card-body">Já é assim hoje — qualquer link do Vercel abre direto, sem senha nem conta.</div>
+    </div>
+  </div>
+
+  <!-- FASE 1 -->
+  <div class="phase">
+    <div class="phase-head">
+      <div class="phase-num">1</div>
+      <h2>Mais fácil — lógica já existe, só falta expor</h2>
+      <span class="tag next">PRÓXIMO PASSO SUGERIDO</span>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><span class="dot y"></span><span class="card-title">Indicador → Meta → Alerta com aviso no Telegram</span><span class="effort">baixo</span></div>
+      <div class="card-body">O motor de decisão já existe (<span class="mono">meta-performance-analyzer</span> + <span class="mono">limiares.yaml</span>). Falta só: rodar via Vercel Function (token seguro), gravar snapshot no Supabase, e disparar aviso quando sair da meta. Padrão de referência (Reportei Controle): 3 passos — escolher indicador → definir meta → receber alerta — com painel próprio por meta (botões "Nova meta" / "Configuração dos alertas" / "Compartilhar") e um <b>painel de visão geral</b> comparando as metas de todos os clientes lado a lado — essa parte de "visão geral" é basicamente o cartão de Mapa de Clientes da fase 2, então as duas peças se alimentam da mesma tabela.</div>
+      <div class="req"><span>Vercel Function</span><span>Supabase (tabela metas + alertas)</span><span>Bot Telegram (grátis)</span></div>
+      <div class="dep">Sem dependência de outra fase.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">KPI manual + import de CSV</span><span class="effort">baixo</span></div>
+      <div class="card-body">Campo numérico que você mesmo preenche quando não vem de API (ex: dado de outra rede) + botão de importar CSV.</div>
+      <div class="req"><span>Supabase (1 tabela)</span><span>Formulário HTML</span></div>
+      <div class="dep">Sem dependência de outra fase.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Gráfico certo por métrica (convenção visual)</span><span class="effort">contínuo</span></div>
+      <div class="card-body">Não é uma entrega isolada — é uma regra de design (pizza=tipo de conteúdo, linha=tendência, gauge=meta vs. real, tabela=post a post) que já passo a aplicar em toda tela nova a partir de agora.</div>
+    </div>
+  </div>
+
+  <!-- FASE 2 -->
+  <div class="phase">
+    <div class="phase-head">
+      <div class="phase-num">2</div>
+      <h2>Fundação de dados — pré-requisito das próximas telas</h2>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Modelo "item de trabalho" no Supabase</span><span class="effort">médio</span></div>
+      <div class="card-body">A peça central do plano v2: 1 tabela única (post | tarefa | reunião | pagamento | automação) com <span class="mono">cliente, tipo, status, data, responsável, custo</span>. Calendário, Kanban de aprovação e tela "Hoje" viram só filtros diferentes dessa mesma tabela.</div>
+      <div class="req"><span>Supabase (schema)</span></div>
+      <div class="dep">Sem essa peça, as fases 3 e 4 não têm onde guardar estado.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Mapa de clientes</span><span class="effort">médio</span></div>
+      <div class="card-body">1 card por cliente: saúde (verde/amarelo/vermelho), escopo do mês entregue (ex: 8 de 12 posts), próximo pagamento, próxima reunião.</div>
+      <div class="req"><span>Supabase (tabela clientes)</span><span>Vercel Function</span></div>
+      <div class="dep"><b>Depende de:</b> modelo "item de trabalho".</div>
+    </div>
+  </div>
+
+  <!-- FASE 3 -->
+  <div class="phase">
+    <div class="phase-head">
+      <div class="phase-num">3</div>
+      <h2>Telas operacionais — reaproveitam a fundação da fase 2</h2>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Tela "Hoje"</span><span class="effort">baixo-médio</span></div>
+      <div class="card-body">O que precisa ser feito hoje, somando todos os clientes, + alertas (aprovação parada 48h, pagamento vencido, campanha sem dado há 3 dias).</div>
+      <div class="req"><span>Supabase (query)</span></div>
+      <div class="dep"><b>Depende de:</b> modelo "item de trabalho".</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Calendário unificado</span><span class="effort">médio</span></div>
+      <div class="card-body">Grid mensal estilo mLabs — bolinha colorida por rede + ✓ de status em cada dia, filtro por Status/Canal/Data, preview do post ao clicar.</div>
+      <div class="req"><span>Supabase (query)</span><span>UI de calendário</span></div>
+      <div class="dep"><b>Depende de:</b> modelo "item de trabalho".</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><span class="dot y"></span><span class="card-title">Aprovação de conteúdo (Kanban 3 colunas)</span><span class="effort">médio</span></div>
+      <div class="card-body">Conteúdo → Ajustes → Aprovado e agendado (padrão mLabs). Cliente aprova por link, sem login. Aviso automático no Telegram quando o status muda.</div>
+      <div class="req"><span>Supabase (status + webhook)</span><span>Bot Telegram (grátis)</span></div>
+      <div class="dep"><b>Depende de:</b> modelo "item de trabalho".</div>
+    </div>
+  </div>
+
+  <!-- FASE 4 -->
+  <div class="phase">
+    <div class="phase-head">
+      <div class="phase-num">4</div>
+      <h2>Publicação de posts</h2>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Agendar posts — Facebook</span><span class="effort">baixo-médio</span></div>
+      <div class="card-body">Nativo da Meta: <span class="mono">/page_id/feed</span> com <span class="mono">scheduled_publish_time</span> (10 min a 30 dias no futuro). A própria Meta guarda e publica — não precisa de cron nosso.</div>
+      <div class="req"><span>Vercel Function</span></div>
+      <div class="dep"><b>Depende de:</b> modelo "item de trabalho" (pra guardar o rascunho antes de agendar).</div>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Agendar posts — Instagram</span><span class="effort">médio-alto</span></div>
+      <div class="card-body">A API do Instagram <b>não tem agendamento nativo</b> — o container publica na hora ou expira em 24h. Resolve com fila no Supabase + Vercel Cron rodando a cada 5-15 min, disparando <span class="mono">/media_publish</span> no horário certo. É como o mLabs/n8n fazem por trás.</div>
+      <div class="req"><span>Supabase (fila)</span><span>Vercel Cron</span></div>
+      <div class="dep"><b>Depende de:</b> modelo "item de trabalho".</div>
+    </div>
+  </div>
+
+  <!-- FASE 5 -->
+  <div class="phase">
+    <div class="phase-head">
+      <div class="phase-num">5</div>
+      <h2>Precisa de conta externa gratuita a mais</h2>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><span class="dot y"></span><span class="card-title">Relatório recorrente por e-mail</span><span class="effort">médio</span></div>
+      <div class="card-body">Scripts já existem (<span class="mono">send_email_report.py</span>, <span class="mono">report_formatter.py</span>), mas hoje não há nenhuma credencial SMTP configurada. Precisa criar 1 conta de e-mail transacional (Gmail com senha de app, ou serviço gratuito tipo Resend/Brevo). Alternativa mais simples: substituir por aviso no Telegram e evitar essa dependência.</div>
+      <div class="req"><span>Conta SMTP (nova)</span><span>Vercel Cron</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">"Robôs" — feed de execução das skills/MCP</span><span class="effort">médio</span></div>
+      <div class="card-body">Estilo ZX LAB Mission Control: o que cada skill/MCP executou, quando, e quanto custou. Precisa que cada skill grave seu próprio log no Supabase ao rodar.</div>
+      <div class="req"><span>Supabase (tabela logs)</span><span>Instrumentar as skills</span></div>
+    </div>
+  </div>
+
+  <!-- FASE 6 -->
+  <div class="phase">
+    <div class="phase-head">
+      <div class="phase-num">6</div>
+      <h2>Maior esforço — vale a pena, mas fica pra depois</h2>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Portal do cliente com login e marca própria</span><span class="effort">alto</span></div>
+      <div class="card-body">Supabase tem Auth pronto (e-mail/senha, link mágico) — não precisa construir autenticação do zero, mas ainda é trabalho de UI + regra de acesso por cliente (cada um só vê o que é dele).</div>
+      <div class="req"><span>Supabase Auth</span><span>UI de login por marca</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Assistente de IA dentro do relatório</span><span class="effort">alto</span></div>
+      <div class="card-body">Vercel Function guarda a chave da API da Anthropic em segredo e repassa a pergunta — tecnicamente resolvido, mas tem custo de uso por chamada (billing à parte da infra).</div>
+      <div class="req"><span>Vercel Function</span><span>Chave de API Anthropic (paga)</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Builder de relatório "arrastar e soltar"</span><span class="effort">alto</span></div>
+      <div class="card-body">Não é bloqueio de infra — dá pra fazer com Supabase (salva o layout) + lib JS de drag-and-drop — mas é o item de maior volume de trabalho de frontend da lista inteira.</div>
+      <div class="req"><span>Supabase (layout JSON)</span><span>Lib de drag-and-drop</span></div>
+    </div>
+  </div>
+
+  <!-- BLOQUEADO -->
+  <div class="phase">
+    <div class="phase-head">
+      <div class="phase-num">✕</div>
+      <h2>Bloqueado — nenhuma stack resolve sozinha</h2>
+    </div>
+
+    <div class="card blocked">
+      <div class="card-top"><span class="dot r"></span><span class="card-title">Análise de concorrente</span><span class="effort">—</span></div>
+      <div class="card-body">O problema não é onde hospedar — é de onde vem o dado. Nenhuma API gratuita entrega métrica de conta concorrente. Precisaria de um provedor pago de terceiros (ex: Social Blade API, Phyllo) ou scraping (risco de Termos de Uso). Decisão de custo/parceria, não de arquitetura.</div>
+    </div>
+  </div>
+
+  <footer>
+    Ordem pensada por facilidade + dependência: fases 0-1 não dependem de nada novo, fase 2 é a fundação que as fases 3-4 usam, fase 5 só precisa de 1 conta extra grátis, fase 6 é viável mas cara em esforço/custo. Análise de concorrente fica fora até decidirmos pagar por um provedor de dado.
+  </footer>
+</main>
+</body>
+</html>
