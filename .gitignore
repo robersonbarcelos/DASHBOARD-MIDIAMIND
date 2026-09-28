@@ -1,0 +1,21 @@
+# Credenciais e tokens — NUNCA versionar
+.env
+*.env
+**/.env
+**/*.env
+
+# Cache Python
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+
+# Git aninhado (ga4-ratos tem seu próprio .git de quando foi clonado)
+ga4-ratos/.git/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

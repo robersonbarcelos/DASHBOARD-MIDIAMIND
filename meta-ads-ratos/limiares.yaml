@@ -1,0 +1,39 @@
+# ============================================================================
+# meta-ads-ratos — Limiares de decisão SCALE/KILL/KEEP por cliente
+# ============================================================================
+#
+# Usado por scripts/analyze_performance.py (skill meta-performance-analyzer).
+# Cadastre 1 bloco por cliente — o slug deve ser o MESMO usado em contas.yaml
+# (ex: "dobralabs" aqui = "dobralabs" em contas.yaml).
+#
+# scale_at / kill_at são multiplicadores da meta (target):
+#   - KPI "lower is better" (CPL, CPA, CPM, CPC...):
+#       valor <= target * scale_at  -> SCALE (ex: 0.8 = 20% melhor que a meta)
+#       valor >  target * kill_at   -> KILL  (ex: 1.5 = 50% pior que a meta)
+#   - KPI "higher is better" (ROAS, CTR...):
+#       valor >= target * (2 - scale_at) -> SCALE
+#       valor <  target * (2 - kill_at)  -> KILL
+#
+# Um ad só entra em SCALE/KILL depois de gastar pelo menos target*1.2
+# (ou R$30, o que for maior) — evita decisão precoce com pouca amostra.
+#
+# ============================================================================
+
+clientes:
+
+  # -- Exemplo (descomente e edite) --
+  #
+  # dobralabs:
+  #   conta_anuncio: "act_XXXXXXXXX"   # opcional — se ausente, usa contas.yaml ou META_AD_ACCOUNT_ID do .env
+  #   primary_kpi: "cpl"
+  #   kpis:
+  #     - key: "cpl"
+  #       target: 25.00        # CPL alvo em R$
+  #       scale_at: 0.8        # escalar se CPL <= R$20
+  #       kill_at: 1.5         # matar se CPL > R$37,50
+  #     - key: "ctr"
+  #       target: 1.5          # CTR alvo em %
+  #       scale_at: 0.8
+  #       kill_at: 1.5
+
+  # -- Seus clientes abaixo --

@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analytics — Servitec</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+  :root{
+    color-scheme: dark;
+    --bg: oklch(17% 0.02 265);
+    --panel: oklch(21% 0.022 265);
+    --panel-2: oklch(24% 0.024 265);
+    --line: oklch(30% 0.02 265);
+    --ink: oklch(93% 0.01 265);
+    --muted: oklch(65% 0.02 265);
+    --muted-2: oklch(52% 0.02 265);
+
+    --blue: oklch(62% 0.17 258);
+    --green: oklch(68% 0.15 155);
+    --purple: oklch(60% 0.17 300);
+    --orange: oklch(72% 0.15 65);
+    --red: oklch(62% 0.19 25);
+    --ig1: oklch(58% 0.20 20); --ig2: oklch(58% 0.19 345); --ig3: oklch(65% 0.16 55);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    font-size:13.5px; line-height:1.5;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums;}
+  a{color:var(--blue);}
+
+  .shell{display:grid; grid-template-columns:64px 1fr; min-height:100vh;}
+  @media (max-width:760px){ .shell{grid-template-columns:1fr;} }
+
+  .rail{background:var(--panel); border-right:1px solid var(--line); display:flex; flex-direction:column; align-items:center; gap:4px; padding:14px 0; position:sticky; top:0; height:100vh;}
+  @media (max-width:760px){ .rail{position:fixed; bottom:0; left:0; right:0; top:auto; height:auto; flex-direction:row; justify-content:space-around; padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px)); z-index:10; border-right:none; border-top:1px solid var(--line);} }
+  .rail .logo{width:32px; height:32px; border-radius:9px; background:var(--purple); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12.5px; margin-bottom:12px;}
+  @media (max-width:760px){ .rail .logo{display:none;} }
+  .rail button{width:40px; height:40px; border-radius:9px; border:none; background:transparent; color:var(--muted); cursor:pointer; display:flex; align-items:center; justify-content:center; position:relative;}
+  .rail button svg{width:19px; height:19px;}
+  .rail button.active{background:var(--panel-2); color:var(--ink);}
+  .rail .spacer{flex:1;}
+  @media (max-width:760px){ .rail .spacer{display:none;} }
+
+  main{padding:20px 24px 44px; min-width:0;}
+  @media (max-width:760px){ main{padding:14px 14px 76px;} }
+
+  .topline{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; flex-wrap:wrap;}
+  .who{display:flex; align-items:center; gap:12px;}
+  .who .badge{width:36px; height:36px; border-radius:9px; background:linear-gradient(135deg,var(--orange),oklch(62% 0.16 55)); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:oklch(20% 0.02 65);}
+  .who h1{font-size:16px; font-weight:700; margin:0;}
+  .who p{margin:1px 0 0; font-size:12px; color:var(--muted);}
+  .updated{font-size:11px; color:var(--muted); background:var(--panel); border:1px solid var(--line); padding:5px 10px; border-radius:8px;}
+
+  .tabs{display:flex; gap:2px; border-bottom:1px solid var(--line); margin-bottom:20px; overflow-x:auto;}
+  .tabbtn{display:flex; align-items:center; gap:6px; padding:9px 13px; font:inherit; font-weight:600; font-size:12.5px; border:none; background:none; color:var(--muted); cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; margin-bottom:-1px;}
+  .tabbtn svg{width:14px; height:14px;}
+  .tabbtn.active{color:var(--ink); border-bottom-color:var(--blue);}
+  .tabbtn .soon{font-size:9px; font-weight:700; background:var(--panel-2); color:var(--muted-2); padding:1px 5px; border-radius:5px; margin-left:2px;}
+
+  .view{display:none;} .view.active{display:block;}
+
+  .grid{display:grid; gap:12px;}
+  .g5{grid-template-columns:repeat(5,1fr);}
+  .g4{grid-template-columns:repeat(4,1fr);}
+  .g3{grid-template-columns:repeat(3,1fr);}
+  .g2{grid-template-columns:repeat(2,1fr);}
+  @media (max-width:1000px){ .g5{grid-template-columns:repeat(3,1fr);} .g4{grid-template-columns:repeat(2,1fr);} .g3{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .g5,.g4,.g3,.g2{grid-template-columns:1fr;} }
+
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px;}
+  .card h2{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:0 0 14px; display:flex; align-items:center; gap:6px;}
+  .card h2 .accent{color:var(--blue);}
+
+  .kpi .l{font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.04em;}
+  .kpi .v{font-size:22px; font-weight:800; margin-top:6px;}
+  .kpi .d{font-size:11px; margin-top:4px;}
+  .up{color:var(--green); font-weight:700;} .down{color:var(--red); font-weight:700;}
+
+  .pill{display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:20px;}
+  .pill.ok{background:oklch(30% 0.06 155); color:var(--green);}
+  .pill.info{background:oklch(28% 0.04 258); color:var(--blue);}
+  .pill.muted{background:var(--panel-2); color:var(--muted);}
+
+  .section{margin-bottom:22px;}
+  .note{font-size:11.5px; color:var(--muted); background:var(--panel-2); border:1px dashed var(--line); border-radius:8px; padding:9px 12px; margin-top:12px;}
+
+  table.tbl{width:100%; border-collapse:collapse; font-size:12px;}
+  table.tbl th{text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); font-weight:700; padding:7px 9px; border-bottom:1px solid var(--line);}
+  table.tbl td{padding:9px; border-bottom:1px solid var(--line); vertical-align:middle;}
+  table.tbl tr:last-child td{border-bottom:none;}
+  table.tbl tr:hover td{background:var(--panel-2);}
+  .tbl-wrap{overflow-x:auto;}
+  .caption-cell{max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:inline-block; vertical-align:middle;}
+
+  .rank-row{display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--line);}
+  .rank-row:last-child{border-bottom:none;}
+  .rank-badge{width:26px; height:26px; border-radius:50%; background:var(--panel-2); color:var(--muted); font-weight:800; font-size:11.5px; display:flex; align-items:center; justify-content:center; flex:none;}
+  .rank-badge.top{background:var(--orange); color:oklch(20% 0.02 65);}
+  .rank-title{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12.5px; font-weight:600;}
+  .rank-stats{display:flex; gap:14px; font-size:11px; color:var(--muted); flex:none;}
+  .rank-stats b{color:var(--ink); font-weight:700;}
+
+  .type-chip{display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700;}
+  .type-dot{width:7px; height:7px; border-radius:2px;}
+  .type-dot.img{background:var(--blue);} .type-dot.car{background:var(--purple);} .type-dot.reel{background:var(--orange);}
+
+  svg.chart text{fill:var(--muted); font-size:9.5px; font-family:'IBM Plex Mono', monospace;}
+  svg.chart text.valfill{fill:#fff; font-size:12px; font-weight:700; font-family:'Inter', sans-serif;}
+  .legend{display:flex; gap:14px; font-size:11px; color:var(--muted); margin-bottom:10px;}
+  .legend span{display:inline-flex; align-items:center; gap:5px;}
+  .legend i{width:9px; height:9px; border-radius:2px; display:inline-block;}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <nav class="rail">
+    <div class="logo">SR</div>
+    <button class="active" data-view="overview" title="Visão geral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></button>
+    <button data-view="instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/></svg></button>
+    <button data-view="facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h-2.5A4.5 4.5 0 0 0 8 8.5V11H6v3h2v7h3v-7h2.5l.5-3H11V8.5A1.5 1.5 0 0 1 12.5 7H15V4Z"/></svg></button>
+    <button data-view="metaads" title="Meta Ads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18 10 6l4 8 2-4 4 8"/></svg></button>
+    <div class="spacer"></div>
+    <button title="Configurações" style="opacity:.5;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
+  </nav>
+
+  <main>
+    <div class="topline">
+      <div class="who">
+        <div class="badge">SR</div>
+        <div><h1>Servitec Locações</h1><p>Analytics · Instagram, Facebook e Meta Ads</p></div>
+      </div>
+      <div class="updated">Atualizado 27/set/2026 · dado real via API</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tabbtn active" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Visão geral</button>
+      <button class="tabbtn" data-view="instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>Instagram</button>
+      <button class="tabbtn" data-view="facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h-2.5A4.5 4.5 0 0 0 8 8.5V11H6v3h2v7h3v-7h2.5l.5-3H11V8.5A1.5 1.5 0 0 1 12.5 7H15V4Z"/></svg>Facebook</button>
+      <button class="tabbtn" data-view="metaads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18 10 6l4 8 2-4 4 8"/></svg>Meta Ads</button>
+      <button class="tabbtn" disabled style="cursor:default;">YouTube <span class="soon">em breve</span></button>
+      <button class="tabbtn" disabled style="cursor:default;">Google Ads <span class="soon">em breve</span></button>
+    </div>
+
+    <!-- ============ VISÃO GERAL ============ -->
+    <section class="view active" id="view-overview">
+      <div class="section">
+        <div class="grid g5">
+          <div class="card kpi"><div class="l">Seguidores IG</div><div class="v mono">813</div><div class="d up">↑ 27 no mês</div></div>
+          <div class="card kpi"><div class="l">Alcance 7d</div><div class="v mono">3.887</div><div class="d down">↓ 18,2% vs sem. ant.</div></div>
+          <div class="card kpi"><div class="l">Views 24h</div><div class="v mono">458</div><div class="d" style="color:var(--muted);">posts, reels, stories</div></div>
+          <div class="card kpi"><div class="l">Interações 7d</div><div class="v mono">65</div><div class="d up">↑ 35,4% vs sem. ant.</div></div>
+          <div class="card kpi"><div class="l">Meta Ads · gasto 7d</div><div class="v mono">R$120,46</div><div class="d" style="color:var(--muted);">2 campanhas ativas</div></div>
+        </div>
+      </div>
+
+      <div class="section grid g2">
+        <div class="card">
+          <h2>📈 Alcance + Views por semana <span class="accent">(5 semanas)</span></h2>
+          <div class="legend"><span><i style="background:var(--blue)"></i>Alcance</span><span><i style="background:var(--green)"></i>Views</span></div>
+          <svg class="chart" viewBox="0 0 460 200" width="100%" height="200">
+            <line x1="30" y1="10" x2="30" y2="160" stroke="var(--line)"/>
+            <line x1="30" y1="160" x2="450" y2="160" stroke="var(--line)"/>
+            <text x="4" y="14">9k</text><text x="4" y="86">4,5k</text><text x="10" y="164">0</text>
+            <!-- reach: 518,719,3525,8156,388 | views: 2078,1982,4365,9019,458 | max 9019 -> 150px -->
+            <g>
+              <rect x="50"  y="151" width="26" height="9"   fill="var(--blue)" rx="2"/>
+              <rect x="78"  y="125" width="26" height="35"  fill="var(--green)" rx="2"/>
+              <rect x="130" y="147" width="26" height="13"  fill="var(--blue)" rx="2"/>
+              <rect x="158" y="127" width="26" height="33"  fill="var(--green)" rx="2"/>
+              <rect x="210" y="95"  width="26" height="65"  fill="var(--blue)" rx="2"/>
+              <rect x="238" y="87"  width="26" height="73"  fill="var(--green)" rx="2"/>
+              <rect x="290" y="24"  width="26" height="136" fill="var(--blue)" rx="2"/>
+              <rect x="318" y="10"  width="26" height="150" fill="var(--green)" rx="2"/>
+              <rect x="370" y="153" width="26" height="7"   fill="var(--blue)" rx="2"/>
+              <rect x="398" y="152" width="26" height="8"   fill="var(--green)" rx="2"/>
+            </g>
+            <text x="65" y="176">29/08</text><text x="145" y="176">05/09</text><text x="222" y="176">12/09</text><text x="300" y="176">19/09</text><text x="382" y="176">26/09*</text>
+          </svg>
+          <div class="note">*última semana parcial (2 dias). O pico de 19–25/set (8.156 alcance, 9.019 views) coincide com o período em que as campanhas de Meta Ads estavam ativas — provável efeito do tráfego pago puxando visitas ao perfil.</div>
+        </div>
+
+        <div class="card">
+          <h2>📽️ Média de views por formato <span class="accent">(12 posts recentes)</span></h2>
+          <svg class="chart" viewBox="0 0 460 170" width="100%" height="170">
+            <text x="0" y="26">Carrossel</text>
+            <rect x="80" y="12" width="358" height="26" rx="6" fill="var(--purple)"/>
+            <text x="90" y="30" class="valfill">358,3</text>
+            <text x="0" y="76">Reel</text>
+            <rect x="80" y="62" width="244" height="26" rx="6" fill="var(--orange)"/>
+            <text x="90" y="80" class="valfill">244,0</text>
+            <text x="0" y="126">Feed</text>
+            <rect x="80" y="112" width="151" height="26" rx="6" fill="var(--blue)"/>
+            <text x="90" y="130" class="valfill">151,1</text>
+            <line x1="80" y1="150" x2="438" y2="150" stroke="var(--line)"/>
+            <text x="78" y="164">0</text><text x="256" y="164">180</text><text x="430" y="164">360</text>
+          </svg>
+          <div class="note">Amostra pequena (12 posts, só 1 reel) — carrossel performa melhor em views por post, mas a base ainda é curta pra virar regra fixa.</div>
+        </div>
+      </div>
+
+      <div class="section grid g2">
+        <div class="card">
+          <h2>💗 Distribuição de engajamento <span class="accent">(12 posts recentes)</span></h2>
+          <svg class="chart" viewBox="0 0 200 200" width="100%" height="200" style="margin:0 auto; display:block;">
+            <path d="M100,100 L100.00,30.00 A70,70 0 1 1 33.07,79.50 Z" fill="var(--blue)"/>
+            <path d="M100,100 L33.07,79.50 A70,70 0 0 1 76.68,34.00 Z" fill="var(--orange)"/>
+            <path d="M100,100 L76.68,34.00 A70,70 0 0 1 94.06,30.25 Z" fill="var(--green)"/>
+            <path d="M100,100 L94.06,30.25 A70,70 0 0 1 100.00,30.00 Z" fill="var(--purple)"/>
+            <circle cx="100" cy="100" r="42" fill="var(--panel)"/>
+            <text x="100" y="96" text-anchor="middle" class="valfill" style="font-size:22px;">74</text>
+            <text x="100" y="116" text-anchor="middle" style="fill:var(--muted); font-size:10px; font-family:Inter,sans-serif;">interações</text>
+          </svg>
+          <div class="legend" style="justify-content:center; flex-wrap:wrap;">
+            <span><i style="background:var(--blue)"></i>Likes (59)</span>
+            <span><i style="background:var(--orange)"></i>Shares (11)</span>
+            <span><i style="background:var(--green)"></i>Comentários (3)</span>
+            <span><i style="background:var(--purple)"></i>Saves (1)</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>🕐 Melhor horário para postar</h2>
+          <div style="display:flex; align-items:center; justify-content:center; height:200px; text-align:center; flex-direction:column; gap:6px;">
+            <div style="font-size:13px; color:var(--muted-2);">✏️ Dados em construção — disponível em breve.</div>
+            <div style="font-size:11.5px; color:var(--muted-2); opacity:.7;">O Instagram só expõe esse dado hora a hora via app, não pela API pública — precisaria de coleta própria ao longo do tempo.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="card">
+          <h2>🏆 Top posts por alcance <span class="accent">(últimos 12)</span></h2>
+          <div class="rank-row"><div class="rank-badge top">1</div><div class="rank-title">Dia do Cliente — condições especiais (carrossel, 5 produtos)</div><div class="rank-stats"><span>👁 <b>368</b></span><span>❤ <b>11</b></span><span>🔁 <b>3</b></span></div></div>
+          <div class="rank-row"><div class="rank-badge">2</div><div class="rank-title">Promo Spotcheck Magnaflux — carrossel 10/09</div><div class="rank-stats"><span>👁 <b>211</b></span><span>❤ <b>5</b></span><span>🔁 <b>3</b></span></div></div>
+          <div class="rank-row"><div class="rank-badge">3</div><div class="rank-title">Carrossel institucional 11/09</div><div class="rank-stats"><span>👁 <b>206</b></span><span>❤ <b>2</b></span><span>🔁 <b>1</b></span></div></div>
+          <div class="rank-row"><div class="rank-badge">4</div><div class="rank-title">Reel 11/09</div><div class="rank-stats"><span>👁 <b>171</b></span><span>❤ <b>3</b></span><span>🔁 <b>1</b></span></div></div>
+          <div class="rank-row"><div class="rank-badge">5</div><div class="rank-title">Post 04/09</div><div class="rank-stats"><span>👁 <b>171</b></span><span>❤ <b>6</b></span><span>🔁 <b>1</b></span></div></div>
+          <div class="rank-row"><div class="rank-badge">6</div><div class="rank-title">Spotcheck SKL-WP2 R$74,50 — 16/09</div><div class="rank-stats"><span>👁 <b>114</b></span><span>❤ <b>3</b></span><span>🔁 <b>0</b></span></div></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="card">
+          <h2>🔧 Meta Ads — campanhas ativas <span class="accent">(7 dias)</span></h2>
+          <div class="grid g3" style="margin-bottom:0;">
+            <div class="kpi"><div class="l">engajamento - mensagens</div><div class="v mono" style="font-size:17px;">R$69,72</div><div class="d">CTR 1,04% · CPC R$1,52</div></div>
+            <div class="kpi"><div class="l">MEGA FERRAMENTAS</div><div class="v mono" style="font-size:17px;">R$50,74</div><div class="d">CTR 1,42% · CPC R$0,98</div></div>
+            <div class="kpi"><div class="l">Saldo disponível</div><div class="v mono" style="font-size:17px;">R$390,12</div><div class="d">fonte de pagamento</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ INSTAGRAM ============ -->
+    <section class="view" id="view-instagram">
+      <div class="section grid g5">
+        <div class="card kpi"><div class="l">Seguidores</div><div class="v mono">813</div><div class="d">@servitec_comercial</div></div>
+        <div class="card kpi"><div class="l">Alcance 24h</div><div class="v mono">386</div><div class="d">contas únicas</div></div>
+        <div class="card kpi"><div class="l">Views 24h</div><div class="v mono">458</div><div class="d">reels, posts, stories</div></div>
+        <div class="card kpi"><div class="l">Interações 24h</div><div class="v mono">0</div><div class="d" style="color:var(--muted);">sem registro no dia</div></div>
+        <div class="card kpi"><div class="l">Posts totais</div><div class="v mono">185</div><div class="d">histórico da conta</div></div>
+      </div>
+
+      <div class="section">
+        <div class="card">
+          <h2>📅 Comparações de período</h2>
+          <div class="grid g2" style="margin-bottom:0;">
+            <div class="card" style="background:var(--panel-2);">
+              <h2 style="margin-bottom:12px;">📅 Esta semana vs anterior</h2>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;"><span style="color:var(--muted); display:flex; align-items:center; gap:6px;">📣 Alcance</span><span style="display:flex; align-items:center; gap:8px;"><b class="mono" style="font-size:15px;">3,9K</b><span class="pill" style="background:oklch(30% 0.08 25); color:var(--red);">↘ -18,2%</span></span></div>
+                <div style="display:flex; justify-content:space-between; align-items:center;"><span style="color:var(--muted); display:flex; align-items:center; gap:6px;">🖥 Views</span><span style="display:flex; align-items:center; gap:8px;"><b class="mono" style="font-size:15px; color:var(--muted);">a auditar</b></span></div>
+                <div style="display:flex; justify-content:space-between; align-items:center;"><span style="color:var(--muted); display:flex; align-items:center; gap:6px;">💡 Interações</span><span style="display:flex; align-items:center; gap:8px;"><b class="mono" style="font-size:15px;">65</b><span class="pill" style="background:oklch(30% 0.08 155); color:var(--green);">↗ +35,4%</span></span></div>
+              </div>
+            </div>
+            <div class="card" style="background:var(--panel-2);">
+              <h2 style="margin-bottom:12px;">📅 Este mês vs anterior</h2>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;"><span style="color:var(--muted); display:flex; align-items:center; gap:6px;">📣 Alcance</span><span style="display:flex; align-items:center; gap:8px;"><b class="mono" style="font-size:15px;">7,6K</b><span class="pill" style="background:oklch(30% 0.08 155); color:var(--green);">↗ +68,8%</span></span></div>
+                <div style="display:flex; justify-content:space-between; align-items:center;"><span style="color:var(--muted); display:flex; align-items:center; gap:6px;">🖥 Views</span><span style="display:flex; align-items:center; gap:8px;"><b class="mono" style="font-size:15px;">a auditar</b></span></div>
+                <div style="display:flex; justify-content:space-between; align-items:center;"><span style="color:var(--muted); display:flex; align-items:center; gap:6px;">💡 Interações</span><span style="display:flex; align-items:center; gap:8px;"><b class="mono" style="font-size:15px;">242</b><span class="pill" style="background:oklch(30% 0.08 25); color:var(--red);">↘ -79,1%</span></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="note">Queda de interações no mês (242 vs 1.156 no mês anterior) — vale investigar o que gerou aquele pico anterior (post viral ou impulsionamento pontual) e se dá pra repetir. Alcance semanal caiu 18,2%, mas alcance mensal subiu 68,8% — a base mensal foi puxada pelo pico de 19–25/set.</div>
+        </div>
+      </div>
+
+      <div class="section grid g2">
+        <div class="card">
+          <h2>📊 Total de seguidores por dia <span class="accent">(30 dias, reconstruído)</span></h2>
+          <svg class="chart" viewBox="0 0 460 160" width="100%" height="160">
+            <line x1="26" y1="10" x2="26" y2="130" stroke="var(--line)"/>
+            <line x1="26" y1="130" x2="450" y2="130" stroke="var(--line)"/>
+            <text x="2" y="14">813</text><text x="2" y="72">800</text><text x="2" y="132">786</text>
+            <polyline fill="none" stroke="var(--purple)" stroke-width="2.5" points="
+              30,130  44,122  58,110  72,98  86,98  100,98  114,94  128,90  142,86  156,86
+              170,82  184,78  198,78  212,74  226,74  240,66  254,62  268,58  282,54  296,50
+              310,46  324,42  338,42  352,34  366,26  380,18  394,10  408,10  422,10  436,10"/>
+          </svg>
+          <div class="note">Reconstruído a partir do delta diário real da API (a Meta só expõe variação, não o total histórico por dia) — 786 em 29/ago → 813 hoje.</div>
+        </div>
+        <div class="card">
+          <h2>📶 Variação diária de seguidores <span class="accent">(30 dias)</span></h2>
+          <svg class="chart" viewBox="0 0 460 160" width="100%" height="160">
+            <line x1="26" y1="130" x2="450" y2="130" stroke="var(--line)"/>
+            <text x="2" y="20">+3</text><text x="6" y="132">0</text>
+            <g fill="var(--green)">
+              <rect x="30" y="130" width="9" height="0"/><rect x="44" y="120" width="9" height="10"/><rect x="58" y="110" width="9" height="20"/>
+              <rect x="72" y="110" width="9" height="20"/><rect x="86" y="130" width="9" height="0"/><rect x="100" y="130" width="9" height="0"/>
+              <rect x="114" y="120" width="9" height="10"/><rect x="128" y="120" width="9" height="10"/><rect x="142" y="120" width="9" height="10"/>
+              <rect x="156" y="130" width="9" height="0"/><rect x="170" y="120" width="9" height="10"/><rect x="184" y="100" width="9" height="30"/>
+              <rect x="198" y="130" width="9" height="0"/><rect x="212" y="130" width="9" height="0"/><rect x="226" y="120" width="9" height="10"/>
+              <rect x="240" y="120" width="9" height="10"/><rect x="254" y="130" width="9" height="0"/><rect x="268" y="120" width="9" height="10"/>
+              <rect x="282" y="130" width="9" height="0"/><rect x="296" y="110" width="9" height="20"/><rect x="310" y="110" width="9" height="20"/>
+              <rect x="324" y="120" width="9" height="10"/><rect x="338" y="110" width="9" height="20"/><rect x="352" y="120" width="9" height="10"/>
+              <rect x="366" y="130" width="9" height="0"/><rect x="380" y="110" width="9" height="20"/><rect x="394" y="120" width="9" height="10"/>
+              <rect x="408" y="120" width="9" height="10"/><rect x="422" y="130" width="9" height="0"/><rect x="436" y="130" width="9" height="0"/>
+            </g>
+          </svg>
+          <div class="note">Máximo de +3 seguidores/dia no período — conta pequena, crescimento orgânico lento e constante, sem picos artificiais.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="card">
+          <h2>📋 Painel de posts <span class="accent">12 posts no período</span></h2>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Data</th><th>Tipo</th><th>Legenda</th><th>Alcance</th><th>Interações</th><th>Likes</th><th>Coments</th><th>Saves</th><th>Shares</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">25/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">DeWalt DCD7781D2 — kit R$1.034,90</span></td><td class="mono">60</td><td class="mono">6</td><td class="mono">3</td><td class="mono">0</td><td class="mono">0</td><td class="mono">1</td></tr>
+                <tr><td class="mono">25/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">Spotcheck + gatilho aplicador grátis</span></td><td class="mono">29</td><td class="mono">8</td><td class="mono">4</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td></tr>
+                <tr><td class="mono">23/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">Dia do Soldador</span></td><td class="mono">80</td><td class="mono">6</td><td class="mono">4</td><td class="mono">0</td><td class="mono">0</td><td class="mono">1</td></tr>
+                <tr><td class="mono">23/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">Dia do Técnico Industrial</span></td><td class="mono">34</td><td class="mono">8</td><td class="mono">4</td><td class="mono">2</td><td class="mono">0</td><td class="mono">0</td></tr>
+                <tr><td class="mono">16/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">Spotcheck SKL-WP2 R$74,50</span></td><td class="mono">114</td><td class="mono">4</td><td class="mono">3</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td></tr>
+                <tr><td class="mono">15/09</td><td><span class="type-chip"><span class="type-dot car"></span>Carrossel</span></td><td><span class="caption-cell">Dia do Cliente — 5 produtos</span></td><td class="mono">368</td><td class="mono">15</td><td class="mono">11</td><td class="mono">0</td><td class="mono">0</td><td class="mono">3</td></tr>
+                <tr><td class="mono">11/09</td><td><span class="type-chip"><span class="type-dot car"></span>Carrossel</span></td><td><span class="caption-cell">Carrossel institucional</span></td><td class="mono">206</td><td class="mono">4</td><td class="mono">2</td><td class="mono">0</td><td class="mono">0</td><td class="mono">1</td></tr>
+                <tr><td class="mono">11/09</td><td><span class="type-chip"><span class="type-dot reel"></span>Reel</span></td><td><span class="caption-cell">Reel institucional</span></td><td class="mono">171</td><td class="mono">5</td><td class="mono">3</td><td class="mono">0</td><td class="mono">0</td><td class="mono">1</td></tr>
+                <tr><td class="mono">10/09</td><td><span class="type-chip"><span class="type-dot car"></span>Carrossel</span></td><td><span class="caption-cell">Carrossel de ofertas</span></td><td class="mono">43</td><td class="mono">10</td><td class="mono">8</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td></tr>
+                <tr><td class="mono">07/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">Post 07/09</span></td><td class="mono">211</td><td class="mono">10</td><td class="mono">5</td><td class="mono">1</td><td class="mono">0</td><td class="mono">3</td></tr>
+                <tr><td class="mono">04/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">Post 04/09</span></td><td class="mono">171</td><td class="mono">9</td><td class="mono">6</td><td class="mono">0</td><td class="mono">1</td><td class="mono">1</td></tr>
+                <tr><td class="mono">03/09</td><td><span class="type-chip"><span class="type-dot img"></span>Feed</span></td><td><span class="caption-cell">Post 03/09</span></td><td class="mono">41</td><td class="mono">8</td><td class="mono">6</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="card">
+          <h2>📐 Performance por tipo <span class="accent">(média, últimos 12 posts)</span></h2>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Tipo</th><th>Posts</th><th>Avg. Alcance</th><th>Avg. Interações</th><th>Avg. Likes</th><th>Avg. Comentários</th></tr></thead>
+              <tbody>
+                <tr><td><span class="type-chip"><span class="type-dot car"></span>Carrossel</span></td><td class="mono">3</td><td class="mono">205,7</td><td class="mono">9,7</td><td class="mono">7,0</td><td class="mono">0,0</td></tr>
+                <tr><td><span class="type-chip"><span class="type-dot reel"></span>Reel</span></td><td class="mono">1</td><td class="mono">171,0</td><td class="mono">5,0</td><td class="mono">3,0</td><td class="mono">0,0</td></tr>
+                <tr><td><span class="type-chip"><span class="type-dot img"></span>Feed (imagem)</span></td><td class="mono">8</td><td class="mono">92,5</td><td class="mono">7,4</td><td class="mono">4,4</td><td class="mono">0,4</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note">Amostra pequena (12 posts, 1 único reel) — carrossel tem o maior alcance médio, mas a base é curta demais pra virar regra. Vale testar mais reels pra comparar de verdade.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>ℹ️ Como esse dado é obtido</h2>
+        <p style="margin:0; color:var(--muted); font-size:12px;">Via Instagram Graph API — <span class="mono">/17841459267854037/insights</span> (conta) e <span class="mono">/17841459267854037/media</span> + <span class="mono">/{media-id}/insights</span> (por post) — mesmo token do <span class="mono">meta-ads-ratos</span>.</p>
+      </div>
+    </section>
+
+    <!-- ============ FACEBOOK ============ -->
+    <section class="view" id="view-facebook">
+      <div class="grid g3">
+        <div class="card kpi"><div class="l">Seguidores</div><div class="v mono">11</div><div class="d">Página Servitec Locações</div></div>
+        <div class="card kpi"><div class="l">Curtidas</div><div class="v mono" style="color:var(--muted); font-size:15px;">a auditar</div></div>
+        <div class="card kpi"><div class="l">Alcance de posts</div><div class="v mono" style="color:var(--muted); font-size:15px;">a auditar</div></div>
+      </div>
+      <div class="note">Página com poucos seguidores próprios — o Instagram é o canal orgânico principal da Servitec. O mesmo método de <span class="mono">/insights</span> funciona pro Facebook, só não foi puxado ainda.</div>
+    </section>
+
+    <!-- ============ META ADS ============ -->
+    <section class="view" id="view-metaads">
+      <div class="grid g4">
+        <div class="card kpi"><div class="l">Investido (7d)</div><div class="v mono">R$120,46</div><div class="d">2 campanhas ativas</div></div>
+        <div class="card kpi"><div class="l">CTR médio</div><div class="v mono">1,23%</div><div class="d">média ponderada</div></div>
+        <div class="card kpi"><div class="l">CPC médio</div><div class="v mono">R$1,25</div><div class="d">média ponderada</div></div>
+        <div class="card kpi"><div class="l">Saldo disponível</div><div class="v mono">R$390,12</div><div class="d">conta pré-paga</div></div>
+      </div>
+
+      <div class="section" style="margin-top:16px;">
+        <div class="card">
+          <h2>📣 Campanhas</h2>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Campanha</th><th>Status</th><th>Gasto 7d</th><th>Impressões</th><th>Cliques</th><th>CTR</th><th>CPC</th></tr></thead>
+              <tbody>
+                <tr><td>engajamento - mensagens</td><td><span class="pill ok">Ativa</span></td><td class="mono">R$69,72</td><td class="mono">4.415</td><td class="mono">46</td><td class="mono">1,04%</td><td class="mono">R$1,52</td></tr>
+                <tr><td>MEGA FERRAMENTAS</td><td><span class="pill ok">Ativa</span></td><td class="mono">R$50,74</td><td class="mono">3.663</td><td class="mono">52</td><td class="mono">1,42%</td><td class="mono">R$0,98</td></tr>
+                <tr><td>Público refinado — Aluguel (teste)</td><td><span class="pill muted">Pausada</span></td><td class="mono">—</td><td class="mono">—</td><td class="mono">—</td><td class="mono">—</td><td class="mono">—</td></tr>
+                <tr><td>Público refinado — MEGA FERRAMENTAS (teste)</td><td><span class="pill muted">Pausada</span></td><td class="mono">—</td><td class="mono">—</td><td class="mono">—</td><td class="mono">—</td><td class="mono">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  var tabButtons = document.querySelectorAll('.tabbtn[data-view]');
+  var railButtons = document.querySelectorAll('.rail button[data-view]');
+  var views = document.querySelectorAll('.view');
+  function setView(name){
+    tabButtons.forEach(function(b){ b.classList.toggle('active', b.dataset.view===name); });
+    railButtons.forEach(function(b){ b.classList.toggle('active', b.dataset.view===name); });
+    views.forEach(function(v){ v.classList.toggle('active', v.id === 'view-'+name); });
+  }
+  tabButtons.forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.view); }); });
+  railButtons.forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.view); }); });
+
+})();
+</script>
+</body>
+</html>
