@@ -104,6 +104,21 @@
   .rank-stats{display:flex; gap:14px; font-size:11px; color:var(--muted); flex:none;}
   .rank-stats b{color:var(--ink); font-weight:700;}
 
+  .rank-row-v2{display:flex; align-items:center; gap:14px; padding:12px 6px; border-radius:10px;}
+  .rank-row-v2:hover{background:var(--panel-2);}
+  .rank-medal{width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px; flex:none; color:oklch(18% 0.02 65);}
+  .rank-medal.g1{background:linear-gradient(135deg, oklch(85% 0.16 90), oklch(70% 0.15 70));}
+  .rank-medal.g2{background:linear-gradient(135deg, oklch(85% 0.01 90), oklch(68% 0.01 90)); color:oklch(18% 0 0);}
+  .rank-medal.g3{background:linear-gradient(135deg, oklch(70% 0.09 55), oklch(55% 0.09 45));}
+  .rank-medal.gn{background:var(--panel-2); color:var(--muted);}
+  .rank-body{flex:1; min-width:0; display:flex; flex-direction:column; gap:4px;}
+  .rank-headline{display:flex; align-items:center; gap:7px; min-width:0;}
+  .rank-headline a{color:var(--blue); font-size:13px; font-weight:600; text-decoration:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .rank-headline a:hover{text-decoration:underline;}
+  .rank-meta{display:flex; align-items:center; gap:14px; font-size:11px; color:var(--muted);}
+  .rank-meta b{color:var(--ink); font-weight:700;}
+  .rank-menu{color:var(--muted-2); font-size:16px; flex:none; padding:0 4px; opacity:.6;}
+
   .type-chip{display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700;}
   .type-dot{width:7px; height:7px; border-radius:2px;}
   .type-dot.img{background:var(--blue);} .type-dot.car{background:var(--purple);} .type-dot.reel{background:var(--orange);}
@@ -264,6 +279,93 @@
         <div class="card kpi"><div class="l">Views 24h</div><div class="v mono">458</div><div class="d">reels, posts, stories</div></div>
         <div class="card kpi"><div class="l">Interações 24h</div><div class="v mono">0</div><div class="d" style="color:var(--muted);">sem registro no dia</div></div>
         <div class="card kpi"><div class="l">Posts totais</div><div class="v mono">185</div><div class="d">histórico da conta</div></div>
+      </div>
+
+      <div class="section">
+        <div class="card">
+          <h2>🏆 Top 10 <span class="accent">por Alcance</span></h2>
+          <div class="rank-row-v2">
+            <div class="rank-medal g1">1</div>
+            <div class="rank-body">
+              <div class="rank-headline"><span class="type-chip"><span class="type-dot car"></span></span><a href="#">Dia do Cliente — condições especiais (carrossel, 5 produtos)</a></div>
+              <div class="rank-meta"><span>👁 <b>368</b></span><span>❤ <b>11</b></span><span>💬 <b>0</b></span><span>📅 15/09/2026</span></div>
+            </div>
+            <div class="rank-menu">⋯</div>
+          </div>
+          <div class="rank-row-v2">
+            <div class="rank-medal g2">2</div>
+            <div class="rank-body">
+              <div class="rank-headline"><span class="type-chip"><span class="type-dot img"></span></span><a href="#">Post 07/09</a></div>
+              <div class="rank-meta"><span>👁 <b>211</b></span><span>❤ <b>5</b></span><span>💬 <b>1</b></span><span>📅 07/09/2026</span></div>
+            </div>
+            <div class="rank-menu">⋯</div>
+          </div>
+          <div class="rank-row-v2">
+            <div class="rank-medal g3">3</div>
+            <div class="rank-body">
+              <div class="rank-headline"><span class="type-chip"><span class="type-dot car"></span></span><a href="#">Carrossel institucional</a></div>
+              <div class="rank-meta"><span>👁 <b>206</b></span><span>❤ <b>2</b></span><span>💬 <b>0</b></span><span>📅 11/09/2026</span></div>
+            </div>
+            <div class="rank-menu">⋯</div>
+          </div>
+          <div class="rank-row-v2">
+            <div class="rank-medal gn">4</div>
+            <div class="rank-body">
+              <div class="rank-headline"><span class="type-chip"><span class="type-dot reel"></span></span><a href="#">Reel institucional</a></div>
+              <div class="rank-meta"><span>👁 <b>171</b></span><span>❤ <b>3</b></span><span>💬 <b>0</b></span><span>📅 11/09/2026</span></div>
+            </div>
+            <div class="rank-menu">⋯</div>
+          </div>
+          <div class="rank-row-v2">
+            <div class="rank-medal gn">5</div>
+            <div class="rank-body">
+              <div class="rank-headline"><span class="type-chip"><span class="type-dot img"></span></span><a href="#">Post 04/09</a></div>
+              <div class="rank-meta"><span>👁 <b>171</b></span><span>❤ <b>6</b></span><span>💬 <b>0</b></span><span>📅 04/09/2026</span></div>
+            </div>
+            <div class="rank-menu">⋯</div>
+          </div>
+          <div class="rank-row-v2">
+            <div class="rank-medal gn">6</div>
+            <div class="rank-body">
+              <div class="rank-headline"><span class="type-chip"><span class="type-dot img"></span></span><a href="#">Spotcheck SKL-WP2 R$74,50</a></div>
+              <div class="rank-meta"><span>👁 <b>114</b></span><span>❤ <b>3</b></span><span>💬 <b>0</b></span><span>📅 16/09/2026</span></div>
+            </div>
+            <div class="rank-menu">⋯</div>
+          </div>
+          <div class="rank-row-v2">
+            <div class="rank-medal gn">7</div>
+            <div class="rank-body">
+              <div class="rank-headline"><span class="type-chip"><span class="type-dot img"></span></span><a href="#">Dia do Soldador</a></div>
+              <div class="rank-meta"><span>👁 <b>80</b></span><span>❤ <b>4</b></span><span>💬 <b>0</b></span><span>📅 23/09/2026</span></div>
+            </div>
+            <div class="rank-menu">⋯</div>
+          </div>
+          <div class="rank-row-v2">
+            <div class="rank-medal gn">8</div>
+            <div class="rank-body">
+              <div class="rank-headline"><span class="type-chip"><span class="type-dot img"></span></span><a href="#">DeWalt DCD7781D2 — kit R$1.034,90</a></div>
+              <div class="rank-meta"><span>👁 <b>60</b></span><span>❤ <b>3</b></span><span>💬 <b>0</b></span><span>📅 25/09/2026</span></div>
+            </div>
+            <div class="rank-menu">⋯</div>
+          </div>
+          <div class="rank-row-v2">
+            <div class="rank-medal gn">9</div>
+            <div class="rank-body">
+              <div class="rank-headline"><span class="type-chip"><span class="type-dot car"></span></span><a href="#">Carrossel de ofertas</a></div>
+              <div class="rank-meta"><span>👁 <b>43</b></span><span>❤ <b>8</b></span><span>💬 <b>0</b></span><span>📅 10/09/2026</span></div>
+            </div>
+            <div class="rank-menu">⋯</div>
+          </div>
+          <div class="rank-row-v2">
+            <div class="rank-medal gn">10</div>
+            <div class="rank-body">
+              <div class="rank-headline"><span class="type-chip"><span class="type-dot img"></span></span><a href="#">Post 03/09</a></div>
+              <div class="rank-meta"><span>👁 <b>41</b></span><span>❤ <b>6</b></span><span>💬 <b>0</b></span><span>📅 03/09/2026</span></div>
+            </div>
+            <div class="rank-menu">⋯</div>
+          </div>
+          <div class="note">Ranking por <b>alcance</b> (não "views all-time") — é o dado real que a API do Instagram entrega por post. Views agregadas por formato estão no card "Média de views por formato" na Visão Geral; não temos contagem de views por post individual ainda.</div>
+        </div>
       </div>
 
       <div class="section">
