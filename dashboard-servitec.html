@@ -623,6 +623,33 @@
           </div>
         </div>
       </div>
+
+      <div class="section">
+        <div class="card">
+          <h2>📖 Métricas de anúncios <span class="accent">o que cada uma mede e qual é a saúde ideal</span></h2>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Métrica</th><th>O que mede</th><th>Fórmula</th><th>Direção saudável</th><th>Vale pra Servitec hoje?</th></tr></thead>
+              <tbody>
+                <tr><td><b>CTR</b></td><td>% de quem viu o anúncio e clicou — força do criativo/oferta</td><td class="mono">cliques ÷ impressões × 100</td><td><span class="pill ok">↑ quanto maior, melhor</span></td><td><span class="pill ok">Sim</span></td></tr>
+                <tr><td><b>CPC</b></td><td>quanto custa cada clique</td><td class="mono">gasto ÷ cliques</td><td><span class="pill ok">↓ quanto menor, melhor</span></td><td><span class="pill ok">Sim</span></td></tr>
+                <tr><td><b>CPM</b></td><td>custo pra alcançar mil pessoas — reflete o leilão/concorrência por essa audiência</td><td class="mono">gasto ÷ impressões × 1.000</td><td><span class="pill ok">↓ quanto menor, melhor</span></td><td><span class="pill ok">Sim</span></td></tr>
+                <tr><td><b>Frequência</b></td><td>quantas vezes, em média, a mesma pessoa viu o anúncio — acima de ~3-4 costuma indicar fadiga de criativo</td><td class="mono">impressões ÷ alcance</td><td><span class="pill ok">↓ ideal entre 1 e 3</span></td><td><span class="pill ok">Sim</span></td></tr>
+                <tr><td><b>Custo por mensagem</b></td><td>quanto custou cada conversa iniciada no Direct/WhatsApp — é literalmente o objetivo da campanha "engajamento - mensagens"</td><td class="mono">gasto ÷ mensagens iniciadas</td><td><span class="pill ok">↓ quanto menor, melhor</span></td><td><span class="pill ok">Sim — é a métrica-chave dessa campanha</span></td></tr>
+                <tr><td>CPL (Custo por Lead)</td><td>quanto custou cada preenchimento de formulário de lead</td><td class="mono">gasto ÷ leads</td><td><span class="pill" style="background:var(--panel-2); color:var(--muted);">↓ menor é melhor</span></td><td><span class="pill muted">Não — Servitec não usa formulário de lead</span></td></tr>
+                <tr><td>CPA (Custo por Aquisição)</td><td>quanto custou cada venda/conversão</td><td class="mono">gasto ÷ compras</td><td><span class="pill" style="background:var(--panel-2); color:var(--muted);">↓ menor é melhor</span></td><td><span class="pill muted">Não — sem CAPI/checkout rastreado ainda</span></td></tr>
+                <tr><td>ROAS</td><td>retorno sobre o valor investido em anúncio</td><td class="mono">valor de compra ÷ gasto</td><td><span class="pill" style="background:var(--panel-2); color:var(--muted);">↑ maior é melhor</span></td><td><span class="pill muted">Não — mesma razão do CPA</span></td></tr>
+                <tr><td>Custo por instalação</td><td>quanto custou cada instalação de app</td><td class="mono">gasto ÷ instalações</td><td><span class="pill" style="background:var(--panel-2); color:var(--muted);">↓ menor é melhor</span></td><td><span class="pill muted">Não — Servitec não tem app</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note">
+            Catálogo vem direto do motor de decisão do <span class="mono">meta-ads-ratos</span> (<span class="mono">analyze_performance.py</span>) — as mesmas 9 métricas que ele sabe calcular e decidir scale/kill.
+            <b>Meta numérica ainda não cadastrada</b> para a Servitec em <span class="mono">limiares.yaml</span> — o "saudável" acima é direção geral (pra qual lado é melhor), não um alvo travado. Pra ativar decisão automática de scale/kill, falta combinar com o cliente um número-alvo por métrica (ex: "custo por mensagem até R$X") e cadastrar aqui.
+            Referência de mercado só pra leitura geral (não é meta oficial da Meta nem trava nada): CTR médio costuma girar entre 0,9%–1,5% em contas saudáveis — os <span class="mono">1,23%</span> atuais da Servitec estão nessa faixa.
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 </div>

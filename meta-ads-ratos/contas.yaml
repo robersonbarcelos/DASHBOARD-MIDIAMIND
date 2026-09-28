@@ -33,3 +33,12 @@ clientes:
   #   notas: "qualquer observacao relevante"
 
   # -- Suas contas abaixo --
+
+  servitec:
+    nome: "Servitec Locações"
+    conta_anuncio: "act_430869703682396"
+    pagina_facebook: "106407959046698"
+    instagram_id: "17841459267854037"
+    instagram_username: "@servitec_comercial"
+    moeda: "BRL"
+    notas: "Locação de ferramentas/equipamentos. Campanhas ativas em set/2026: 'engajamento - mensagens' (objetivo mensagens) e 'MEGA FERRAMENTAS' (objetivo tráfego/engajamento). Sem CAPI/checkout — CPA e ROAS não se aplicam hoje."
