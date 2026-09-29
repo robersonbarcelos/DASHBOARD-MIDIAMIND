@@ -172,6 +172,8 @@
     <button data-view="metaads" title="Meta Ads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18 10 6l4 8 2-4 4 8"/></svg></button>
     <button data-view="metas" title="Metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></button>
     <button data-view="kpismanuais" title="KPIs manuais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></button>
+    <button data-view="itenstrabalho" title="Itens de trabalho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 4v-1M16 4v-1"/><path d="M7 13h2M7 17h2M12 13h5M12 17h3"/></svg></button>
+    <button data-view="mapaclientes" title="Mapa de clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button>
     <a href="/roadmap.html" title="Roadmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg></a>
     <div class="spacer"></div>
     <button title="Configurações" style="opacity:.5;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
@@ -193,6 +195,8 @@
       <button class="tabbtn" data-view="metaads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18 10 6l4 8 2-4 4 8"/></svg>Meta Ads</button>
       <button class="tabbtn" data-view="metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Metas</button>
       <button class="tabbtn" data-view="kpismanuais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>KPIs manuais</button>
+      <button class="tabbtn" data-view="itenstrabalho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 4v-1M16 4v-1"/><path d="M7 13h2M7 17h2M12 13h5M12 17h3"/></svg>Itens de trabalho</button>
+      <button class="tabbtn" data-view="mapaclientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>Mapa de clientes</button>
       <button class="tabbtn" disabled style="cursor:default;">YouTube <span class="soon">em breve</span></button>
       <button class="tabbtn" disabled style="cursor:default;">Google Ads <span class="soon">em breve</span></button>
     </div>
@@ -786,6 +790,90 @@
         </div>
       </div>
     </section>
+
+    <!-- ============ ITENS DE TRABALHO ============ -->
+    <section class="view" id="view-itenstrabalho">
+      <div class="section">
+        <div class="card">
+          <h2>📝 Novo item de trabalho <span class="accent">post · campanha · tarefa · reunião · pagamento · automação</span></h2>
+          <div id="itemMsgBox" class="note" style="display:none; margin-bottom:12px;"></div>
+          <input type="hidden" id="iId">
+          <div class="grid g2" style="margin-bottom:0;">
+            <div class="meta-field">
+              <label class="meta-label">Cliente</label>
+              <input class="meta-input" id="iCliente" value="servitec">
+            </div>
+            <div class="meta-field">
+              <label class="meta-label">Tipo</label>
+              <select class="meta-input" id="iTipo">
+                <option value="post">Post</option>
+                <option value="campanha">Campanha</option>
+                <option value="tarefa">Tarefa</option>
+                <option value="reuniao">Reunião</option>
+                <option value="pagamento">Pagamento</option>
+                <option value="automacao">Automação</option>
+              </select>
+            </div>
+            <div class="meta-field" style="grid-column:1 / -1;">
+              <label class="meta-label">Título</label>
+              <input class="meta-input" id="iTitulo" placeholder="ex: Carrossel Dia do Cliente">
+            </div>
+            <div class="meta-field">
+              <label class="meta-label">Responsável</label>
+              <input class="meta-input" id="iResponsavel" placeholder="você, social media, agente...">
+            </div>
+            <div class="meta-field">
+              <label class="meta-label">Status</label>
+              <select class="meta-input" id="iStatus">
+                <option value="backlog">Backlog</option>
+                <option value="producao">Produção</option>
+                <option value="revisao_interna">Revisão interna</option>
+                <option value="ajustes">Ajustes</option>
+                <option value="aprovacao_cliente">Aprovação cliente</option>
+                <option value="agendado">Agendado</option>
+                <option value="feito">Feito</option>
+                <option value="problema">Problema</option>
+              </select>
+            </div>
+            <div class="meta-field">
+              <label class="meta-label">Data</label>
+              <input class="meta-input" id="iData" type="date">
+            </div>
+            <div class="meta-field">
+              <label class="meta-label">Prioridade</label>
+              <select class="meta-input" id="iPrioridade">
+                <option value="media">Média</option>
+                <option value="baixa">Baixa</option>
+                <option value="alta">Alta</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:14px;">
+            <button class="meta-btn meta-btn-primary" onclick="salvarItem()">Salvar item</button>
+            <button class="meta-btn meta-btn-ghost" id="btnCancelarItem" onclick="limparItemForm()" style="display:none;">Cancelar edição</button>
+          </div>
+          <div class="note">Essa é a tabela única que vai alimentar as telas de Hoje, Calendário e Aprovação (Kanban) quando forem construídas — todas vão ser só filtros diferentes desses mesmos itens.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="card">
+          <h2>📋 Itens cadastrados</h2>
+          <div id="itensTableWrap" class="tbl-wrap"><div class="note">Carregando...</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MAPA DE CLIENTES ============ -->
+    <section class="view" id="view-mapaclientes">
+      <div class="section">
+        <div class="card">
+          <h2>🗺️ Mapa de clientes <span class="accent">status geral por conta</span></h2>
+          <div id="mapaWrap" class="grid g3"><div class="note">Carregando...</div></div>
+          <div class="note">Cada card soma os itens de trabalho por status para aquele cliente. Enquanto só a Servitec tem dado real, o card dela aparece com números reais e o resto fica vazio até o onboarding dos próximos clientes (registro em <span class="mono">contas.yaml</span> + token).</div>
+        </div>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -1000,8 +1088,167 @@
     carregarKpisManuais();
   }
 
+  // ---------- Itens de trabalho ----------
+
+  const STATUS_LABELS = {
+    backlog: "Backlog", producao: "Produção", revisao_interna: "Revisão interna",
+    ajustes: "Ajustes", aprovacao_cliente: "Aprovação cliente", agendado: "Agendado",
+    feito: "Feito", problema: "Problema",
+  };
+  const STATUS_PILL = {
+    backlog: "muted", producao: "ok", revisao_interna: "ok", ajustes: "muted",
+    aprovacao_cliente: "ok", agendado: "ok", feito: "ok", problema: "muted",
+  };
+
+  function showItemMsg(text, ok) {
+    const box = document.getElementById("itemMsgBox");
+    if (!box) return;
+    box.textContent = text;
+    box.style.display = "block";
+    box.style.color = ok ? "var(--green)" : "var(--red)";
+    setTimeout(() => { box.style.display = "none"; }, 4000);
+  }
+
+  async function carregarItens() {
+    const wrap = document.getElementById("itensTableWrap");
+    if (!wrap) return;
+    try {
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?select=*&order=criado_em.desc&limit=100`, { headers: metaHeaders() });
+      if (!resp.ok) throw new Error(await resp.text());
+      const itens = await resp.json();
+      if (!itens.length) {
+        wrap.innerHTML = '<div class="note">Nenhum item cadastrado ainda.</div>';
+        return;
+      }
+      let html = '<table class="tbl"><thead><tr><th>Cliente</th><th>Tipo</th><th>Título</th><th>Responsável</th><th>Status</th><th>Data</th><th></th></tr></thead><tbody>';
+      itens.forEach(it => {
+        html += `<tr>
+          <td>${it.cliente}</td>
+          <td>${it.tipo}</td>
+          <td>${it.titulo}</td>
+          <td>${it.responsavel || '—'}</td>
+          <td><span class="pill ${STATUS_PILL[it.status] || 'muted'}">${STATUS_LABELS[it.status] || it.status}</span></td>
+          <td class="mono">${it.data || '—'}</td>
+          <td><button class="meta-btn meta-btn-ghost" style="padding:5px 10px; font-size:11px;" onclick='editarItem(${JSON.stringify(it)})'>editar</button></td>
+        </tr>`;
+      });
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    } catch (err) {
+      wrap.innerHTML = '<div class="note">Erro ao carregar: ' + String(err.message || err) + '</div>';
+    }
+  }
+
+  function editarItem(it) {
+    document.getElementById("iId").value = it.id;
+    document.getElementById("iCliente").value = it.cliente;
+    document.getElementById("iTipo").value = it.tipo;
+    document.getElementById("iTitulo").value = it.titulo;
+    document.getElementById("iResponsavel").value = it.responsavel || "";
+    document.getElementById("iStatus").value = it.status;
+    document.getElementById("iData").value = it.data || "";
+    document.getElementById("iPrioridade").value = it.prioridade || "media";
+    document.getElementById("btnCancelarItem").style.display = "inline-block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function limparItemForm() {
+    document.getElementById("iId").value = "";
+    document.getElementById("iCliente").value = "servitec";
+    document.getElementById("iTipo").value = "post";
+    document.getElementById("iTitulo").value = "";
+    document.getElementById("iResponsavel").value = "";
+    document.getElementById("iStatus").value = "backlog";
+    document.getElementById("iData").value = "";
+    document.getElementById("iPrioridade").value = "media";
+    document.getElementById("btnCancelarItem").style.display = "none";
+  }
+
+  async function salvarItem() {
+    const id = document.getElementById("iId").value;
+    const payload = {
+      cliente: document.getElementById("iCliente").value.trim(),
+      tipo: document.getElementById("iTipo").value,
+      titulo: document.getElementById("iTitulo").value.trim(),
+      responsavel: document.getElementById("iResponsavel").value.trim() || null,
+      status: document.getElementById("iStatus").value,
+      data: document.getElementById("iData").value || null,
+      prioridade: document.getElementById("iPrioridade").value,
+    };
+    if (!payload.cliente || !payload.titulo) {
+      showItemMsg("Preencha cliente e título.", false);
+      return;
+    }
+    try {
+      let resp;
+      if (id) {
+        resp = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?id=eq.${id}`, {
+          method: "PATCH", headers: metaHeaders({ Prefer: "return=minimal" }), body: JSON.stringify(Object.assign(payload, { atualizado_em: new Date().toISOString() })),
+        });
+      } else {
+        resp = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho`, {
+          method: "POST", headers: metaHeaders({ Prefer: "return=minimal" }), body: JSON.stringify(payload),
+        });
+      }
+      if (!resp.ok) throw new Error(await resp.text());
+      showItemMsg(id ? "Item atualizado!" : "Item criado!", true);
+      limparItemForm();
+      carregarItens();
+    } catch (err) {
+      showItemMsg("Erro ao salvar: " + String(err.message || err), false);
+    }
+  }
+
+  // ---------- Mapa de clientes ----------
+
+  async function carregarMapaClientes() {
+    const wrap = document.getElementById("mapaWrap");
+    if (!wrap) return;
+    try {
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?select=cliente,status`, { headers: metaHeaders() });
+      if (!resp.ok) throw new Error(await resp.text());
+      const itens = await resp.json();
+
+      const porCliente = {};
+      itens.forEach(it => {
+        if (!porCliente[it.cliente]) porCliente[it.cliente] = { total: 0, feito: 0, emAndamento: 0, problema: 0 };
+        porCliente[it.cliente].total++;
+        if (it.status === "feito") porCliente[it.cliente].feito++;
+        else if (it.status === "problema") porCliente[it.cliente].problema++;
+        else porCliente[it.cliente].emAndamento++;
+      });
+
+      const clientesConhecidos = ["servitec"];
+      Object.keys(porCliente).forEach(c => { if (!clientesConhecidos.includes(c)) clientesConhecidos.push(c); });
+
+      let html = "";
+      clientesConhecidos.forEach(c => {
+        const d = porCliente[c] || { total: 0, feito: 0, emAndamento: 0, problema: 0 };
+        const saudeCor = d.problema > 0 ? "var(--red)" : (d.total === 0 ? "var(--muted-2)" : "var(--green)");
+        const saudeLabel = d.problema > 0 ? "Atenção" : (d.total === 0 ? "Sem itens ainda" : "Em dia");
+        html += `<div class="card">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <div style="width:10px; height:10px; border-radius:50%; background:${saudeCor}; flex:none;"></div>
+            <h2 style="margin:0; font-size:14px;">${c}</h2>
+          </div>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">${saudeLabel}</div>
+          <div style="display:flex; gap:16px; font-size:12px;">
+            <div><div class="mono" style="font-size:18px; font-weight:800;">${d.total}</div><div style="color:var(--muted-2);">total</div></div>
+            <div><div class="mono" style="font-size:18px; font-weight:800; color:var(--green);">${d.feito}</div><div style="color:var(--muted-2);">feitos</div></div>
+            <div><div class="mono" style="font-size:18px; font-weight:800;">${d.emAndamento}</div><div style="color:var(--muted-2);">em andamento</div></div>
+          </div>
+        </div>`;
+      });
+      wrap.innerHTML = html;
+    } catch (err) {
+      wrap.innerHTML = '<div class="note">Erro ao carregar: ' + String(err.message || err) + '</div>';
+    }
+  }
+
   carregarMetas();
   carregarKpisManuais();
+  carregarItens();
+  carregarMapaClientes();
 </script>
 
 <script>
