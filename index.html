@@ -101,6 +101,53 @@
   .client-stats{display:flex; gap:18px; font-size:12px;}
   .client-stats .v{font-size:19px; font-weight:800;}
   .client-stats .l{color:var(--muted-2); font-size:10.5px; margin-top:2px;}
+
+  /* ---- formato/rede: ícones e cores compartilhados (Calendário + Kanban) ---- */
+  .fmt-icon{width:16px; height:16px; border-radius:4px; display:inline-flex; align-items:center; justify-content:center; flex:none; color:#fff;}
+  .fmt-icon svg{width:10px; height:10px;}
+  .fmt-icon.reel{background:var(--orange);}
+  .fmt-icon.estatico{background:var(--blue);}
+  .fmt-icon.carrossel{background:var(--purple);}
+  .fmt-icon.stories{background:oklch(62% 0.19 350);}
+  .rede-dot{width:9px; height:9px; border-radius:50%; flex:none; display:inline-block;}
+  .rede-dot.instagram{background:linear-gradient(135deg, oklch(65% 0.2 350), oklch(60% 0.18 300));}
+  .rede-dot.facebook{background:oklch(58% 0.16 258);}
+  .rede-dot.tiktok{background:oklch(90% 0 0);}
+  .rede-dot.linkedin{background:oklch(52% 0.13 250);}
+  .rede-dot.youtube{background:oklch(58% 0.21 25);}
+
+  /* ---- Calendário ---- */
+  .cal-toolbar{display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap;}
+  .cal-nav{display:flex; align-items:center; gap:6px;}
+  .cal-nav button{width:30px; height:30px; border-radius:7px; border:1px solid var(--line); background:var(--panel-2); color:var(--ink); cursor:pointer; display:flex; align-items:center; justify-content:center;}
+  .cal-nav button:hover{border-color:var(--muted);}
+  .cal-label{font-size:14px; font-weight:800; min-width:150px; text-align:center; text-transform:capitalize;}
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+  .cal-dow{background:var(--panel-2); color:var(--muted-2); font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; text-align:center; padding:7px 0;}
+  .cal-day{background:var(--panel); min-height:92px; padding:6px; display:flex; flex-direction:column; gap:3px;}
+  .cal-day.outside{background:oklch(19% 0.02 265); opacity:.4;}
+  .cal-daynum{font-size:11px; font-weight:700; color:var(--muted-2); margin-bottom:2px;}
+  .cal-item{display:flex; align-items:center; gap:5px; font-size:10px; background:var(--panel-2); border-radius:5px; padding:2px 5px; overflow:hidden; cursor:pointer;}
+  .cal-item span.tt{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0;}
+  .cal-item .ck{color:var(--green); flex:none; font-size:10px;}
+  .cal-more{font-size:10px; color:var(--muted-2); padding-left:4px;}
+  @media (max-width:760px){ .cal-grid{grid-template-columns:repeat(7,minmax(38px,1fr));} .cal-day{min-height:60px; padding:3px;} .cal-item span.tt{display:none;} }
+
+  /* ---- Kanban ---- */
+  .kanban{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; align-items:start;}
+  @media (max-width:900px){ .kanban{grid-template-columns:1fr; } }
+  .kcol{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px; min-height:120px;}
+  .kcol.dragover{border-color:var(--purple); background:oklch(24% 0.03 300);}
+  .kcol-head{display:flex; align-items:center; gap:8px; margin-bottom:12px;}
+  .kcol-dot{width:9px; height:9px; border-radius:50%; flex:none;}
+  .kcol-title{font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.03em;}
+  .kcol-count{margin-left:auto; font-size:10.5px; color:var(--muted-2); font-family:'IBM Plex Mono',monospace;}
+  .kcard{background:var(--panel-2); border:1px solid var(--line); border-radius:9px; padding:10px; margin-bottom:8px; cursor:grab; transition:.1s;}
+  .kcard:active{cursor:grabbing;}
+  .kcard.dragging{opacity:.4;}
+  .kcard-head{display:flex; align-items:center; gap:6px; margin-bottom:6px;}
+  .kcard-title{font-size:12px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0;}
+  .kcard-meta{display:flex; align-items:center; gap:8px; font-size:10.5px; color:var(--muted-2);}
 </style>
 </head>
 <body>
@@ -110,8 +157,9 @@
     <div class="logo">M</div>
     <button class="active" data-view="mapa" title="Mapa de clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button>
     <button data-view="tarefas" title="Tarefas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 4v-1M16 4v-1"/><path d="M7 13h2M7 17h2M12 13h5M12 17h3"/></svg></button>
+    <button data-view="calendario" title="Calendário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+    <button data-view="aprovacao" title="Aprovação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></button>
     <button title="Hoje — em breve" style="opacity:.35; cursor:default;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></button>
-    <button title="Calendário — em breve" style="opacity:.35; cursor:default;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
     <button title="Financeiro — em breve" style="opacity:.35; cursor:default;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></button>
     <div class="spacer"></div>
     <a href="/roadmap.html" title="Roadmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg></a>
@@ -128,8 +176,9 @@
     <div class="tabs">
       <button class="tabbtn active" data-view="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>Mapa de clientes</button>
       <button class="tabbtn" data-view="tarefas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 4v-1M16 4v-1"/><path d="M7 13h2M7 17h2M12 13h5M12 17h3"/></svg>Tarefas</button>
+      <button class="tabbtn" data-view="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendário</button>
+      <button class="tabbtn" data-view="aprovacao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Aprovação</button>
       <button class="tabbtn" disabled style="cursor:default;">Hoje <span class="soon">em breve</span></button>
-      <button class="tabbtn" disabled style="cursor:default;">Calendário <span class="soon">em breve</span></button>
       <button class="tabbtn" disabled style="cursor:default;">Financeiro <span class="soon">em breve</span></button>
     </div>
 
@@ -172,6 +221,27 @@
             <div class="meta-field" style="grid-column:1 / -1;">
               <label class="meta-label">Título</label>
               <input class="meta-input" id="iTitulo" placeholder="ex: Carrossel Dia do Cliente">
+            </div>
+            <div class="meta-field">
+              <label class="meta-label">Rede</label>
+              <select class="meta-input" id="iRede">
+                <option value="">—</option>
+                <option value="instagram">Instagram</option>
+                <option value="facebook">Facebook</option>
+                <option value="tiktok">TikTok</option>
+                <option value="linkedin">LinkedIn</option>
+                <option value="youtube">YouTube</option>
+              </select>
+            </div>
+            <div class="meta-field">
+              <label class="meta-label">Formato</label>
+              <select class="meta-input" id="iFormato">
+                <option value="">—</option>
+                <option value="reel">Reel</option>
+                <option value="estatico">Estático</option>
+                <option value="carrossel">Carrossel</option>
+                <option value="stories">Stories</option>
+              </select>
             </div>
             <div class="meta-field">
               <label class="meta-label">Responsável</label>
@@ -219,6 +289,41 @@
             <select class="meta-input" id="filtroCliente" style="max-width:220px;" onchange="carregarItens()"><option value="">Todos</option></select>
           </div>
           <div id="itensTableWrap" class="tbl-wrap"><div class="note">Carregando...</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CALENDÁRIO ============ -->
+    <section class="view" id="view-calendario">
+      <div class="section">
+        <div class="card">
+          <div class="cal-toolbar">
+            <div class="cal-nav">
+              <button onclick="calMudarMes(-1)" title="Mês anterior">←</button>
+              <div class="cal-label" id="calLabel">—</div>
+              <button onclick="calMudarMes(1)" title="Próximo mês">→</button>
+            </div>
+            <div style="margin-left:auto; display:flex; align-items:center; gap:8px;">
+              <label class="meta-label" style="margin:0;">Cliente:</label>
+              <select class="meta-input" id="calFiltroCliente" style="max-width:200px;" onchange="renderCalendario()"><option value="">Todos</option></select>
+            </div>
+          </div>
+          <div id="calGrid" class="cal-grid"><div class="note">Carregando...</div></div>
+          <div class="note">Bolinha colorida = rede · ícone = formato (Reel/Estático/Carrossel/Stories) · ✓ verde = agendado ou feito. Clique num dia com item pra ver na aba Tarefas.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ APROVAÇÃO (KANBAN) ============ -->
+    <section class="view" id="view-aprovacao">
+      <div class="section">
+        <div class="card">
+          <h2>✅ Aprovação <span class="accent">arraste o card pra mudar o status</span></h2>
+          <div class="grid" style="grid-template-columns:auto 1fr; align-items:center; margin-bottom:14px;">
+            <label class="meta-label" style="margin:0;">Cliente:</label>
+            <select class="meta-input" id="kanFiltroCliente" style="max-width:200px;" onchange="renderKanban()"><option value="">Todos</option></select>
+          </div>
+          <div class="kanban" id="kanbanWrap"><div class="note">Carregando...</div></div>
         </div>
       </div>
     </section>
@@ -294,14 +399,16 @@
       });
       wrap.innerHTML = html;
 
-      const filtro = document.getElementById("filtroCliente");
-      if (filtro && filtro.options.length <= 1) {
-        todos.forEach(c => {
-          const opt = document.createElement("option");
-          opt.value = c; opt.textContent = CLIENTES_COM_PAINEL[c] ? CLIENTES_COM_PAINEL[c].nome : c;
-          filtro.appendChild(opt);
-        });
-      }
+      ["filtroCliente", "calFiltroCliente", "kanFiltroCliente"].forEach(selId => {
+        const sel = document.getElementById(selId);
+        if (sel && sel.options.length <= 1) {
+          todos.forEach(c => {
+            const opt = document.createElement("option");
+            opt.value = c; opt.textContent = CLIENTES_COM_PAINEL[c] ? CLIENTES_COM_PAINEL[c].nome : c;
+            sel.appendChild(opt);
+          });
+        }
+      });
     } catch (err) {
       wrap.innerHTML = '<div class="note">Erro ao carregar: ' + String(err.message || err) + '</div>';
     }
@@ -369,6 +476,8 @@
     document.getElementById("iStatus").value = it.status;
     document.getElementById("iData").value = it.data || "";
     document.getElementById("iPrioridade").value = it.prioridade || "media";
+    document.getElementById("iRede").value = it.rede || "";
+    document.getElementById("iFormato").value = it.formato || "";
     document.getElementById("btnCancelarItem").style.display = "inline-block";
     setView("tarefas");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -383,6 +492,8 @@
     document.getElementById("iStatus").value = "backlog";
     document.getElementById("iData").value = "";
     document.getElementById("iPrioridade").value = "media";
+    document.getElementById("iRede").value = "";
+    document.getElementById("iFormato").value = "";
     document.getElementById("btnCancelarItem").style.display = "none";
   }
 
@@ -396,6 +507,8 @@
       status: document.getElementById("iStatus").value,
       data: document.getElementById("iData").value || null,
       prioridade: document.getElementById("iPrioridade").value,
+      rede: document.getElementById("iRede").value || null,
+      formato: document.getElementById("iFormato").value || null,
     };
     if (!payload.cliente || !payload.titulo) {
       showItemMsg("Preencha cliente e título.", false);
@@ -417,13 +530,175 @@
       limparItemForm();
       carregarItens();
       carregarMapaClientes();
+      carregarCalendario();
+      carregarKanban();
     } catch (err) {
       showItemMsg("Erro ao salvar: " + String(err.message || err), false);
     }
   }
 
+  // ---------- Ícones de formato / cores de rede ----------
+  const FMT_ICON = {
+    reel: '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>',
+    estatico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
+    carrossel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="2" y="6" width="14" height="14" rx="2"/><path d="M8 6V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/></svg>',
+    stories: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>',
+  };
+  function fmtIconHtml(formato) {
+    if (!formato || !FMT_ICON[formato]) return "";
+    return `<span class="fmt-icon ${formato}">${FMT_ICON[formato]}</span>`;
+  }
+  function redeDotHtml(rede) {
+    if (!rede) return "";
+    return `<span class="rede-dot ${rede}" title="${rede}"></span>`;
+  }
+
+  // ---------- Calendário ----------
+  let calMesAtual = new Date();
+  calMesAtual.setDate(1);
+  let calItensCache = [];
+
+  async function carregarCalendario() {
+    try {
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?select=*&data=not.is.null&order=data.asc&limit=500`, { headers: headers() });
+      if (!resp.ok) throw new Error(await resp.text());
+      calItensCache = await resp.json();
+      renderCalendario();
+    } catch (err) {
+      document.getElementById("calGrid").innerHTML = '<div class="note">Erro ao carregar: ' + String(err.message || err) + '</div>';
+    }
+  }
+
+  function calMudarMes(delta) {
+    calMesAtual.setMonth(calMesAtual.getMonth() + delta);
+    renderCalendario();
+  }
+
+  function renderCalendario() {
+    const grid = document.getElementById("calGrid");
+    const label = document.getElementById("calLabel");
+    const filtro = document.getElementById("calFiltroCliente").value;
+    const ano = calMesAtual.getFullYear();
+    const mes = calMesAtual.getMonth();
+    label.textContent = calMesAtual.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+    const itensPorDia = {};
+    calItensCache.forEach(it => {
+      if (filtro && it.cliente !== filtro) return;
+      if (!itensPorDia[it.data]) itensPorDia[it.data] = [];
+      itensPorDia[it.data].push(it);
+    });
+
+    const primeiroDiaSemana = new Date(ano, mes, 1).getDay();
+    const diasNoMes = new Date(ano, mes + 1, 0).getDate();
+    const diasMesAnterior = new Date(ano, mes, 0).getDate();
+
+    let html = "";
+    ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].forEach(d => { html += `<div class="cal-dow">${d}</div>`; });
+
+    const totalCelulas = Math.ceil((primeiroDiaSemana + diasNoMes) / 7) * 7;
+    for (let i = 0; i < totalCelulas; i++) {
+      const diaNum = i - primeiroDiaSemana + 1;
+      let outside = false, dataIso, dispDia;
+      if (diaNum < 1) {
+        outside = true; dispDia = diasMesAnterior + diaNum;
+        dataIso = new Date(ano, mes - 1, dispDia).toISOString().slice(0, 10);
+      } else if (diaNum > diasNoMes) {
+        outside = true; dispDia = diaNum - diasNoMes;
+        dataIso = new Date(ano, mes + 1, dispDia).toISOString().slice(0, 10);
+      } else {
+        dispDia = diaNum;
+        dataIso = new Date(ano, mes, diaNum).toISOString().slice(0, 10);
+      }
+      const itensDoDia = itensPorDia[dataIso] || [];
+      const visiveis = itensDoDia.slice(0, 3);
+      const resto = itensDoDia.length - visiveis.length;
+      let itemsHtml = visiveis.map(it => `
+        <div class="cal-item" onclick="abrirItemDoCalendario('${it.id}')" title="${it.titulo}">
+          ${redeDotHtml(it.rede)}${fmtIconHtml(it.formato)}
+          <span class="tt">${it.titulo}</span>
+          ${(it.status === 'feito' || it.status === 'agendado') ? '<span class="ck">✓</span>' : ''}
+        </div>`).join("");
+      if (resto > 0) itemsHtml += `<div class="cal-more">+${resto} mais</div>`;
+      html += `<div class="cal-day${outside ? ' outside' : ''}"><div class="cal-daynum">${dispDia}</div>${itemsHtml}</div>`;
+    }
+    grid.innerHTML = html;
+  }
+
+  function abrirItemDoCalendario(id) {
+    const it = calItensCache.find(x => String(x.id) === String(id));
+    if (it) editarItem(it);
+  }
+
+  // ---------- Aprovação (Kanban) ----------
+  const KANBAN_COLS = [
+    { key: "conteudo", label: "Conteúdo", cor: "var(--purple)", statuses: ["backlog", "producao", "revisao_interna"], dropStatus: "producao" },
+    { key: "aprovacao", label: "Aprovação cliente", cor: "var(--blue)", statuses: ["aprovacao_cliente"], dropStatus: "aprovacao_cliente" },
+    { key: "ajustes", label: "Ajustes", cor: "var(--orange)", statuses: ["ajustes"], dropStatus: "ajustes" },
+    { key: "aprovado", label: "Aprovado e agendado", cor: "var(--green)", statuses: ["agendado", "feito"], dropStatus: "agendado" },
+  ];
+  let kanItensCache = [];
+
+  async function carregarKanban() {
+    try {
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?select=*&order=data.asc.nullslast&limit=500`, { headers: headers() });
+      if (!resp.ok) throw new Error(await resp.text());
+      kanItensCache = await resp.json();
+      renderKanban();
+    } catch (err) {
+      document.getElementById("kanbanWrap").innerHTML = '<div class="note">Erro ao carregar: ' + String(err.message || err) + '</div>';
+    }
+  }
+
+  function renderKanban() {
+    const wrap = document.getElementById("kanbanWrap");
+    const filtro = document.getElementById("kanFiltroCliente").value;
+    const itens = kanItensCache.filter(it => !filtro || it.cliente === filtro);
+
+    let html = "";
+    KANBAN_COLS.forEach(col => {
+      const doColuna = itens.filter(it => col.statuses.includes(it.status));
+      html += `<div class="kcol" data-col="${col.key}" ondragover="kanDragOver(event)" ondragleave="kanDragLeave(event)" ondrop="kanDrop(event, '${col.dropStatus}')">
+        <div class="kcol-head"><span class="kcol-dot" style="background:${col.cor};"></span><span class="kcol-title">${col.label}</span><span class="kcol-count">${doColuna.length}</span></div>
+        ${doColuna.map(it => `
+          <div class="kcard" draggable="true" ondragstart="kanDragStart(event, '${it.id}')" ondragend="kanDragEnd(event)">
+            <div class="kcard-head">${redeDotHtml(it.rede)}${fmtIconHtml(it.formato)}<span class="kcard-title">${it.titulo}</span></div>
+            <div class="kcard-meta"><span>${it.cliente}</span>${it.data ? `<span class="mono">${it.data}</span>` : ''}</div>
+          </div>`).join("")}
+      </div>`;
+    });
+    wrap.innerHTML = html;
+  }
+
+  let kanDragId = null;
+  function kanDragStart(ev, id) { kanDragId = id; ev.target.classList.add("dragging"); }
+  function kanDragEnd(ev) { ev.target.classList.remove("dragging"); }
+  function kanDragOver(ev) { ev.preventDefault(); ev.currentTarget.classList.add("dragover"); }
+  function kanDragLeave(ev) { ev.currentTarget.classList.remove("dragover"); }
+  async function kanDrop(ev, novoStatus) {
+    ev.preventDefault();
+    ev.currentTarget.classList.remove("dragover");
+    if (!kanDragId) return;
+    const id = kanDragId;
+    kanDragId = null;
+    const item = kanItensCache.find(x => String(x.id) === String(id));
+    if (item) item.status = novoStatus;
+    renderKanban();
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?id=eq.${id}`, {
+        method: "PATCH", headers: headers({ Prefer: "return=minimal" }),
+        body: JSON.stringify({ status: novoStatus, atualizado_em: new Date().toISOString() }),
+      });
+      carregarMapaClientes();
+    } catch (err) {
+      renderKanban();
+    }
+  }
+
   carregarMapaClientes();
   carregarItens();
+  carregarCalendario();
+  carregarKanban();
 </script>
 </body>
 </html>
