@@ -125,6 +125,14 @@
       <div class="card-top"><span class="dot g"></span><span class="card-title">Servitec registrada em <span class="mono">contas.yaml</span></span><span class="effort">—</span></div>
       <div class="card-body">Achado: o cliente nunca tinha sido cadastrado no arquivo de contas do <span class="mono">meta-ads-ratos</span> — o dado do dashboard vinha de coleta manual, não do motor automatizado. Corrigido (page_id descoberto via Graph API). <span class="mono">limiares.yaml</span> segue pendente — falta decidir com o cliente a meta numérica por KPI.</div>
     </div>
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">KPI manual + import de CSV</span><span class="effort">—</span></div>
+      <div class="card-body">Nova aba "KPIs manuais" no dashboard — lançamento individual (cliente, métrica, valor, data, fonte) + import em lote por CSV colado. Grava na tabela <span class="mono">kpis_manuais</span> via Supabase REST. Uso: qualquer número que não vem de API (avaliação Google, rede sem integração, planilha do cliente).</div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Gráfico certo por métrica (convenção visual)</span><span class="effort">—</span></div>
+      <div class="card-body">Adotado como prática contínua desde a primeira tela — pizza (tipo de conteúdo), linha (tendência), gauge (meta vs. real), tabela (post a post). Aplicado em todo widget novo criado até aqui (Top 10, Painel de Posts, Performance por tipo).</div>
+    </div>
   </div>
 
   <!-- FASE 1 -->
@@ -132,21 +140,9 @@
     <div class="phase-head">
       <div class="phase-num">1</div>
       <h2>Mais fácil — lógica já existe, só falta expor</h2>
+      <span class="tag done">CONCLUÍDA</span>
     </div>
-    <div class="note" style="margin-bottom:14px;">✅ "Indicador → Meta → Alerta" saiu daqui — concluído, ver Fase 0.</div>
-
-    <div class="card">
-      <div class="card-top"><span class="dot g"></span><span class="card-title">KPI manual + import de CSV</span><span class="effort">baixo</span></div>
-      <div style="margin:-6px 0 8px;"><span class="tag next">PRÓXIMO PASSO SUGERIDO</span></div>
-      <div class="card-body">Campo numérico que você mesmo preenche quando não vem de API (ex: dado de outra rede) + botão de importar CSV.</div>
-      <div class="req"><span>Supabase (1 tabela)</span><span>Formulário HTML</span></div>
-      <div class="dep">Sem dependência de outra fase.</div>
-    </div>
-
-    <div class="card">
-      <div class="card-top"><span class="dot g"></span><span class="card-title">Gráfico certo por métrica (convenção visual)</span><span class="effort">contínuo</span></div>
-      <div class="card-body">Não é uma entrega isolada — é uma regra de design (pizza=tipo de conteúdo, linha=tendência, gauge=meta vs. real, tabela=post a post) que já passo a aplicar em toda tela nova a partir de agora.</div>
-    </div>
+    <div class="note">Todos os itens desta fase foram entregues e movidos pra Fase 0. Próximo passo: Fase 2 (fundação de dados).</div>
   </div>
 
   <!-- FASE 2 -->
@@ -154,6 +150,7 @@
     <div class="phase-head">
       <div class="phase-num">2</div>
       <h2>Fundação de dados — pré-requisito das próximas telas</h2>
+      <span class="tag next">PRÓXIMO PASSO SUGERIDO</span>
     </div>
 
     <div class="card">
