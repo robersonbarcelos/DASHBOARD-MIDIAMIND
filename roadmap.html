@@ -76,7 +76,7 @@
     <div class="logo">SR</div>
     <div>
       <h1>🗺️ Roadmap — Dashboard de Ads &amp; Social Media</h1>
-      <p>Sequência por facilidade de implementação · atualizado 28/set/2026</p>
+      <p>Sequência por facilidade de implementação · atualizado 29/set/2026</p>
     </div>
     <a class="backlink" href="/dashboard-servitec.html">← voltar pro dashboard</a>
   </header>
@@ -135,7 +135,19 @@
     </div>
     <div class="card">
       <div class="card-top"><span class="dot g"></span><span class="card-title">Modelo "item de trabalho" (Tarefas) no Supabase</span><span class="effort">—</span></div>
-      <div class="card-body">Tabela única <span class="mono">itens_trabalho</span> (post | campanha | tarefa | reunião | pagamento | automação), com status estilo Kanban (Backlog → Produção → Revisão interna → Ajustes → Aprovação cliente → Agendado → Feito/Problema). Vive na aba "Tarefas" da <span class="mono">index.html</span> (Central de Clientes) — não dentro do painel de um cliente específico, já que cobre todos. Essa é a peça que vai alimentar Hoje, Calendário e Aprovação quando forem construídos.</div>
+      <div class="card-body">Tabela única <span class="mono">itens_trabalho</span> (post | campanha | tarefa | reunião | pagamento | automação), com status estilo Kanban (Backlog → Produção → Revisão interna → Ajustes → Aprovação cliente → Agendado → Feito/Problema). É a peça que alimenta as 3 visualizações abaixo.</div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Calendário unificado (Lista + Calendário + Kanban numa aba só)</span><span class="effort">—</span></div>
+      <div class="card-body">
+        Correção de arquitetura: Tarefas, Calendário e Aprovação começaram como 3 abas separadas, mas as 3 liam exatamente a mesma tabela <span class="mono">itens_trabalho</span> — só mudava a forma de exibir. Consolidadas numa única aba <b>"Calendário"</b>, com um toggle Lista / Calendário / Kanban que troca só a visualização, compartilhando os mesmos filtros (Cliente/Status/Canal).
+        <ul style="margin:8px 0 0; padding-left:18px;">
+          <li><b>Lista</b> — tabela simples, boa pra ver tudo de uma vez.</li>
+          <li><b>Calendário</b> — grid mensal/semanal, bolinha por rede + ícone por formato, célula do dia mostra os itens daquela data.</li>
+          <li><b>Kanban</b> — 4 colunas (Conteúdo → Aprovação cliente → Ajustes → Aprovado e agendado), arrasta o card pra mudar o status.</li>
+        </ul>
+        Na <span class="mono">index.html</span> (Central de Clientes) a aba tem o formulário "Nova tarefa" + filtro de Cliente (todos). Dentro do painel de cada cliente (ex: <span class="mono">dashboard-servitec.html</span>) a mesma aba aparece sem o formulário e sem filtro de Cliente — já vem fixa naquele cliente. Testado ponta a ponta nos 3 modos, nos dois arquivos.
+      </div>
     </div>
     <div class="card">
       <div class="card-top"><span class="dot g"></span><span class="card-title">Mapa de clientes (MVP) — agora é a tela inicial</span><span class="effort">—</span></div>
@@ -190,25 +202,20 @@
       <h2>Telas operacionais — reaproveitam a fundação da fase 2</h2>
     </div>
 
+    <div class="note">✅ Calendário unificado (Lista/Calendário/Kanban) saiu daqui — concluído, ver Fase 0.</div>
+
     <div class="card">
       <div class="card-top"><span class="dot g"></span><span class="card-title">Tela "Hoje / Minhas Tarefas"</span><span class="effort">baixo-médio</span></div>
-      <div class="card-body">Tudo que você tem pra fazer, somando todos os clientes, com filtro de período (Hoje / Esta semana / Este mês) — não só o dia. Mesma lista, só reagrupada por data. + alertas (aprovação parada 48h, pagamento vencido, campanha sem dado há 3 dias).</div>
+      <div class="card-body">Tudo que você tem pra fazer, somando todos os clientes, com filtro de período (Hoje / Esta semana / Este mês) — não só o dia. Mesma lista da aba Calendário, só reagrupada por data. + alertas (aprovação parada 48h, pagamento vencido, campanha sem dado há 3 dias).</div>
       <div class="req"><span>Supabase (query)</span><span>Filtro de período (pills dia/semana/mês)</span></div>
-      <div class="dep"><b>Depende de:</b> modelo "item de trabalho".</div>
+      <div class="dep"><b>Depende de:</b> modelo "item de trabalho" (já pronto).</div>
     </div>
 
     <div class="card">
-      <div class="card-top"><span class="dot g"></span><span class="card-title">Calendário unificado</span><span class="effort">médio</span></div>
-      <div class="card-body">Grid mensal estilo mLabs — bolinha colorida por rede + ✓ de status em cada dia, filtro por Status/Canal/Data, preview do post ao clicar.</div>
-      <div class="req"><span>Supabase (query)</span><span>UI de calendário</span></div>
-      <div class="dep"><b>Depende de:</b> modelo "item de trabalho".</div>
-    </div>
-
-    <div class="card">
-      <div class="card-top"><span class="dot y"></span><span class="card-title">Aprovação de conteúdo (Kanban 3 colunas)</span><span class="effort">médio</span></div>
-      <div class="card-body">Conteúdo → Ajustes → Aprovado e agendado (padrão mLabs). Cliente aprova por link, sem login. Aviso automático no Telegram quando o status muda.</div>
-      <div class="req"><span>Supabase (status + webhook)</span><span>Bot Telegram (grátis)</span></div>
-      <div class="dep"><b>Depende de:</b> modelo "item de trabalho".</div>
+      <div class="card-top"><span class="dot y"></span><span class="card-title">Notificação automática de aprovação (Telegram)</span><span class="effort">baixo</span></div>
+      <div class="card-body">A aba Kanban já existe e funciona (arrasta e muda status). Falta só: aviso automático no Telegram pro cliente quando um card entra em "Aprovação cliente", e link de aprovação sem login.</div>
+      <div class="req"><span>Supabase (webhook/trigger)</span><span>Bot Telegram (grátis, já criado)</span></div>
+      <div class="dep"><b>Depende de:</b> modelo "item de trabalho" (já pronto).</div>
     </div>
   </div>
 
