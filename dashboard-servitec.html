@@ -89,6 +89,16 @@
   .section{margin-bottom:22px;}
   .note{font-size:11.5px; color:var(--muted); background:var(--panel-2); border:1px dashed var(--line); border-radius:8px; padding:9px 12px; margin-top:12px;}
 
+  .meta-field{margin-bottom:12px;}
+  .meta-label{display:block; font-size:10.5px; font-weight:700; color:var(--muted-2); margin-bottom:5px; text-transform:uppercase; letter-spacing:.03em;}
+  .meta-input{width:100%; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:9px 11px; color:var(--ink); font-family:inherit; font-size:13px;}
+  .meta-input:focus{outline:none; border-color:var(--purple);}
+  .meta-btn{font-family:inherit; font-size:13px; font-weight:700; border-radius:8px; padding:9px 18px; cursor:pointer; border:none;}
+  .meta-btn-primary{background:var(--purple); color:#fff;}
+  .meta-btn-primary:hover{opacity:.9;}
+  .meta-btn-ghost{background:var(--panel-2); color:var(--ink); border:1px solid var(--line);}
+  .meta-btn-ghost:hover{border-color:var(--muted);}
+
   table.tbl{width:100%; border-collapse:collapse; font-size:12px;}
   table.tbl th{text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); font-weight:700; padding:7px 9px; border-bottom:1px solid var(--line);}
   table.tbl td{padding:9px; border-bottom:1px solid var(--line); vertical-align:middle;}
@@ -160,7 +170,7 @@
     <button data-view="instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/></svg></button>
     <button data-view="facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h-2.5A4.5 4.5 0 0 0 8 8.5V11H6v3h2v7h3v-7h2.5l.5-3H11V8.5A1.5 1.5 0 0 1 12.5 7H15V4Z"/></svg></button>
     <button data-view="metaads" title="Meta Ads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18 10 6l4 8 2-4 4 8"/></svg></button>
-    <a href="/metas.html" title="Metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></a>
+    <button data-view="metas" title="Metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></button>
     <a href="/roadmap.html" title="Roadmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg></a>
     <div class="spacer"></div>
     <button title="Configurações" style="opacity:.5;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
@@ -180,6 +190,7 @@
       <button class="tabbtn" data-view="instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>Instagram</button>
       <button class="tabbtn" data-view="facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h-2.5A4.5 4.5 0 0 0 8 8.5V11H6v3h2v7h3v-7h2.5l.5-3H11V8.5A1.5 1.5 0 0 1 12.5 7H15V4Z"/></svg>Facebook</button>
       <button class="tabbtn" data-view="metaads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18 10 6l4 8 2-4 4 8"/></svg>Meta Ads</button>
+      <button class="tabbtn" data-view="metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Metas</button>
       <button class="tabbtn" disabled style="cursor:default;">YouTube <span class="soon">em breve</span></button>
       <button class="tabbtn" disabled style="cursor:default;">Google Ads <span class="soon">em breve</span></button>
     </div>
@@ -654,8 +665,187 @@
         </div>
       </div>
     </section>
+
+    <!-- ============ METAS ============ -->
+    <section class="view" id="view-metas">
+      <div class="section">
+        <div class="card">
+          <h2 id="metaFormTitle">🎯 Nova meta <span class="accent">indicador → meta → alerta</span></h2>
+          <div id="metaMsgBox" class="note" style="display:none; margin-bottom:12px;"></div>
+          <input type="hidden" id="metaId">
+          <div class="grid g2" style="margin-bottom:0;">
+            <div class="meta-field">
+              <label class="meta-label">Cliente</label>
+              <input class="meta-input" id="fCliente" value="servitec">
+            </div>
+            <div class="meta-field">
+              <label class="meta-label">KPI</label>
+              <select class="meta-input" id="fKpiKey">
+                <option value="cost_per_msg">Custo por mensagem</option>
+                <option value="ctr">CTR</option>
+                <option value="cpc">CPC</option>
+                <option value="cpm">CPM</option>
+                <option value="frequency">Frequência</option>
+                <option value="cpl">CPL (custo por lead)</option>
+                <option value="cpa">CPA (custo por venda)</option>
+                <option value="roas">ROAS</option>
+                <option value="cost_per_install">Custo por instalação</option>
+              </select>
+            </div>
+            <div class="meta-field">
+              <label class="meta-label">Valor-alvo (target)</label>
+              <input class="meta-input" id="fTarget" type="number" step="0.01" placeholder="ex: 15.00">
+            </div>
+            <div class="meta-field">
+              <label class="meta-label">Ativo?</label>
+              <select class="meta-input" id="fAtivo">
+                <option value="true">Sim</option>
+                <option value="false">Não</option>
+              </select>
+            </div>
+            <div class="meta-field">
+              <label class="meta-label">Escalar quando ≤ (scale_at)</label>
+              <input class="meta-input" id="fScaleAt" type="number" step="0.01" value="0.8">
+            </div>
+            <div class="meta-field">
+              <label class="meta-label">Matar quando &gt; (kill_at)</label>
+              <input class="meta-input" id="fKillAt" type="number" step="0.01" value="1.5">
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:14px;">
+            <button class="meta-btn meta-btn-primary" onclick="salvarMeta()">Salvar meta</button>
+            <button class="meta-btn meta-btn-ghost" id="btnCancelarMeta" onclick="limparMetaForm()" style="display:none;">Cancelar edição</button>
+          </div>
+          <div class="note">scale_at/kill_at são multiplicadores da meta — 0.8 = escala quando 20% melhor que o alvo; 1.5 = mata quando 50% pior. O robô confere todo dia às 10h (Vercel Cron) e avisa no Telegram quando SCALE/KILL.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="card">
+          <h2>📋 Metas cadastradas</h2>
+          <div id="metasTableWrap" class="tbl-wrap"><div class="note">Carregando...</div></div>
+        </div>
+      </div>
+    </section>
   </main>
 </div>
+
+<script>
+  const SUPABASE_URL = "https://pgqpdjtandledmrgmych.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tFx7JYCHVE138hba9Qq4sQ_4RPnJLVv";
+  const KPI_LABELS = {
+    cost_per_msg: "Custo por mensagem", ctr: "CTR", cpc: "CPC", cpm: "CPM",
+    frequency: "Frequência", cpl: "CPL", cpa: "CPA", roas: "ROAS",
+    cost_per_install: "Custo por instalação"
+  };
+
+  function metaHeaders(extra) {
+    return Object.assign({
+      apikey: SUPABASE_PUBLISHABLE_KEY,
+      Authorization: "Bearer " + SUPABASE_PUBLISHABLE_KEY,
+      "Content-Type": "application/json",
+    }, extra || {});
+  }
+
+  function showMetaMsg(text, ok) {
+    const box = document.getElementById("metaMsgBox");
+    box.textContent = text;
+    box.style.display = "block";
+    box.style.color = ok ? "var(--green)" : "var(--red)";
+    setTimeout(() => { box.style.display = "none"; }, 4000);
+  }
+
+  async function carregarMetas() {
+    const wrap = document.getElementById("metasTableWrap");
+    if (!wrap) return;
+    try {
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/metas?select=*&order=criado_em.desc`, { headers: metaHeaders() });
+      if (!resp.ok) throw new Error(await resp.text());
+      const metas = await resp.json();
+      if (!metas.length) {
+        wrap.innerHTML = '<div class="note">Nenhuma meta cadastrada ainda.</div>';
+        return;
+      }
+      let html = '<table class="tbl"><thead><tr><th>Cliente</th><th>KPI</th><th>Meta</th><th>Scale/Kill</th><th>Status</th><th></th></tr></thead><tbody>';
+      metas.forEach(m => {
+        html += `<tr>
+          <td>${m.cliente}</td>
+          <td>${m.kpi_label || KPI_LABELS[m.kpi_key] || m.kpi_key}</td>
+          <td class="mono">${m.target}</td>
+          <td class="mono">${m.scale_at} / ${m.kill_at}</td>
+          <td><span class="pill ${m.ativo ? 'ok' : 'muted'}">${m.ativo ? 'Ativa' : 'Inativa'}</span></td>
+          <td><button class="meta-btn meta-btn-ghost" style="padding:5px 10px; font-size:11px;" onclick='editarMeta(${JSON.stringify(m)})'>editar</button></td>
+        </tr>`;
+      });
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    } catch (err) {
+      wrap.innerHTML = '<div class="note">Erro ao carregar: ' + String(err.message || err) + '</div>';
+    }
+  }
+
+  function editarMeta(m) {
+    document.getElementById("metaId").value = m.id;
+    document.getElementById("fCliente").value = m.cliente;
+    document.getElementById("fKpiKey").value = m.kpi_key;
+    document.getElementById("fTarget").value = m.target;
+    document.getElementById("fAtivo").value = String(m.ativo);
+    document.getElementById("fScaleAt").value = m.scale_at;
+    document.getElementById("fKillAt").value = m.kill_at;
+    document.getElementById("metaFormTitle").innerHTML = "✏️ Editando meta de " + m.cliente;
+    document.getElementById("btnCancelarMeta").style.display = "inline-block";
+  }
+
+  function limparMetaForm() {
+    document.getElementById("metaId").value = "";
+    document.getElementById("fCliente").value = "servitec";
+    document.getElementById("fKpiKey").value = "cost_per_msg";
+    document.getElementById("fTarget").value = "";
+    document.getElementById("fAtivo").value = "true";
+    document.getElementById("fScaleAt").value = "0.8";
+    document.getElementById("fKillAt").value = "1.5";
+    document.getElementById("metaFormTitle").innerHTML = '🎯 Nova meta <span class="accent">indicador → meta → alerta</span>';
+    document.getElementById("btnCancelarMeta").style.display = "none";
+  }
+
+  async function salvarMeta() {
+    const id = document.getElementById("metaId").value;
+    const kpiKey = document.getElementById("fKpiKey").value;
+    const payload = {
+      cliente: document.getElementById("fCliente").value.trim(),
+      kpi_key: kpiKey,
+      kpi_label: KPI_LABELS[kpiKey] || kpiKey,
+      target: parseFloat(document.getElementById("fTarget").value),
+      ativo: document.getElementById("fAtivo").value === "true",
+      scale_at: parseFloat(document.getElementById("fScaleAt").value),
+      kill_at: parseFloat(document.getElementById("fKillAt").value),
+    };
+    if (!payload.cliente || isNaN(payload.target)) {
+      showMetaMsg("Preencha cliente e valor-alvo.", false);
+      return;
+    }
+    try {
+      let resp;
+      if (id) {
+        resp = await fetch(`${SUPABASE_URL}/rest/v1/metas?id=eq.${id}`, {
+          method: "PATCH", headers: metaHeaders({ Prefer: "return=minimal" }), body: JSON.stringify(payload),
+        });
+      } else {
+        resp = await fetch(`${SUPABASE_URL}/rest/v1/metas`, {
+          method: "POST", headers: metaHeaders({ Prefer: "return=minimal" }), body: JSON.stringify(payload),
+        });
+      }
+      if (!resp.ok) throw new Error(await resp.text());
+      showMetaMsg(id ? "Meta atualizada!" : "Meta criada!", true);
+      limparMetaForm();
+      carregarMetas();
+    } catch (err) {
+      showMetaMsg("Erro ao salvar: " + String(err.message || err), false);
+    }
+  }
+
+  carregarMetas();
+</script>
 
 <script>
 (function(){
