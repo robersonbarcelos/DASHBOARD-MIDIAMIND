@@ -107,7 +107,11 @@
     </div>
     <div class="card">
       <div class="card-top"><span class="dot g"></span><span class="card-title">Metas vira aba interna do dashboard</span><span class="effort">—</span></div>
-      <div class="card-body">Padrão que passa a valer daqui pra frente: qualquer coisa que precise ser cadastrada/editada com frequência (metas, e futuramente clientes, contratos, aprovações) ganha uma aba própria dentro do <span class="mono">dashboard-servitec.html</span> — igual Instagram/Facebook/Meta Ads — em vez de depender de mim ou do Supabase direto. Evita gasto de crédito com tarefas manuais recorrentes.</div>
+      <div class="card-body">Padrão que passa a valer daqui pra frente: qualquer coisa que precise ser cadastrada/editada com frequência ganha uma aba própria em HTML — em vez de depender de mim ou do Supabase direto. <b>Correção de arquitetura (importante):</b> a aba fica no lugar certo — se o dado é <i>de um cliente só</i> (Metas, KPIs manuais), vai dentro do painel daquele cliente (ex: <span class="mono">dashboard-servitec.html</span>); se o dado é <i>de todos os clientes</i> (Tarefas, Mapa de Clientes), vai na <span class="mono">index.html</span> — a Central de Clientes, tela que vem antes de qualquer painel específico.</div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Central de Clientes (index.html) — tela inicial de verdade</span><span class="effort">—</span></div>
+      <div class="card-body">Corrigido um erro: Mapa de Clientes e Tarefas (renomeado de "Itens de Trabalho") estavam dentro do painel da Servitec, mas são dados de <b>todos</b> os clientes — não fazia sentido morar lá. Agora <span class="mono">index.html</span> é a porta de entrada real: mostra o Mapa de Clientes (cards clicáveis) e a lista de Tarefas geral, com filtro por cliente. Clicar num card de cliente abre o painel de analytics específico dele (hoje só Servitec tem). Testado ponta a ponta: raiz → Mapa → clique → painel da Servitec → link "← Central de Clientes" pra voltar.</div>
     </div>
     <div class="card">
       <div class="card-top"><span class="dot g"></span><span class="card-title">Analytics real da Servitec (Instagram + Meta Ads)</span><span class="effort">—</span></div>
@@ -130,12 +134,12 @@
       <div class="card-body">Nova aba "KPIs manuais" no dashboard — lançamento individual (cliente, métrica, valor, data, fonte) + import em lote por CSV colado. Grava na tabela <span class="mono">kpis_manuais</span> via Supabase REST. Uso: qualquer número que não vem de API (avaliação Google, rede sem integração, planilha do cliente).</div>
     </div>
     <div class="card">
-      <div class="card-top"><span class="dot g"></span><span class="card-title">Modelo "item de trabalho" no Supabase</span><span class="effort">—</span></div>
-      <div class="card-body">Tabela única <span class="mono">itens_trabalho</span> (post | campanha | tarefa | reunião | pagamento | automação), com status estilo Kanban (Backlog → Produção → Revisão interna → Ajustes → Aprovação cliente → Agendado → Feito/Problema). Aba própria no dashboard com CRUD completo. Essa é a peça que vai alimentar Hoje, Calendário e Aprovação quando forem construídos.</div>
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Modelo "item de trabalho" (Tarefas) no Supabase</span><span class="effort">—</span></div>
+      <div class="card-body">Tabela única <span class="mono">itens_trabalho</span> (post | campanha | tarefa | reunião | pagamento | automação), com status estilo Kanban (Backlog → Produção → Revisão interna → Ajustes → Aprovação cliente → Agendado → Feito/Problema). Vive na aba "Tarefas" da <span class="mono">index.html</span> (Central de Clientes) — não dentro do painel de um cliente específico, já que cobre todos. Essa é a peça que vai alimentar Hoje, Calendário e Aprovação quando forem construídos.</div>
     </div>
     <div class="card">
-      <div class="card-top"><span class="dot g"></span><span class="card-title">Mapa de clientes (MVP)</span><span class="effort">—</span></div>
-      <div class="card-body">Cards de saúde por cliente (verde/vermelho/cinza) somando os itens de trabalho por status, lendo direto da tabela <span class="mono">itens_trabalho</span>. Testado ponta a ponta: criar um item na aba "Itens de trabalho" já reflete aqui. <b>Ainda não é a versão completa</b> do plano (tabela comparativa configurável por métrica/rede, estilo Reportei) — essa parte fica pra quando integrarmos mais clientes de verdade.</div>
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Mapa de clientes (MVP) — agora é a tela inicial</span><span class="effort">—</span></div>
+      <div class="card-body">Cards de saúde por cliente (verde/vermelho/cinza) somando as tarefas por status, lendo direto da tabela <span class="mono">itens_trabalho</span>. Vive na <span class="mono">index.html</span>, que agora é a porta de entrada do sistema — cada card clicável abre o painel daquele cliente. Testado ponta a ponta: raiz → Mapa → clique no card → painel da Servitec. <b>Ainda não é a versão completa</b> do plano (tabela comparativa configurável por métrica/rede, estilo Reportei) — essa parte fica pra quando integrarmos mais clientes de verdade.</div>
     </div>
     <div class="card">
       <div class="card-top"><span class="dot g"></span><span class="card-title">Gráfico certo por métrica (convenção visual)</span><span class="effort">—</span></div>
