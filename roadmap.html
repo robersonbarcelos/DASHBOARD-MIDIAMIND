@@ -212,9 +212,13 @@
     </div>
 
     <div class="card">
-      <div class="card-top"><span class="dot y"></span><span class="card-title">Notificação automática de aprovação (Telegram)</span><span class="effort">baixo</span></div>
-      <div class="card-body">A aba Kanban já existe e funciona (arrasta e muda status). Falta só: aviso automático no Telegram pro cliente quando um card entra em "Aprovação cliente", e link de aprovação sem login.</div>
-      <div class="req"><span>Supabase (webhook/trigger)</span><span>Bot Telegram (grátis, já criado)</span></div>
+      <div class="card-top"><span class="dot y"></span><span class="card-title">Página pública de aprovação + notificação no Telegram</span><span class="effort">baixo-médio</span></div>
+      <div class="card-body">
+        Decidido: o Telegram configurado é o <b>da agência</b> (chat_id da MidiaMind), não do cliente — pra notificar o cliente direto seria preciso onboarding extra por conta. Solução: <span class="mono">/aprovar/[id].html</span>, página pública sem login que abre o card específico com 2 botões — <b>Aprovar</b> e <b>Pedir ajuste</b>. Você manda esse link pro cliente manualmente (WhatsApp/e-mail).
+        <br><br>
+        Confirmado com o cliente da MidiaMind: <b>os dois botões disparam aviso no seu Telegram</b> — não só quando o card entra em "Aprovação cliente" (isso já mostra que tá esperando), mas também no momento em que o cliente efetivamente clica Aprovar ou Pedir ajuste na página pública. 2 gatilhos, não 1.
+      </div>
+      <div class="req"><span>Vercel Function (endpoint público, sem login)</span><span>Supabase (update status)</span><span>Bot Telegram (grátis, já criado)</span></div>
       <div class="dep"><b>Depende de:</b> modelo "item de trabalho" (já pronto).</div>
     </div>
   </div>

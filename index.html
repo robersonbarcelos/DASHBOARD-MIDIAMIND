@@ -165,6 +165,19 @@
   .kcard-head{display:flex; align-items:center; gap:6px; margin-bottom:6px;}
   .kcard-title{font-size:12px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0;}
   .kcard-meta{display:flex; align-items:center; gap:8px; font-size:10.5px; color:var(--muted-2);}
+
+  /* ---- Hoje / Minhas tarefas ---- */
+  .hoje-pills{display:flex; gap:2px; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:2px; width:fit-content; margin-bottom:16px;}
+  .hoje-pills button{border:none; background:transparent; color:var(--muted); font-size:11.5px; font-weight:700; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit;}
+  .hoje-pills button.active{background:var(--purple); color:#fff;}
+  .hoje-item{display:flex; align-items:center; gap:10px; padding:10px 12px; border-bottom:1px solid var(--line);}
+  .hoje-item:last-child{border-bottom:none;}
+  .hoje-item .tt{flex:1; min-width:0; font-size:12.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .hoje-item .cli{font-size:11px; color:var(--muted-2);}
+  .hoje-item .dt{font-size:11px; color:var(--muted-2); font-family:'IBM Plex Mono',monospace;}
+  .hoje-item.atrasado{background:oklch(22% 0.04 25);}
+  .hoje-item.atrasado .dt{color:var(--red); font-weight:700;}
+  .alert-badge{display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:20px; background:oklch(30% 0.07 25); color:var(--red);}
 </style>
 </head>
 <body>
@@ -174,7 +187,7 @@
     <div class="logo">M</div>
     <button class="active" data-view="mapa" title="Mapa de clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button>
     <button data-view="calendario" title="Calendário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
-    <button title="Hoje — em breve" style="opacity:.35; cursor:default;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></button>
+    <button data-view="hoje" title="Hoje / Minhas tarefas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></button>
     <button title="Financeiro — em breve" style="opacity:.35; cursor:default;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></button>
     <div class="spacer"></div>
     <a href="/roadmap.html" title="Roadmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg></a>
@@ -191,7 +204,7 @@
     <div class="tabs">
       <button class="tabbtn active" data-view="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>Mapa de clientes</button>
       <button class="tabbtn" data-view="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendário</button>
-      <button class="tabbtn" disabled style="cursor:default;">Hoje <span class="soon">em breve</span></button>
+      <button class="tabbtn" data-view="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Hoje</button>
       <button class="tabbtn" disabled style="cursor:default;">Financeiro <span class="soon">em breve</span></button>
     </div>
 
@@ -353,6 +366,24 @@
           </div>
 
           <div class="note">Bolinha = rede · ícone = formato (Reel/Estático/Carrossel/Stories) · ✓ verde = agendado ou feito. As 3 visualizações mostram a mesma base de dados — só troca o jeito de olhar. No Kanban, arraste o card pra mudar o status.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HOJE / MINHAS TAREFAS ============ -->
+    <section class="view" id="view-hoje">
+      <div class="section">
+        <div id="atrasadasWrap"></div>
+      </div>
+      <div class="section">
+        <div class="card">
+          <div class="hoje-pills">
+            <button class="active" id="hojeBtnHoje" onclick="setPeriodoHoje('hoje')">Hoje</button>
+            <button id="hojeBtnSemana" onclick="setPeriodoHoje('semana')">Esta semana</button>
+            <button id="hojeBtnMes" onclick="setPeriodoHoje('mes')">Este mês</button>
+          </div>
+          <div id="hojeWrap"><div class="note">Carregando...</div></div>
+          <div class="note">Mesma base do Calendário, só reagrupada por período. Tarefas sem data cadastrada não aparecem aqui — vá em Calendário → Lista pra vê-las.</div>
         </div>
       </div>
     </section>
@@ -599,6 +630,7 @@
       if (!resp.ok) throw new Error(await resp.text());
       calItensCache = await resp.json();
       renderCalendario();
+      renderHoje();
     } catch (err) {
       document.getElementById("calGrid").innerHTML = '<div class="note">Erro ao carregar: ' + String(err.message || err) + '</div>';
     }
@@ -797,6 +829,69 @@
     if (modoAtual === "lista") carregarItens();
     else if (modoAtual === "calendario") renderCalendario();
     else renderKanban();
+  }
+
+  // ---------- Hoje / Minhas tarefas ----------
+  let periodoHoje = "hoje";
+  function hojeIso() { return new Date().toISOString().slice(0, 10); }
+
+  function setPeriodoHoje(p) {
+    periodoHoje = p;
+    document.getElementById("hojeBtnHoje").classList.toggle("active", p === "hoje");
+    document.getElementById("hojeBtnSemana").classList.toggle("active", p === "semana");
+    document.getElementById("hojeBtnMes").classList.toggle("active", p === "mes");
+    renderHoje();
+  }
+
+  function hojeItemHtml(it, atrasado) {
+    return `<div class="hoje-item${atrasado ? ' atrasado' : ''}" onclick="editarItem(${JSON.stringify(it).replace(/"/g, '&quot;')})">
+      ${redeDotHtml(it.rede)}${fmtIconHtml(it.formato)}
+      <span class="tt">${it.titulo}</span>
+      <span class="cli">${it.cliente}</span>
+      <span class="pill ${STATUS_PILL[it.status] || 'muted'}">${STATUS_LABELS[it.status] || it.status}</span>
+      <span class="dt mono">${it.data}</span>
+    </div>`;
+  }
+
+  function renderHoje() {
+    const wrap = document.getElementById("hojeWrap");
+    const atrasadasWrap = document.getElementById("atrasadasWrap");
+    const hoje = hojeIso();
+    const naoConcluidas = it => it.status !== "feito" && it.status !== "problema";
+
+    // Atrasadas: data passada e não concluída — aparece sempre, independente do período escolhido
+    const atrasadas = calItensCache.filter(it => it.data < hoje && naoConcluidas(it));
+    if (atrasadas.length) {
+      atrasadasWrap.innerHTML = `<div class="card" style="border-color:oklch(45% 0.1 25);">
+        <h2><span class="alert-badge">⚠ ${atrasadas.length} atrasada${atrasadas.length > 1 ? 's' : ''}</span></h2>
+        ${atrasadas.map(it => hojeItemHtml(it, true)).join("")}
+      </div>`;
+    } else {
+      atrasadasWrap.innerHTML = "";
+    }
+
+    // Janela do período selecionado
+    const agora = new Date(); agora.setHours(0, 0, 0, 0);
+    let limiteIni = new Date(agora), limiteFim = new Date(agora);
+    if (periodoHoje === "semana") {
+      limiteIni.setDate(agora.getDate() - agora.getDay());
+      limiteFim.setDate(limiteIni.getDate() + 6);
+    } else if (periodoHoje === "mes") {
+      limiteIni = new Date(agora.getFullYear(), agora.getMonth(), 1);
+      limiteFim = new Date(agora.getFullYear(), agora.getMonth() + 1, 0);
+    }
+    const iniIso = limiteIni.toISOString().slice(0, 10);
+    const fimIso = limiteFim.toISOString().slice(0, 10);
+
+    const doPeriodo = calItensCache
+      .filter(it => it.data >= iniIso && it.data <= fimIso)
+      .sort((a, b) => a.data.localeCompare(b.data));
+
+    if (!doPeriodo.length) {
+      wrap.innerHTML = '<div class="note">Nada agendado nesse período.</div>';
+      return;
+    }
+    wrap.innerHTML = doPeriodo.map(it => hojeItemHtml(it, it.data < hoje && naoConcluidas(it))).join("");
   }
 
   carregarMapaClientes();
