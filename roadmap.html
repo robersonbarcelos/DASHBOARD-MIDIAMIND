@@ -130,6 +130,14 @@
       <div class="card-body">Nova aba "KPIs manuais" no dashboard — lançamento individual (cliente, métrica, valor, data, fonte) + import em lote por CSV colado. Grava na tabela <span class="mono">kpis_manuais</span> via Supabase REST. Uso: qualquer número que não vem de API (avaliação Google, rede sem integração, planilha do cliente).</div>
     </div>
     <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Modelo "item de trabalho" no Supabase</span><span class="effort">—</span></div>
+      <div class="card-body">Tabela única <span class="mono">itens_trabalho</span> (post | campanha | tarefa | reunião | pagamento | automação), com status estilo Kanban (Backlog → Produção → Revisão interna → Ajustes → Aprovação cliente → Agendado → Feito/Problema). Aba própria no dashboard com CRUD completo. Essa é a peça que vai alimentar Hoje, Calendário e Aprovação quando forem construídos.</div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Mapa de clientes (MVP)</span><span class="effort">—</span></div>
+      <div class="card-body">Cards de saúde por cliente (verde/vermelho/cinza) somando os itens de trabalho por status, lendo direto da tabela <span class="mono">itens_trabalho</span>. Testado ponta a ponta: criar um item na aba "Itens de trabalho" já reflete aqui. <b>Ainda não é a versão completa</b> do plano (tabela comparativa configurável por métrica/rede, estilo Reportei) — essa parte fica pra quando integrarmos mais clientes de verdade.</div>
+    </div>
+    <div class="card">
       <div class="card-top"><span class="dot g"></span><span class="card-title">Gráfico certo por métrica (convenção visual)</span><span class="effort">—</span></div>
       <div class="card-body">Adotado como prática contínua desde a primeira tela — pizza (tipo de conteúdo), linha (tendência), gauge (meta vs. real), tabela (post a post). Aplicado em todo widget novo criado até aqui (Top 10, Painel de Posts, Performance por tipo).</div>
     </div>
@@ -152,20 +160,7 @@
       <h2>Fundação de dados — pré-requisito das próximas telas</h2>
       <span class="tag next">PRÓXIMO PASSO SUGERIDO</span>
     </div>
-
-    <div class="card">
-      <div class="card-top"><span class="dot g"></span><span class="card-title">Modelo "item de trabalho" no Supabase</span><span class="effort">médio</span></div>
-      <div class="card-body">A peça central do plano v2: 1 tabela única (post | tarefa | reunião | pagamento | automação) com <span class="mono">cliente, tipo, status, data, responsável, custo</span>. Calendário, Kanban de aprovação e tela "Hoje" viram só filtros diferentes dessa mesma tabela.</div>
-      <div class="req"><span>Supabase (schema)</span></div>
-      <div class="dep">Sem essa peça, as fases 3 e 4 não têm onde guardar estado.</div>
-    </div>
-
-    <div class="card">
-      <div class="card-top"><span class="dot g"></span><span class="card-title">Mapa de clientes</span><span class="effort">médio</span></div>
-      <div class="card-body">Fusão de duas referências: cards de saúde (verde/amarelo/vermelho, escopo do mês, próximo pagamento) + o "Painel de Visão Geral" do Reportei — <b>tabela comparativa</b> com 1 linha por cliente, colunas de métrica configuráveis via "+ Adicionar métrica" (por rede: Meta, Google Ads, LinkedIn...), agrupadas em abas por objetivo (Anúncios / Mídias Sociais / SEO / E-commerce). Métricas agrupadas somam fontes diferentes (ex: valor investido total ads + CRM).</div>
-      <div class="req"><span>Supabase (tabela clientes)</span><span>Vercel Function</span><span>Seletor de métricas por rede</span></div>
-      <div class="dep"><b>Depende de:</b> modelo "item de trabalho".</div>
-    </div>
+    <div class="note">✅ Modelo "item de trabalho" e Mapa de clientes (MVP) saíram daqui — concluídos, ver Fase 0. Falta só o Perfil do Cliente pra fechar a fase.</div>
 
     <div class="card">
       <div class="card-top"><span class="dot g"></span><span class="card-title">Perfil do Cliente — Identidade, Contrato, Concorrentes e Linha Editorial</span><span class="effort">baixo-médio</span></div>
