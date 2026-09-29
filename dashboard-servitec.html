@@ -171,6 +171,7 @@
     <button data-view="facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h-2.5A4.5 4.5 0 0 0 8 8.5V11H6v3h2v7h3v-7h2.5l.5-3H11V8.5A1.5 1.5 0 0 1 12.5 7H15V4Z"/></svg></button>
     <button data-view="metaads" title="Meta Ads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18 10 6l4 8 2-4 4 8"/></svg></button>
     <button data-view="metas" title="Metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></button>
+    <button data-view="kpismanuais" title="KPIs manuais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></button>
     <a href="/roadmap.html" title="Roadmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg></a>
     <div class="spacer"></div>
     <button title="Configurações" style="opacity:.5;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
@@ -191,6 +192,7 @@
       <button class="tabbtn" data-view="facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h-2.5A4.5 4.5 0 0 0 8 8.5V11H6v3h2v7h3v-7h2.5l.5-3H11V8.5A1.5 1.5 0 0 1 12.5 7H15V4Z"/></svg>Facebook</button>
       <button class="tabbtn" data-view="metaads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18 10 6l4 8 2-4 4 8"/></svg>Meta Ads</button>
       <button class="tabbtn" data-view="metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Metas</button>
+      <button class="tabbtn" data-view="kpismanuais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>KPIs manuais</button>
       <button class="tabbtn" disabled style="cursor:default;">YouTube <span class="soon">em breve</span></button>
       <button class="tabbtn" disabled style="cursor:default;">Google Ads <span class="soon">em breve</span></button>
     </div>
@@ -727,6 +729,63 @@
         </div>
       </div>
     </section>
+
+    <!-- ============ KPIs MANUAIS ============ -->
+    <section class="view" id="view-kpismanuais">
+      <div class="section">
+        <div class="card">
+          <h2>✏️ Lançar KPI manual</h2>
+          <div id="kpiMsgBox" class="note" style="display:none; margin-bottom:12px;"></div>
+          <div class="grid g2" style="margin-bottom:0;">
+            <div class="meta-field">
+              <label class="meta-label">Cliente</label>
+              <input class="meta-input" id="kCliente" value="servitec">
+            </div>
+            <div class="meta-field">
+              <label class="meta-label">Nome da métrica</label>
+              <input class="meta-input" id="kMetrica" placeholder="ex: avaliação Google, seguidores TikTok...">
+            </div>
+            <div class="meta-field">
+              <label class="meta-label">Valor</label>
+              <input class="meta-input" id="kValor" type="number" step="0.01" placeholder="ex: 4.8">
+            </div>
+            <div class="meta-field">
+              <label class="meta-label">Data de referência</label>
+              <input class="meta-input" id="kData" type="date">
+            </div>
+            <div class="meta-field" style="grid-column:1 / -1;">
+              <label class="meta-label">Fonte (opcional)</label>
+              <input class="meta-input" id="kFonte" placeholder="ex: Google Meu Negócio, planilha do cliente...">
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:14px;">
+            <button class="meta-btn meta-btn-primary" onclick="salvarKpiManual()">Salvar KPI</button>
+          </div>
+          <div class="note">Use isso pra qualquer número que não vem de API — avaliação do Google, dado de rede sem integração, planilha do cliente. Fica registrado com data, pra dar pra comparar evolução depois.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="card">
+          <h2>📥 Importar CSV (vários de uma vez)</h2>
+          <div class="meta-field">
+            <label class="meta-label">Cole aqui — 1 linha por KPI, formato: <span class="mono">metrica,valor,data,fonte</span></label>
+            <textarea class="meta-input" id="kCsv" rows="5" placeholder="avaliação Google,4.8,2026-09-29,Google Meu Negócio&#10;seguidores TikTok,120,2026-09-29,"></textarea>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:10px;">
+            <button class="meta-btn meta-btn-primary" onclick="importarCsvKpis()">Importar CSV</button>
+          </div>
+          <div class="note">Cliente usado é o mesmo do campo "Cliente" acima. Data no formato AAAA-MM-DD (se deixar em branco, usa hoje).</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="card">
+          <h2>📋 KPIs manuais lançados</h2>
+          <div id="kpisTableWrap" class="tbl-wrap"><div class="note">Carregando...</div></div>
+        </div>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -844,7 +903,105 @@
     }
   }
 
+  // ---------- KPIs manuais ----------
+
+  function showKpiMsg(text, ok) {
+    const box = document.getElementById("kpiMsgBox");
+    if (!box) return;
+    box.textContent = text;
+    box.style.display = "block";
+    box.style.color = ok ? "var(--green)" : "var(--red)";
+    setTimeout(() => { box.style.display = "none"; }, 4000);
+  }
+
+  async function carregarKpisManuais() {
+    const wrap = document.getElementById("kpisTableWrap");
+    if (!wrap) return;
+    try {
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/kpis_manuais?select=*&order=data_referencia.desc&limit=100`, { headers: metaHeaders() });
+      if (!resp.ok) throw new Error(await resp.text());
+      const rows = await resp.json();
+      if (!rows.length) {
+        wrap.innerHTML = '<div class="note">Nenhum KPI manual lançado ainda.</div>';
+        return;
+      }
+      let html = '<table class="tbl"><thead><tr><th>Data</th><th>Cliente</th><th>Métrica</th><th>Valor</th><th>Fonte</th></tr></thead><tbody>';
+      rows.forEach(r => {
+        html += `<tr>
+          <td class="mono">${r.data_referencia}</td>
+          <td>${r.cliente}</td>
+          <td>${r.metrica}</td>
+          <td class="mono">${r.valor}</td>
+          <td>${r.fonte || '—'}</td>
+        </tr>`;
+      });
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    } catch (err) {
+      wrap.innerHTML = '<div class="note">Erro ao carregar: ' + String(err.message || err) + '</div>';
+    }
+  }
+
+  async function inserirKpiManual(row) {
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/kpis_manuais`, {
+      method: "POST", headers: metaHeaders({ Prefer: "return=minimal" }), body: JSON.stringify(row),
+    });
+    if (!resp.ok) throw new Error(await resp.text());
+  }
+
+  async function salvarKpiManual() {
+    const cliente = document.getElementById("kCliente").value.trim();
+    const metrica = document.getElementById("kMetrica").value.trim();
+    const valor = parseFloat(document.getElementById("kValor").value);
+    const data = document.getElementById("kData").value || new Date().toISOString().slice(0, 10);
+    const fonte = document.getElementById("kFonte").value.trim();
+    if (!cliente || !metrica || isNaN(valor)) {
+      showKpiMsg("Preencha cliente, métrica e valor.", false);
+      return;
+    }
+    try {
+      await inserirKpiManual({ cliente, metrica, valor, data_referencia: data, fonte: fonte || null });
+      showKpiMsg("KPI salvo!", true);
+      document.getElementById("kMetrica").value = "";
+      document.getElementById("kValor").value = "";
+      document.getElementById("kFonte").value = "";
+      carregarKpisManuais();
+    } catch (err) {
+      showKpiMsg("Erro ao salvar: " + String(err.message || err), false);
+    }
+  }
+
+  async function importarCsvKpis() {
+    const cliente = document.getElementById("kCliente").value.trim();
+    const raw = document.getElementById("kCsv").value.trim();
+    if (!cliente || !raw) {
+      showKpiMsg("Preencha o cliente e cole o CSV.", false);
+      return;
+    }
+    const linhas = raw.split("\n").map(l => l.trim()).filter(Boolean);
+    const hoje = new Date().toISOString().slice(0, 10);
+    let ok = 0, falhas = 0;
+    for (const linha of linhas) {
+      const partes = linha.split(",").map(p => p.trim());
+      const metrica = partes[0];
+      const valor = parseFloat(partes[1]);
+      const data = partes[2] || hoje;
+      const fonte = partes[3] || null;
+      if (!metrica || isNaN(valor)) { falhas++; continue; }
+      try {
+        await inserirKpiManual({ cliente, metrica, valor, data_referencia: data, fonte });
+        ok++;
+      } catch (err) {
+        falhas++;
+      }
+    }
+    showKpiMsg(`Importado: ${ok} linha(s)${falhas ? `, ${falhas} com erro` : ""}.`, falhas === 0);
+    document.getElementById("kCsv").value = "";
+    carregarKpisManuais();
+  }
+
   carregarMetas();
+  carregarKpisManuais();
 </script>
 
 <script>
