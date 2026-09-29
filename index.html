@@ -118,6 +118,15 @@
 
   /* ---- Calendário ---- */
   .cal-toolbar{display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap;}
+  .cal-view-toggle{display:flex; gap:2px; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:2px;}
+  .cal-view-toggle button{border:none; background:transparent; color:var(--muted); font-size:11.5px; font-weight:700; padding:6px 12px; border-radius:6px; cursor:pointer; font-family:inherit;}
+  .cal-view-toggle button.active{background:var(--purple); color:#fff;}
+  .cal-filters{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .cal-week{display:grid; grid-template-columns:repeat(7,1fr); gap:8px;}
+  .cal-week-day{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px; min-height:220px; display:flex; flex-direction:column; gap:6px;}
+  .cal-week-daynum{font-size:12px; font-weight:800; color:var(--muted-2); padding-bottom:6px; border-bottom:1px solid var(--line); text-transform:uppercase;}
+  .cal-week-day .cal-item{font-size:11px; padding:5px 7px;}
+  @media (max-width:900px){ .cal-week{grid-template-columns:1fr;} }
   .cal-nav{display:flex; align-items:center; gap:6px;}
   .cal-nav button{width:30px; height:30px; border-radius:7px; border:1px solid var(--line); background:var(--panel-2); color:var(--ink); cursor:pointer; display:flex; align-items:center; justify-content:center;}
   .cal-nav button:hover{border-color:var(--muted);}
@@ -299,16 +308,39 @@
         <div class="card">
           <div class="cal-toolbar">
             <div class="cal-nav">
-              <button onclick="calMudarMes(-1)" title="Mês anterior">←</button>
+              <button onclick="calMudarPeriodo(-1)" title="Anterior">←</button>
               <div class="cal-label" id="calLabel">—</div>
-              <button onclick="calMudarMes(1)" title="Próximo mês">→</button>
+              <button onclick="calMudarPeriodo(1)" title="Próximo">→</button>
             </div>
-            <div style="margin-left:auto; display:flex; align-items:center; gap:8px;">
-              <label class="meta-label" style="margin:0;">Cliente:</label>
-              <select class="meta-input" id="calFiltroCliente" style="max-width:200px;" onchange="renderCalendario()"><option value="">Todos</option></select>
+            <div class="cal-view-toggle">
+              <button class="active" id="calBtnMes" onclick="calSetView('mes')">Mensal</button>
+              <button id="calBtnSemana" onclick="calSetView('semana')">Semanal</button>
+            </div>
+            <div class="cal-filters" style="margin-left:auto;">
+              <select class="meta-input" id="calFiltroCliente" style="max-width:160px;" onchange="renderCalendario()"><option value="">Cliente: todos</option></select>
+              <select class="meta-input" id="calFiltroStatus" style="max-width:170px;" onchange="renderCalendario()">
+                <option value="">Status: todos</option>
+                <option value="backlog">Backlog</option>
+                <option value="producao">Produção</option>
+                <option value="revisao_interna">Revisão interna</option>
+                <option value="ajustes">Ajustes</option>
+                <option value="aprovacao_cliente">Aprovação cliente</option>
+                <option value="agendado">Agendado</option>
+                <option value="feito">Feito</option>
+                <option value="problema">Problema</option>
+              </select>
+              <select class="meta-input" id="calFiltroRede" style="max-width:150px;" onchange="renderCalendario()">
+                <option value="">Canal: todos</option>
+                <option value="instagram">Instagram</option>
+                <option value="facebook">Facebook</option>
+                <option value="tiktok">TikTok</option>
+                <option value="linkedin">LinkedIn</option>
+                <option value="youtube">YouTube</option>
+              </select>
             </div>
           </div>
           <div id="calGrid" class="cal-grid"><div class="note">Carregando...</div></div>
+          <div id="calWeekWrap" class="cal-week" style="display:none;"></div>
           <div class="note">Bolinha colorida = rede · ícone = formato (Reel/Estático/Carrossel/Stories) · ✓ verde = agendado ou feito. Clique num dia com item pra ver na aba Tarefas.</div>
         </div>
       </div>
@@ -554,8 +586,9 @@
   }
 
   // ---------- Calendário ----------
-  let calMesAtual = new Date();
-  calMesAtual.setDate(1);
+  let calCursor = new Date();
+  calCursor.setHours(0, 0, 0, 0);
+  let calModo = "mes"; // "mes" | "semana"
   let calItensCache = [];
 
   async function carregarCalendario() {
@@ -569,60 +602,101 @@
     }
   }
 
-  function calMudarMes(delta) {
-    calMesAtual.setMonth(calMesAtual.getMonth() + delta);
+  function calSetView(modo) {
+    calModo = modo;
+    document.getElementById("calBtnMes").classList.toggle("active", modo === "mes");
+    document.getElementById("calBtnSemana").classList.toggle("active", modo === "semana");
+    document.getElementById("calGrid").style.display = modo === "mes" ? "" : "none";
+    document.getElementById("calWeekWrap").style.display = modo === "semana" ? "" : "none";
     renderCalendario();
   }
 
+  function calMudarPeriodo(delta) {
+    if (calModo === "mes") calCursor.setMonth(calCursor.getMonth() + delta);
+    else calCursor.setDate(calCursor.getDate() + delta * 7);
+    renderCalendario();
+  }
+
+  function calItensFiltrados() {
+    const fC = document.getElementById("calFiltroCliente").value;
+    const fS = document.getElementById("calFiltroStatus") ? document.getElementById("calFiltroStatus").value : "";
+    const fR = document.getElementById("calFiltroRede") ? document.getElementById("calFiltroRede").value : "";
+    return calItensCache.filter(it =>
+      (!fC || it.cliente === fC) &&
+      (!fS || it.status === fS) &&
+      (!fR || it.rede === fR)
+    );
+  }
+
+  function calItemHtml(it) {
+    return `<div class="cal-item" onclick="abrirItemDoCalendario('${it.id}')" title="${it.titulo}">
+      ${redeDotHtml(it.rede)}${fmtIconHtml(it.formato)}
+      <span class="tt">${it.titulo}</span>
+      ${(it.status === 'feito' || it.status === 'agendado') ? '<span class="ck">✓</span>' : ''}
+    </div>`;
+  }
+
   function renderCalendario() {
-    const grid = document.getElementById("calGrid");
     const label = document.getElementById("calLabel");
-    const filtro = document.getElementById("calFiltroCliente").value;
-    const ano = calMesAtual.getFullYear();
-    const mes = calMesAtual.getMonth();
-    label.textContent = calMesAtual.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-
+    const itens = calItensFiltrados();
     const itensPorDia = {};
-    calItensCache.forEach(it => {
-      if (filtro && it.cliente !== filtro) return;
-      if (!itensPorDia[it.data]) itensPorDia[it.data] = [];
-      itensPorDia[it.data].push(it);
-    });
+    itens.forEach(it => { (itensPorDia[it.data] = itensPorDia[it.data] || []).push(it); });
 
-    const primeiroDiaSemana = new Date(ano, mes, 1).getDay();
-    const diasNoMes = new Date(ano, mes + 1, 0).getDate();
-    const diasMesAnterior = new Date(ano, mes, 0).getDate();
+    if (calModo === "mes") {
+      const ano = calCursor.getFullYear();
+      const mes = calCursor.getMonth();
+      label.textContent = calCursor.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 
-    let html = "";
-    ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].forEach(d => { html += `<div class="cal-dow">${d}</div>`; });
+      const primeiroDiaSemana = new Date(ano, mes, 1).getDay();
+      const diasNoMes = new Date(ano, mes + 1, 0).getDate();
+      const diasMesAnterior = new Date(ano, mes, 0).getDate();
 
-    const totalCelulas = Math.ceil((primeiroDiaSemana + diasNoMes) / 7) * 7;
-    for (let i = 0; i < totalCelulas; i++) {
-      const diaNum = i - primeiroDiaSemana + 1;
-      let outside = false, dataIso, dispDia;
-      if (diaNum < 1) {
-        outside = true; dispDia = diasMesAnterior + diaNum;
-        dataIso = new Date(ano, mes - 1, dispDia).toISOString().slice(0, 10);
-      } else if (diaNum > diasNoMes) {
-        outside = true; dispDia = diaNum - diasNoMes;
-        dataIso = new Date(ano, mes + 1, dispDia).toISOString().slice(0, 10);
-      } else {
-        dispDia = diaNum;
-        dataIso = new Date(ano, mes, diaNum).toISOString().slice(0, 10);
+      let html = "";
+      ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].forEach(d => { html += `<div class="cal-dow">${d}</div>`; });
+
+      const totalCelulas = Math.ceil((primeiroDiaSemana + diasNoMes) / 7) * 7;
+      for (let i = 0; i < totalCelulas; i++) {
+        const diaNum = i - primeiroDiaSemana + 1;
+        let outside = false, dataIso, dispDia;
+        if (diaNum < 1) {
+          outside = true; dispDia = diasMesAnterior + diaNum;
+          dataIso = new Date(ano, mes - 1, dispDia).toISOString().slice(0, 10);
+        } else if (diaNum > diasNoMes) {
+          outside = true; dispDia = diaNum - diasNoMes;
+          dataIso = new Date(ano, mes + 1, dispDia).toISOString().slice(0, 10);
+        } else {
+          dispDia = diaNum;
+          dataIso = new Date(ano, mes, diaNum).toISOString().slice(0, 10);
+        }
+        const itensDoDia = itensPorDia[dataIso] || [];
+        const visiveis = itensDoDia.slice(0, 3);
+        const resto = itensDoDia.length - visiveis.length;
+        let itemsHtml = visiveis.map(calItemHtml).join("");
+        if (resto > 0) itemsHtml += `<div class="cal-more">+${resto} mais</div>`;
+        html += `<div class="cal-day${outside ? ' outside' : ''}"><div class="cal-daynum">${dispDia}</div>${itemsHtml}</div>`;
       }
-      const itensDoDia = itensPorDia[dataIso] || [];
-      const visiveis = itensDoDia.slice(0, 3);
-      const resto = itensDoDia.length - visiveis.length;
-      let itemsHtml = visiveis.map(it => `
-        <div class="cal-item" onclick="abrirItemDoCalendario('${it.id}')" title="${it.titulo}">
-          ${redeDotHtml(it.rede)}${fmtIconHtml(it.formato)}
-          <span class="tt">${it.titulo}</span>
-          ${(it.status === 'feito' || it.status === 'agendado') ? '<span class="ck">✓</span>' : ''}
-        </div>`).join("");
-      if (resto > 0) itemsHtml += `<div class="cal-more">+${resto} mais</div>`;
-      html += `<div class="cal-day${outside ? ' outside' : ''}"><div class="cal-daynum">${dispDia}</div>${itemsHtml}</div>`;
+      document.getElementById("calGrid").innerHTML = html;
+    } else {
+      const inicioSemana = new Date(calCursor);
+      inicioSemana.setDate(calCursor.getDate() - calCursor.getDay());
+      const fimSemana = new Date(inicioSemana);
+      fimSemana.setDate(inicioSemana.getDate() + 6);
+      label.textContent = `${inicioSemana.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} – ${fimSemana.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`;
+
+      const dowLabels = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+      let html = "";
+      for (let i = 0; i < 7; i++) {
+        const dia = new Date(inicioSemana);
+        dia.setDate(inicioSemana.getDate() + i);
+        const dataIso = dia.toISOString().slice(0, 10);
+        const itensDoDia = itensPorDia[dataIso] || [];
+        html += `<div class="cal-week-day">
+          <div class="cal-week-daynum">${dowLabels[i]} ${dia.getDate().toString().padStart(2, '0')}</div>
+          ${itensDoDia.map(calItemHtml).join("") || '<div class="note" style="margin:0;">—</div>'}
+        </div>`;
+      }
+      document.getElementById("calWeekWrap").innerHTML = html;
     }
-    grid.innerHTML = html;
   }
 
   function abrirItemDoCalendario(id) {

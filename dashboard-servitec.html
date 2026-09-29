@@ -127,6 +127,30 @@
   .cal-item .ck{color:var(--green); flex:none; font-size:10px;}
   .cal-more{font-size:10px; color:var(--muted-2); padding-left:4px;}
   @media (max-width:760px){ .cal-grid{grid-template-columns:repeat(7,minmax(38px,1fr));} .cal-day{min-height:60px; padding:3px;} .cal-item span.tt{display:none;} }
+  .cal-view-toggle{display:flex; gap:2px; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:2px;}
+  .cal-view-toggle button{border:none; background:transparent; color:var(--muted); font-size:11.5px; font-weight:700; padding:6px 12px; border-radius:6px; cursor:pointer; font-family:inherit;}
+  .cal-view-toggle button.active{background:var(--purple); color:#fff;}
+  .cal-filters{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .cal-week{display:grid; grid-template-columns:repeat(7,1fr); gap:8px;}
+  .cal-week-day{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px; min-height:220px; display:flex; flex-direction:column; gap:6px;}
+  .cal-week-daynum{font-size:12px; font-weight:800; color:var(--muted-2); padding-bottom:6px; border-bottom:1px solid var(--line); text-transform:uppercase;}
+  .cal-week-day .cal-item{font-size:11px; padding:5px 7px;}
+  @media (max-width:900px){ .cal-week{grid-template-columns:1fr;} }
+
+  .kanban{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; align-items:start;}
+  @media (max-width:900px){ .kanban{grid-template-columns:1fr;} }
+  .kcol{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px; min-height:120px;}
+  .kcol.dragover{border-color:var(--purple); background:oklch(24% 0.03 300);}
+  .kcol-head{display:flex; align-items:center; gap:8px; margin-bottom:12px;}
+  .kcol-dot{width:9px; height:9px; border-radius:50%; flex:none;}
+  .kcol-title{font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.03em;}
+  .kcol-count{margin-left:auto; font-size:10.5px; color:var(--muted-2); font-family:'IBM Plex Mono',monospace;}
+  .kcard{background:var(--panel-2); border:1px solid var(--line); border-radius:9px; padding:10px; margin-bottom:8px; cursor:grab; transition:.1s;}
+  .kcard:active{cursor:grabbing;}
+  .kcard.dragging{opacity:.4;}
+  .kcard-head{display:flex; align-items:center; gap:6px; margin-bottom:6px;}
+  .kcard-title{font-size:12px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0;}
+  .kcard-meta{display:flex; align-items:center; gap:8px; font-size:10.5px; color:var(--muted-2);}
 
   table.tbl{width:100%; border-collapse:collapse; font-size:12px;}
   table.tbl th{text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); font-weight:700; padding:7px 9px; border-bottom:1px solid var(--line);}
@@ -202,6 +226,7 @@
     <button data-view="metas" title="Metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></button>
     <button data-view="kpismanuais" title="KPIs manuais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></button>
     <button data-view="calendario" title="Calendário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+    <button data-view="aprovacao" title="Aprovação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></button>
     <a href="/roadmap.html" title="Roadmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg></a>
     <div class="spacer"></div>
     <button title="Configurações" style="opacity:.5;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
@@ -224,7 +249,7 @@
       <button class="tabbtn" data-view="metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Metas</button>
       <button class="tabbtn" data-view="kpismanuais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>KPIs manuais</button>
       <button class="tabbtn" data-view="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendário</button>
-      <button class="tabbtn" disabled style="cursor:default;">YouTube <span class="soon">em breve</span></button>
+      <button class="tabbtn" data-view="aprovacao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Aprovação</button>
       <button class="tabbtn" disabled style="cursor:default;">Google Ads <span class="soon">em breve</span></button>
     </div>
 
@@ -824,13 +849,50 @@
         <div class="card">
           <div class="cal-toolbar">
             <div class="cal-nav">
-              <button onclick="calMudarMes(-1)" title="Mês anterior">←</button>
+              <button onclick="calMudarPeriodo(-1)" title="Anterior">←</button>
               <div class="cal-label" id="calLabel">—</div>
-              <button onclick="calMudarMes(1)" title="Próximo mês">→</button>
+              <button onclick="calMudarPeriodo(1)" title="Próximo">→</button>
+            </div>
+            <div class="cal-view-toggle">
+              <button class="active" id="calBtnMes" onclick="calSetView('mes')">Mensal</button>
+              <button id="calBtnSemana" onclick="calSetView('semana')">Semanal</button>
+            </div>
+            <div class="cal-filters" style="margin-left:auto;">
+              <select class="meta-input" id="calFiltroStatus" style="max-width:170px;" onchange="renderCalendario()">
+                <option value="">Status: todos</option>
+                <option value="backlog">Backlog</option>
+                <option value="producao">Produção</option>
+                <option value="revisao_interna">Revisão interna</option>
+                <option value="ajustes">Ajustes</option>
+                <option value="aprovacao_cliente">Aprovação cliente</option>
+                <option value="agendado">Agendado</option>
+                <option value="feito">Feito</option>
+                <option value="problema">Problema</option>
+              </select>
+              <select class="meta-input" id="calFiltroRede" style="max-width:150px;" onchange="renderCalendario()">
+                <option value="">Canal: todos</option>
+                <option value="instagram">Instagram</option>
+                <option value="facebook">Facebook</option>
+                <option value="tiktok">TikTok</option>
+                <option value="linkedin">LinkedIn</option>
+                <option value="youtube">YouTube</option>
+              </select>
             </div>
           </div>
           <div id="calGrid" class="cal-grid"><div class="note">Carregando...</div></div>
+          <div id="calWeekWrap" class="cal-week" style="display:none;"></div>
           <div class="note">Só tarefas da Servitec. Bolinha = rede · ícone = formato (Reel/Estático/Carrossel/Stories) · ✓ verde = agendado ou feito. Pra cadastrar uma tarefa nova ou ver o consolidado de todos os clientes, vá em <a href="/index.html">Central de Clientes → Tarefas</a>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ APROVAÇÃO (Kanban, só Servitec) ============ -->
+    <section class="view" id="view-aprovacao">
+      <div class="section">
+        <div class="card">
+          <h2>✅ Aprovação <span class="accent">arraste o card pra mudar o status</span></h2>
+          <div class="kanban" id="kanbanWrap"><div class="note">Carregando...</div></div>
+          <div class="note">Só tarefas da Servitec. Pra ver o Kanban consolidado de todos os clientes, vá em <a href="/index.html">Central de Clientes → Aprovação</a>.</div>
         </div>
       </div>
     </section>
@@ -1065,8 +1127,9 @@
     return `<span class="rede-dot ${rede}" title="${rede}"></span>`;
   }
 
-  let calMesAtual = new Date();
-  calMesAtual.setDate(1);
+  let calCursor = new Date();
+  calCursor.setHours(0, 0, 0, 0);
+  let calModo = "mes";
   let calItensCache = [];
 
   async function carregarCalendario() {
@@ -1080,63 +1143,163 @@
     }
   }
 
-  function calMudarMes(delta) {
-    calMesAtual.setMonth(calMesAtual.getMonth() + delta);
+  function calSetView(modo) {
+    calModo = modo;
+    document.getElementById("calBtnMes").classList.toggle("active", modo === "mes");
+    document.getElementById("calBtnSemana").classList.toggle("active", modo === "semana");
+    document.getElementById("calGrid").style.display = modo === "mes" ? "" : "none";
+    document.getElementById("calWeekWrap").style.display = modo === "semana" ? "" : "none";
     renderCalendario();
   }
 
+  function calMudarPeriodo(delta) {
+    if (calModo === "mes") calCursor.setMonth(calCursor.getMonth() + delta);
+    else calCursor.setDate(calCursor.getDate() + delta * 7);
+    renderCalendario();
+  }
+
+  function calItensFiltrados() {
+    const fS = document.getElementById("calFiltroStatus").value;
+    const fR = document.getElementById("calFiltroRede").value;
+    return calItensCache.filter(it => (!fS || it.status === fS) && (!fR || it.rede === fR));
+  }
+
+  function calItemHtml(it) {
+    return `<div class="cal-item" title="${it.titulo}">
+      ${redeDotHtml(it.rede)}${fmtIconHtml(it.formato)}
+      <span class="tt">${it.titulo}</span>
+      ${(it.status === 'feito' || it.status === 'agendado') ? '<span class="ck">✓</span>' : ''}
+    </div>`;
+  }
+
   function renderCalendario() {
-    const grid = document.getElementById("calGrid");
     const label = document.getElementById("calLabel");
-    const ano = calMesAtual.getFullYear();
-    const mes = calMesAtual.getMonth();
-    label.textContent = calMesAtual.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-
+    const itens = calItensFiltrados();
     const itensPorDia = {};
-    calItensCache.forEach(it => {
-      if (!itensPorDia[it.data]) itensPorDia[it.data] = [];
-      itensPorDia[it.data].push(it);
-    });
+    itens.forEach(it => { (itensPorDia[it.data] = itensPorDia[it.data] || []).push(it); });
 
-    const primeiroDiaSemana = new Date(ano, mes, 1).getDay();
-    const diasNoMes = new Date(ano, mes + 1, 0).getDate();
-    const diasMesAnterior = new Date(ano, mes, 0).getDate();
+    if (calModo === "mes") {
+      const ano = calCursor.getFullYear();
+      const mes = calCursor.getMonth();
+      label.textContent = calCursor.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 
-    let html = "";
-    ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].forEach(d => { html += `<div class="cal-dow">${d}</div>`; });
+      const primeiroDiaSemana = new Date(ano, mes, 1).getDay();
+      const diasNoMes = new Date(ano, mes + 1, 0).getDate();
+      const diasMesAnterior = new Date(ano, mes, 0).getDate();
 
-    const totalCelulas = Math.ceil((primeiroDiaSemana + diasNoMes) / 7) * 7;
-    for (let i = 0; i < totalCelulas; i++) {
-      const diaNum = i - primeiroDiaSemana + 1;
-      let outside = false, dataIso, dispDia;
-      if (diaNum < 1) {
-        outside = true; dispDia = diasMesAnterior + diaNum;
-        dataIso = new Date(ano, mes - 1, dispDia).toISOString().slice(0, 10);
-      } else if (diaNum > diasNoMes) {
-        outside = true; dispDia = diaNum - diasNoMes;
-        dataIso = new Date(ano, mes + 1, dispDia).toISOString().slice(0, 10);
-      } else {
-        dispDia = diaNum;
-        dataIso = new Date(ano, mes, diaNum).toISOString().slice(0, 10);
+      let html = "";
+      ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].forEach(d => { html += `<div class="cal-dow">${d}</div>`; });
+
+      const totalCelulas = Math.ceil((primeiroDiaSemana + diasNoMes) / 7) * 7;
+      for (let i = 0; i < totalCelulas; i++) {
+        const diaNum = i - primeiroDiaSemana + 1;
+        let outside = false, dataIso, dispDia;
+        if (diaNum < 1) {
+          outside = true; dispDia = diasMesAnterior + diaNum;
+          dataIso = new Date(ano, mes - 1, dispDia).toISOString().slice(0, 10);
+        } else if (diaNum > diasNoMes) {
+          outside = true; dispDia = diaNum - diasNoMes;
+          dataIso = new Date(ano, mes + 1, dispDia).toISOString().slice(0, 10);
+        } else {
+          dispDia = diaNum;
+          dataIso = new Date(ano, mes, diaNum).toISOString().slice(0, 10);
+        }
+        const itensDoDia = itensPorDia[dataIso] || [];
+        const visiveis = itensDoDia.slice(0, 3);
+        const resto = itensDoDia.length - visiveis.length;
+        let itemsHtml = visiveis.map(calItemHtml).join("");
+        if (resto > 0) itemsHtml += `<div class="cal-more">+${resto} mais</div>`;
+        html += `<div class="cal-day${outside ? ' outside' : ''}"><div class="cal-daynum">${dispDia}</div>${itemsHtml}</div>`;
       }
-      const itensDoDia = itensPorDia[dataIso] || [];
-      const visiveis = itensDoDia.slice(0, 3);
-      const resto = itensDoDia.length - visiveis.length;
-      let itemsHtml = visiveis.map(it => `
-        <div class="cal-item" title="${it.titulo}">
-          ${redeDotHtml(it.rede)}${fmtIconHtml(it.formato)}
-          <span class="tt">${it.titulo}</span>
-          ${(it.status === 'feito' || it.status === 'agendado') ? '<span class="ck">✓</span>' : ''}
-        </div>`).join("");
-      if (resto > 0) itemsHtml += `<div class="cal-more">+${resto} mais</div>`;
-      html += `<div class="cal-day${outside ? ' outside' : ''}"><div class="cal-daynum">${dispDia}</div>${itemsHtml}</div>`;
+      document.getElementById("calGrid").innerHTML = html;
+    } else {
+      const inicioSemana = new Date(calCursor);
+      inicioSemana.setDate(calCursor.getDate() - calCursor.getDay());
+      const fimSemana = new Date(inicioSemana);
+      fimSemana.setDate(inicioSemana.getDate() + 6);
+      label.textContent = `${inicioSemana.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} – ${fimSemana.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`;
+
+      const dowLabels = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+      let html = "";
+      for (let i = 0; i < 7; i++) {
+        const dia = new Date(inicioSemana);
+        dia.setDate(inicioSemana.getDate() + i);
+        const dataIso = dia.toISOString().slice(0, 10);
+        const itensDoDia = itensPorDia[dataIso] || [];
+        html += `<div class="cal-week-day">
+          <div class="cal-week-daynum">${dowLabels[i]} ${dia.getDate().toString().padStart(2, '0')}</div>
+          ${itensDoDia.map(calItemHtml).join("") || '<div class="note" style="margin:0;">—</div>'}
+        </div>`;
+      }
+      document.getElementById("calWeekWrap").innerHTML = html;
     }
-    grid.innerHTML = html;
+  }
+
+  // ---------- Aprovação (Kanban, só Servitec) ----------
+  const KANBAN_COLS = [
+    { key: "conteudo", label: "Conteúdo", cor: "var(--purple)", statuses: ["backlog", "producao", "revisao_interna"], dropStatus: "producao" },
+    { key: "aprovacao", label: "Aprovação cliente", cor: "var(--blue)", statuses: ["aprovacao_cliente"], dropStatus: "aprovacao_cliente" },
+    { key: "ajustes", label: "Ajustes", cor: "var(--orange)", statuses: ["ajustes"], dropStatus: "ajustes" },
+    { key: "aprovado", label: "Aprovado e agendado", cor: "var(--green)", statuses: ["agendado", "feito"], dropStatus: "agendado" },
+  ];
+  let kanItensCache = [];
+
+  async function carregarKanban() {
+    try {
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?select=*&cliente=eq.servitec&order=data.asc.nullslast&limit=500`, { headers: metaHeaders() });
+      if (!resp.ok) throw new Error(await resp.text());
+      kanItensCache = await resp.json();
+      renderKanban();
+    } catch (err) {
+      document.getElementById("kanbanWrap").innerHTML = '<div class="note">Erro ao carregar: ' + String(err.message || err) + '</div>';
+    }
+  }
+
+  function renderKanban() {
+    const wrap = document.getElementById("kanbanWrap");
+    let html = "";
+    KANBAN_COLS.forEach(col => {
+      const doColuna = kanItensCache.filter(it => col.statuses.includes(it.status));
+      html += `<div class="kcol" data-col="${col.key}" ondragover="kanDragOver(event)" ondragleave="kanDragLeave(event)" ondrop="kanDrop(event, '${col.dropStatus}')">
+        <div class="kcol-head"><span class="kcol-dot" style="background:${col.cor};"></span><span class="kcol-title">${col.label}</span><span class="kcol-count">${doColuna.length}</span></div>
+        ${doColuna.map(it => `
+          <div class="kcard" draggable="true" ondragstart="kanDragStart(event, '${it.id}')" ondragend="kanDragEnd(event)">
+            <div class="kcard-head">${redeDotHtml(it.rede)}${fmtIconHtml(it.formato)}<span class="kcard-title">${it.titulo}</span></div>
+            <div class="kcard-meta">${it.data ? `<span class="mono">${it.data}</span>` : ''}</div>
+          </div>`).join("")}
+      </div>`;
+    });
+    wrap.innerHTML = html;
+  }
+
+  let kanDragId = null;
+  function kanDragStart(ev, id) { kanDragId = id; ev.target.classList.add("dragging"); }
+  function kanDragEnd(ev) { ev.target.classList.remove("dragging"); }
+  function kanDragOver(ev) { ev.preventDefault(); ev.currentTarget.classList.add("dragover"); }
+  function kanDragLeave(ev) { ev.currentTarget.classList.remove("dragover"); }
+  async function kanDrop(ev, novoStatus) {
+    ev.preventDefault();
+    ev.currentTarget.classList.remove("dragover");
+    if (!kanDragId) return;
+    const id = kanDragId;
+    kanDragId = null;
+    const item = kanItensCache.find(x => String(x.id) === String(id));
+    if (item) item.status = novoStatus;
+    renderKanban();
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?id=eq.${id}`, {
+        method: "PATCH", headers: metaHeaders({ Prefer: "return=minimal" }),
+        body: JSON.stringify({ status: novoStatus, atualizado_em: new Date().toISOString() }),
+      });
+    } catch (err) {
+      renderKanban();
+    }
   }
 
   carregarMetas();
   carregarKpisManuais();
   carregarCalendario();
+  carregarKanban();
 </script>
 
 <script>
