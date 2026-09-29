@@ -234,7 +234,6 @@
     <button data-view="metas" title="Metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></button>
     <button data-view="kpismanuais" title="KPIs manuais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></button>
     <button data-view="calendario" title="Calendário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
-    <button data-view="aprovacao" title="Aprovação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></button>
     <a href="/roadmap.html" title="Roadmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg></a>
     <div class="spacer"></div>
     <button title="Configurações" style="opacity:.5;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
@@ -257,7 +256,6 @@
       <button class="tabbtn" data-view="metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Metas</button>
       <button class="tabbtn" data-view="kpismanuais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>KPIs manuais</button>
       <button class="tabbtn" data-view="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendário</button>
-      <button class="tabbtn" data-view="aprovacao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Aprovação</button>
       <button class="tabbtn" disabled style="cursor:default;">Google Ads <span class="soon">em breve</span></button>
     </div>
 
@@ -851,22 +849,18 @@
       </div>
     </section>
 
-    <!-- ============ CALENDÁRIO (só Servitec) ============ -->
+    <!-- ============ CALENDÁRIO (Lista/Calendário/Kanban, só Servitec) ============ -->
     <section class="view" id="view-calendario">
       <div class="section">
         <div class="card">
           <div class="cal-toolbar">
-            <div class="cal-nav">
-              <button onclick="calMudarPeriodo(-1)" title="Anterior">←</button>
-              <div class="cal-label" id="calLabel">—</div>
-              <button onclick="calMudarPeriodo(1)" title="Próximo">→</button>
-            </div>
             <div class="cal-view-toggle">
-              <button class="active" id="calBtnMes" onclick="calSetView('mes')">Mensal</button>
-              <button id="calBtnSemana" onclick="calSetView('semana')">Semanal</button>
+              <button class="active" id="viewBtnLista" onclick="setViewMode('lista')">📋 Lista</button>
+              <button id="viewBtnCalendario" onclick="setViewMode('calendario')">📅 Calendário</button>
+              <button id="viewBtnKanban" onclick="setViewMode('kanban')">🗂️ Kanban</button>
             </div>
             <div class="cal-filters" style="margin-left:auto;">
-              <select class="meta-input" id="calFiltroStatus" style="max-width:170px;" onchange="renderCalendario()">
+              <select class="meta-input" id="filtroStatus" style="max-width:170px;" onchange="renderModoAtual()">
                 <option value="">Status: todos</option>
                 <option value="backlog">Backlog</option>
                 <option value="producao">Produção</option>
@@ -877,7 +871,7 @@
                 <option value="feito">Feito</option>
                 <option value="problema">Problema</option>
               </select>
-              <select class="meta-input" id="calFiltroRede" style="max-width:150px;" onchange="renderCalendario()">
+              <select class="meta-input" id="filtroRede" style="max-width:150px;" onchange="renderModoAtual()">
                 <option value="">Canal: todos</option>
                 <option value="instagram">Instagram</option>
                 <option value="facebook">Facebook</option>
@@ -887,20 +881,35 @@
               </select>
             </div>
           </div>
-          <div id="calGrid" class="cal-grid"><div class="note">Carregando...</div></div>
-          <div id="calWeekWrap" class="cal-week" style="display:none;"></div>
-          <div class="note">Só tarefas da Servitec. Bolinha = rede · ícone = formato (Reel/Estático/Carrossel/Stories) · ✓ verde = agendado ou feito. Pra cadastrar uma tarefa nova ou ver o consolidado de todos os clientes, vá em <a href="/index.html">Central de Clientes → Tarefas</a>.</div>
-        </div>
-      </div>
-    </section>
 
-    <!-- ============ APROVAÇÃO (Kanban, só Servitec) ============ -->
-    <section class="view" id="view-aprovacao">
-      <div class="section">
-        <div class="card">
-          <h2>✅ Aprovação <span class="accent">arraste o card pra mudar o status</span></h2>
-          <div class="kanban" id="kanbanWrap"><div class="note">Carregando...</div></div>
-          <div class="note">Só tarefas da Servitec. Pra ver o Kanban consolidado de todos os clientes, vá em <a href="/index.html">Central de Clientes → Aprovação</a>.</div>
+          <!-- LISTA -->
+          <div id="modoLista">
+            <div id="itensTableWrap" class="tbl-wrap"><div class="note">Carregando...</div></div>
+          </div>
+
+          <!-- CALENDÁRIO -->
+          <div id="modoCalendario" style="display:none;">
+            <div class="cal-toolbar">
+              <div class="cal-nav">
+                <button onclick="calMudarPeriodo(-1)" title="Anterior">←</button>
+                <div class="cal-label" id="calLabel">—</div>
+                <button onclick="calMudarPeriodo(1)" title="Próximo">→</button>
+              </div>
+              <div class="cal-view-toggle">
+                <button class="active" id="calBtnMes" onclick="calSetView('mes')">Mensal</button>
+                <button id="calBtnSemana" onclick="calSetView('semana')">Semanal</button>
+              </div>
+            </div>
+            <div id="calGrid" class="cal-grid"><div class="note">Carregando...</div></div>
+            <div id="calWeekWrap" class="cal-week" style="display:none;"></div>
+          </div>
+
+          <!-- KANBAN -->
+          <div id="modoKanban" style="display:none;">
+            <div class="kanban" id="kanbanWrap"><div class="note">Carregando...</div></div>
+          </div>
+
+          <div class="note">Só tarefas da Servitec — as 3 visualizações mostram a mesma base, só troca o jeito de olhar. No Kanban, arraste o card pra mudar o status. Pra cadastrar uma tarefa nova ou ver o consolidado de todos os clientes, vá em <a href="/index.html">Central de Clientes</a>.</div>
         </div>
       </div>
     </section>
@@ -1166,10 +1175,59 @@
     renderCalendario();
   }
 
+  function filtrosAtuais() {
+    return {
+      status: document.getElementById("filtroStatus").value,
+      rede: document.getElementById("filtroRede").value,
+    };
+  }
+
   function calItensFiltrados() {
-    const fS = document.getElementById("calFiltroStatus").value;
-    const fR = document.getElementById("calFiltroRede").value;
-    return calItensCache.filter(it => (!fS || it.status === fS) && (!fR || it.rede === fR));
+    const f = filtrosAtuais();
+    return calItensCache.filter(it => (!f.status || it.status === f.status) && (!f.rede || it.rede === f.rede));
+  }
+
+  // ---------- Lista ----------
+  const STATUS_LABELS = {
+    backlog: "Backlog", producao: "Produção", revisao_interna: "Revisão interna",
+    ajustes: "Ajustes", aprovacao_cliente: "Aprovação cliente", agendado: "Agendado",
+    feito: "Feito", problema: "Problema",
+  };
+  const STATUS_PILL = {
+    backlog: "muted", producao: "ok", revisao_interna: "ok", ajustes: "muted",
+    aprovacao_cliente: "ok", agendado: "ok", feito: "ok", problema: "muted",
+  };
+
+  async function carregarItens() {
+    const wrap = document.getElementById("itensTableWrap");
+    if (!wrap) return;
+    try {
+      const f = filtrosAtuais();
+      let url = `${SUPABASE_URL}/rest/v1/itens_trabalho?select=*&cliente=eq.servitec&order=criado_em.desc&limit=200`;
+      if (f.status) url += `&status=eq.${encodeURIComponent(f.status)}`;
+      if (f.rede) url += `&rede=eq.${encodeURIComponent(f.rede)}`;
+      const resp = await fetch(url, { headers: metaHeaders() });
+      if (!resp.ok) throw new Error(await resp.text());
+      const itens = await resp.json();
+      if (!itens.length) {
+        wrap.innerHTML = '<div class="note">Nenhuma tarefa cadastrada ainda.</div>';
+        return;
+      }
+      let html = '<table class="tbl"><thead><tr><th>Tipo</th><th>Título</th><th>Responsável</th><th>Status</th><th>Data</th></tr></thead><tbody>';
+      itens.forEach(it => {
+        html += `<tr>
+          <td>${it.tipo}</td>
+          <td>${it.titulo}</td>
+          <td>${it.responsavel || '—'}</td>
+          <td><span class="pill ${STATUS_PILL[it.status] || 'muted'}">${STATUS_LABELS[it.status] || it.status}</span></td>
+          <td class="mono">${it.data || '—'}</td>
+        </tr>`;
+      });
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    } catch (err) {
+      wrap.innerHTML = '<div class="note">Erro ao carregar: ' + String(err.message || err) + '</div>';
+    }
   }
 
   function calItemHtml(it) {
@@ -1265,9 +1323,11 @@
 
   function renderKanban() {
     const wrap = document.getElementById("kanbanWrap");
+    const f = filtrosAtuais();
+    const itensF = kanItensCache.filter(it => (!f.status || it.status === f.status) && (!f.rede || it.rede === f.rede));
     let html = "";
     KANBAN_COLS.forEach(col => {
-      const doColuna = kanItensCache.filter(it => col.statuses.includes(it.status));
+      const doColuna = itensF.filter(it => col.statuses.includes(it.status));
       html += `<div class="kcol" data-col="${col.key}" ondragover="kanDragOver(event)" ondragleave="kanDragLeave(event)" ondrop="kanDrop(event, '${col.dropStatus}')">
         <div class="kcol-head"><span class="kcol-dot" style="background:${col.cor};"></span><span class="kcol-title">${col.label}</span><span class="kcol-count">${doColuna.length}</span></div>
         ${doColuna.map(it => `
@@ -1304,8 +1364,27 @@
     }
   }
 
+  // ---------- Seletor Lista / Calendário / Kanban (mesma base de dados) ----------
+  let modoAtual = "lista";
+  function setViewMode(modo) {
+    modoAtual = modo;
+    document.getElementById("viewBtnLista").classList.toggle("active", modo === "lista");
+    document.getElementById("viewBtnCalendario").classList.toggle("active", modo === "calendario");
+    document.getElementById("viewBtnKanban").classList.toggle("active", modo === "kanban");
+    document.getElementById("modoLista").style.display = modo === "lista" ? "" : "none";
+    document.getElementById("modoCalendario").style.display = modo === "calendario" ? "" : "none";
+    document.getElementById("modoKanban").style.display = modo === "kanban" ? "" : "none";
+    renderModoAtual();
+  }
+  function renderModoAtual() {
+    if (modoAtual === "lista") carregarItens();
+    else if (modoAtual === "calendario") renderCalendario();
+    else renderKanban();
+  }
+
   carregarMetas();
   carregarKpisManuais();
+  carregarItens();
   carregarCalendario();
   carregarKanban();
 </script>
