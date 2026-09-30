@@ -981,14 +981,50 @@
               <input class="meta-input" id="pfContratoValor" type="number" step="0.01" placeholder="ex: 2500">
             </div>
             <div class="meta-field">
-              <label class="meta-label">Vencimento</label>
+              <label class="meta-label">Recorrência</label>
+              <select class="meta-input" id="pfContratoRecorrencia">
+                <option value="mensal">Mensal</option>
+                <option value="trimestral">Trimestral</option>
+                <option value="semestral">Semestral</option>
+                <option value="anual">Anual</option>
+              </select>
+            </div>
+            <div class="meta-field">
+              <label class="meta-label">Próximo vencimento</label>
               <input class="meta-input" id="pfContratoVencimento" type="date">
             </div>
           </div>
+          <div class="note" style="margin-top:0;">O alerta de vencimento roda 1x/dia e avisa no Telegram quando faltam exatamente 5 dias. Depois do vencimento passar, a data rola sozinha pra frente pela recorrência.</div>
           <div class="meta-field">
             <label class="meta-label">Escopo mensal</label>
             <textarea class="meta-input" id="pfContratoEscopo" rows="4" placeholder="Ex: 12 posts + 4 reels + gestão de tráfego pago"></textarea>
           </div>
+
+          <div class="grid g2" style="margin-top:4px;">
+            <div class="meta-field">
+              <label class="meta-label">Contato do gestor</label>
+              <input class="meta-input" id="pfGestorNome" placeholder="Nome">
+              <input class="meta-input" id="pfGestorContato" placeholder="Telefone / e-mail" style="margin-top:6px;">
+            </div>
+            <div class="meta-field">
+              <label class="meta-label">Contato do financeiro</label>
+              <input class="meta-input" id="pfFinanceiroNome" placeholder="Nome">
+              <input class="meta-input" id="pfFinanceiroContato" placeholder="Telefone / e-mail" style="margin-top:6px;">
+            </div>
+          </div>
+
+          <div class="meta-field">
+            <label class="meta-label">Dados para faturamento</label>
+            <textarea class="meta-input" id="pfDadosFaturamento" rows="3" placeholder="Razão social, CNPJ, endereço, forma de pagamento..."></textarea>
+          </div>
+
+          <div class="meta-field">
+            <label class="meta-label">Contrato assinado (PDF)</label>
+            <div id="pdfAtualWrap" style="margin-bottom:8px;"></div>
+            <input type="file" id="pfContratoPdf" accept="application/pdf" class="meta-input">
+            <div id="pdfUploadMsg" class="note" style="display:none; margin-top:8px;"></div>
+          </div>
+
           <button class="meta-btn meta-btn-primary" onclick="salvarPerfil()">Salvar</button>
         </div>
 
@@ -1573,8 +1609,18 @@
       document.getElementById("pfIdentidade").value = perfilCache?.identidade || "";
       document.getElementById("pfMemoria").value = perfilCache?.memoria || "";
       document.getElementById("pfContratoValor").value = perfilCache?.contrato_valor ?? "";
+      document.getElementById("pfContratoRecorrencia").value = perfilCache?.contrato_recorrencia || "mensal";
       document.getElementById("pfContratoVencimento").value = perfilCache?.contrato_vencimento || "";
       document.getElementById("pfContratoEscopo").value = perfilCache?.contrato_escopo || "";
+      document.getElementById("pfGestorNome").value = perfilCache?.contato_gestor_nome || "";
+      document.getElementById("pfGestorContato").value = perfilCache?.contato_gestor_contato || "";
+      document.getElementById("pfFinanceiroNome").value = perfilCache?.contato_financeiro_nome || "";
+      document.getElementById("pfFinanceiroContato").value = perfilCache?.contato_financeiro_contato || "";
+      document.getElementById("pfDadosFaturamento").value = perfilCache?.dados_faturamento || "";
+      const pdfWrap = document.getElementById("pdfAtualWrap");
+      pdfWrap.innerHTML = perfilCache?.contrato_pdf_url
+        ? `<a href="${perfilCache.contrato_pdf_url}" target="_blank" rel="noopener" class="pill info">📄 ver contrato atual (PDF)</a>`
+        : '<span class="note" style="margin:0;">Nenhum contrato anexado ainda.</span>';
       concorrentesLista = perfilCache?.concorrentes || [];
       editorialLista = perfilCache?.linha_editorial || [];
       renderConcorrentes();
@@ -1625,14 +1671,51 @@
   }
   function removerEditorial(i) { editorialLista.splice(i, 1); renderEditorial(); }
 
+  async function uploadContratoPdf(file) {
+    const msgBox = document.getElementById("pdfUploadMsg");
+    msgBox.style.display = "block";
+    msgBox.textContent = "Enviando PDF...";
+    const path = `servitec/contrato-${Date.now()}.pdf`;
+    const resp = await fetch(`${SUPABASE_URL}/storage/v1/object/contratos/${path}`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: "Bearer " + SUPABASE_PUBLISHABLE_KEY,
+        "Content-Type": "application/pdf",
+      },
+      body: file,
+    });
+    if (!resp.ok) throw new Error("Falha no upload do PDF: " + (await resp.text()));
+    msgBox.textContent = "PDF enviado!";
+    return `${SUPABASE_URL}/storage/v1/object/public/contratos/${path}`;
+  }
+
   async function salvarPerfil() {
+    const pdfInput = document.getElementById("pfContratoPdf");
+    let pdfUrl = perfilCache?.contrato_pdf_url || null;
+    try {
+      if (pdfInput && pdfInput.files && pdfInput.files[0]) {
+        pdfUrl = await uploadContratoPdf(pdfInput.files[0]);
+      }
+    } catch (err) {
+      showPerfilMsg(String(err.message || err), false);
+      return;
+    }
+
     const payload = {
       cliente: "servitec",
       identidade: document.getElementById("pfIdentidade").value.trim() || null,
       memoria: document.getElementById("pfMemoria").value.trim() || null,
       contrato_valor: document.getElementById("pfContratoValor").value ? Number(document.getElementById("pfContratoValor").value) : null,
+      contrato_recorrencia: document.getElementById("pfContratoRecorrencia").value,
       contrato_vencimento: document.getElementById("pfContratoVencimento").value || null,
       contrato_escopo: document.getElementById("pfContratoEscopo").value.trim() || null,
+      contato_gestor_nome: document.getElementById("pfGestorNome").value.trim() || null,
+      contato_gestor_contato: document.getElementById("pfGestorContato").value.trim() || null,
+      contato_financeiro_nome: document.getElementById("pfFinanceiroNome").value.trim() || null,
+      contato_financeiro_contato: document.getElementById("pfFinanceiroContato").value.trim() || null,
+      dados_faturamento: document.getElementById("pfDadosFaturamento").value.trim() || null,
+      contrato_pdf_url: pdfUrl,
       concorrentes: concorrentesLista,
       linha_editorial: editorialLista,
       atualizado_em: new Date().toISOString(),
@@ -1645,6 +1728,7 @@
       });
       if (!resp.ok) throw new Error(await resp.text());
       showPerfilMsg("Perfil salvo!", true);
+      carregarPerfil();
     } catch (err) {
       showPerfilMsg("Erro ao salvar: " + String(err.message || err), false);
     }

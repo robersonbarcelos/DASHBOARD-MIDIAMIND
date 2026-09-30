@@ -78,7 +78,11 @@
 
   .pill{display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:20px;}
   .pill.ok{background:oklch(30% 0.06 155); color:var(--green);}
+  .pill.info{background:oklch(28% 0.04 258); color:var(--blue);}
   .pill.muted{background:var(--panel-2); color:var(--muted);}
+
+  .kpi .l{font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.04em;}
+  .kpi .v{font-size:22px; font-weight:800; margin-top:6px;}
 
   .section{margin-bottom:22px;}
   .note{font-size:11.5px; color:var(--muted); background:var(--panel-2); border:1px dashed var(--line); border-radius:8px; padding:9px 12px; margin-top:12px;}
@@ -188,7 +192,7 @@
     <button class="active" data-view="mapa" title="Mapa de clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button>
     <button data-view="calendario" title="Calendário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
     <button data-view="hoje" title="Hoje / Minhas tarefas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></button>
-    <button title="Financeiro — em breve" style="opacity:.35; cursor:default;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></button>
+    <button data-view="financeiro" title="Financeiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></button>
     <div class="spacer"></div>
     <a href="/roadmap.html" title="Roadmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg></a>
   </nav>
@@ -205,7 +209,7 @@
       <button class="tabbtn active" data-view="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>Mapa de clientes</button>
       <button class="tabbtn" data-view="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendário</button>
       <button class="tabbtn" data-view="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Hoje</button>
-      <button class="tabbtn" disabled style="cursor:default;">Financeiro <span class="soon">em breve</span></button>
+      <button class="tabbtn" data-view="financeiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Financeiro</button>
     </div>
 
     <!-- ============ MAPA DE CLIENTES ============ -->
@@ -384,6 +388,63 @@
           </div>
           <div id="hojeWrap"><div class="note">Carregando...</div></div>
           <div class="note">Mesma base do Calendário, só reagrupada por período. Tarefas sem data cadastrada não aparecem aqui — vá em Calendário → Lista pra vê-las.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FINANCEIRO ============ -->
+    <section class="view" id="view-financeiro">
+      <div class="section">
+        <div class="grid g3" id="finKpisWrap"><div class="note">Carregando...</div></div>
+      </div>
+
+      <div class="section">
+        <div class="card">
+          <h2>📋 Contratos por cliente</h2>
+          <div id="finClientesWrap" class="tbl-wrap"><div class="note">Carregando...</div></div>
+          <div class="note">Alerta de vencimento roda 1x/dia e avisa no Telegram quando faltam exatamente 5 dias. Editar valor/vencimento/contatos é feito na aba Perfil de cada cliente.</div>
+        </div>
+      </div>
+
+      <div class="grid g2">
+        <div class="section">
+          <div class="card">
+            <h2>💰 Registrar pagamento recebido</h2>
+            <div id="pagMsgBox" class="note" style="display:none;"></div>
+            <div class="meta-field">
+              <label class="meta-label">Cliente</label>
+              <select class="meta-input" id="pagCliente"></select>
+            </div>
+            <div class="grid g2">
+              <div class="meta-field">
+                <label class="meta-label">Valor (R$)</label>
+                <input class="meta-input" id="pagValor" type="number" step="0.01">
+              </div>
+              <div class="meta-field">
+                <label class="meta-label">Data do pagamento</label>
+                <input class="meta-input" id="pagData" type="date">
+              </div>
+            </div>
+            <div class="meta-field">
+              <label class="meta-label">Mês de referência</label>
+              <input class="meta-input" id="pagMesRef" placeholder="ex: 2026-09">
+            </div>
+            <button class="meta-btn meta-btn-primary" onclick="registrarPagamento()">Registrar</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="card">
+            <h2>📊 Fluxo de caixa — últimos 6 meses</h2>
+            <div id="fluxoCaixaWrap"><div class="note">Carregando...</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="card">
+          <h2>🧾 Histórico de pagamentos</h2>
+          <div id="historicoPagamentosWrap" class="tbl-wrap"><div class="note">Carregando...</div></div>
         </div>
       </div>
     </section>
@@ -904,10 +965,178 @@
     wrap.innerHTML = doPeriodo.map(it => hojeItemHtml(it, it.data < hoje && naoConcluidas(it))).join("");
   }
 
+  // ---------- Financeiro ----------
+  function diasAteFin(dataIso) {
+    if (!dataIso) return null;
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    const alvo = new Date(dataIso + "T00:00:00");
+    return Math.round((alvo - hoje) / 86400000);
+  }
+  function fmtBRL(v) {
+    if (v === null || v === undefined) return "—";
+    return "R$" + Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  let perfisCache = [];
+
+  async function carregarFinanceiro() {
+    try {
+      const [perfisResp, pagResp] = await Promise.all([
+        fetch(`${SUPABASE_URL}/rest/v1/perfil_cliente?select=*`, { headers: headers() }),
+        fetch(`${SUPABASE_URL}/rest/v1/pagamentos_historico?select=*&order=data_pagamento.desc&limit=100`, { headers: headers() }),
+      ]);
+      if (!perfisResp.ok) throw new Error(await perfisResp.text());
+      if (!pagResp.ok) throw new Error(await pagResp.text());
+      perfisCache = await perfisResp.json();
+      const pagamentos = await pagResp.json();
+
+      renderFinKpis(pagamentos);
+      renderFinClientes();
+      renderFluxoCaixa(pagamentos);
+      renderHistoricoPagamentos(pagamentos);
+      popularSelectCliente();
+    } catch (err) {
+      document.getElementById("finKpisWrap").innerHTML = '<div class="note">Erro: ' + String(err.message || err) + ' — rode o SQL de perfil_cliente/pagamentos_historico no Supabase se ainda não rodou.</div>';
+    }
+  }
+
+  function renderFinKpis(pagamentos) {
+    const valorMensal = perfisCache.reduce((sum, p) => sum + (Number(p.contrato_valor) || 0), 0);
+    const totalRecebido = pagamentos.reduce((sum, p) => sum + (Number(p.valor) || 0), 0);
+    const vencendoEm30 = perfisCache.filter(p => {
+      const d = diasAteFin(p.contrato_vencimento);
+      return d !== null && d >= 0 && d <= 30;
+    }).length;
+
+    document.getElementById("finKpisWrap").innerHTML = `
+      <div class="card kpi"><div class="l">Valor mensal projetado</div><div class="v mono">${fmtBRL(valorMensal)}</div></div>
+      <div class="card kpi"><div class="l">Total recebido (histórico)</div><div class="v mono">${fmtBRL(totalRecebido)}</div></div>
+      <div class="card kpi"><div class="l">Vencimentos nos próx. 30 dias</div><div class="v mono">${vencendoEm30}</div></div>
+    `;
+  }
+
+  function renderFinClientes() {
+    const wrap = document.getElementById("finClientesWrap");
+    if (!perfisCache.length) {
+      wrap.innerHTML = '<div class="note">Nenhum contrato cadastrado ainda. Preencha em Perfil → Contrato, dentro do painel de cada cliente.</div>';
+      return;
+    }
+    let html = '<table class="tbl"><thead><tr><th>Cliente</th><th>Valor</th><th>Recorrência</th><th>Vencimento</th><th>Gestor</th><th>Financeiro</th><th>Contrato</th></tr></thead><tbody>';
+    perfisCache.forEach(p => {
+      const dias = diasAteFin(p.contrato_vencimento);
+      let venceCor = "";
+      if (dias !== null) {
+        if (dias < 0) venceCor = "color:var(--red); font-weight:700;";
+        else if (dias <= 5) venceCor = "color:var(--orange); font-weight:700;";
+      }
+      const info = CLIENTES_COM_PAINEL[p.cliente];
+      html += `<tr>
+        <td>${info ? p.cliente : p.cliente}</td>
+        <td class="mono">${fmtBRL(p.contrato_valor)}</td>
+        <td>${p.contrato_recorrencia || 'mensal'}</td>
+        <td class="mono" style="${venceCor}">${p.contrato_vencimento || '—'}${dias !== null ? ` (${dias}d)` : ''}</td>
+        <td>${p.contato_gestor_nome || '—'}${p.contato_gestor_contato ? `<br><span class="mono" style="font-size:10.5px; color:var(--muted-2);">${p.contato_gestor_contato}</span>` : ''}</td>
+        <td>${p.contato_financeiro_nome || '—'}${p.contato_financeiro_contato ? `<br><span class="mono" style="font-size:10.5px; color:var(--muted-2);">${p.contato_financeiro_contato}</span>` : ''}</td>
+        <td>${p.contrato_pdf_url ? `<a href="${p.contrato_pdf_url}" target="_blank" rel="noopener">📄 ver PDF</a>` : '—'}</td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+  }
+
+  function renderFluxoCaixa(pagamentos) {
+    const porMes = {};
+    pagamentos.forEach(p => {
+      const mes = p.mes_referencia || (p.data_pagamento || "").slice(0, 7);
+      if (!mes) return;
+      porMes[mes] = (porMes[mes] || 0) + (Number(p.valor) || 0);
+    });
+    const meses = Object.keys(porMes).sort().reverse().slice(0, 6);
+    if (!meses.length) {
+      document.getElementById("fluxoCaixaWrap").innerHTML = '<div class="note">Nenhum pagamento registrado ainda.</div>';
+      return;
+    }
+    const max = Math.max(...meses.map(m => porMes[m]));
+    document.getElementById("fluxoCaixaWrap").innerHTML = meses.map(m => `
+      <div style="margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:4px;"><span class="mono">${m}</span><span class="mono">${fmtBRL(porMes[m])}</span></div>
+        <div style="background:var(--panel-2); border-radius:6px; height:8px; overflow:hidden;"><div style="background:var(--green); height:100%; width:${max ? (porMes[m] / max * 100) : 0}%;"></div></div>
+      </div>
+    `).join("");
+  }
+
+  function renderHistoricoPagamentos(pagamentos) {
+    const wrap = document.getElementById("historicoPagamentosWrap");
+    if (!pagamentos.length) {
+      wrap.innerHTML = '<div class="note">Nenhum pagamento registrado ainda.</div>';
+      return;
+    }
+    let html = '<table class="tbl"><thead><tr><th>Cliente</th><th>Valor</th><th>Data</th><th>Mês ref.</th><th>Status</th></tr></thead><tbody>';
+    pagamentos.forEach(p => {
+      html += `<tr>
+        <td>${p.cliente}</td>
+        <td class="mono">${fmtBRL(p.valor)}</td>
+        <td class="mono">${p.data_pagamento}</td>
+        <td class="mono">${p.mes_referencia || '—'}</td>
+        <td><span class="pill ${p.status === 'pago' ? 'ok' : 'muted'}">${p.status}</span></td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+  }
+
+  function popularSelectCliente() {
+    const sel = document.getElementById("pagCliente");
+    if (!sel || sel.options.length > 0) return;
+    const todos = Object.keys(CLIENTES_COM_PAINEL);
+    perfisCache.forEach(p => { if (!todos.includes(p.cliente)) todos.push(p.cliente); });
+    todos.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c; opt.textContent = CLIENTES_COM_PAINEL[c] ? CLIENTES_COM_PAINEL[c].nome : c;
+      sel.appendChild(opt);
+    });
+  }
+
+  function showPagMsg(text, ok) {
+    const box = document.getElementById("pagMsgBox");
+    box.textContent = text;
+    box.style.display = "block";
+    box.style.color = ok ? "var(--green)" : "var(--red)";
+    setTimeout(() => { box.style.display = "none"; }, 4000);
+  }
+
+  async function registrarPagamento() {
+    const payload = {
+      cliente: document.getElementById("pagCliente").value,
+      valor: Number(document.getElementById("pagValor").value),
+      data_pagamento: document.getElementById("pagData").value,
+      mes_referencia: document.getElementById("pagMesRef").value.trim() || null,
+      status: "pago",
+    };
+    if (!payload.cliente || !payload.valor || !payload.data_pagamento) {
+      showPagMsg("Preencha cliente, valor e data.", false);
+      return;
+    }
+    try {
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/pagamentos_historico`, {
+        method: "POST", headers: headers({ Prefer: "return=minimal" }), body: JSON.stringify(payload),
+      });
+      if (!resp.ok) throw new Error(await resp.text());
+      showPagMsg("Pagamento registrado!", true);
+      document.getElementById("pagValor").value = "";
+      document.getElementById("pagData").value = "";
+      document.getElementById("pagMesRef").value = "";
+      carregarFinanceiro();
+    } catch (err) {
+      showPagMsg("Erro: " + String(err.message || err), false);
+    }
+  }
+
   carregarMapaClientes();
   carregarItens();
   carregarCalendario();
   carregarKanban();
+  carregarFinanceiro();
 </script>
 </body>
 </html>
