@@ -782,10 +782,20 @@
           <div class="kcard" draggable="true" ondragstart="kanDragStart(event, '${it.id}')" ondragend="kanDragEnd(event)">
             <div class="kcard-head">${redeDotHtml(it.rede)}${fmtIconHtml(it.formato)}<span class="kcard-title">${it.titulo}</span></div>
             <div class="kcard-meta"><span>${it.cliente}</span>${it.data ? `<span class="mono">${it.data}</span>` : ''}</div>
+            ${it.status === 'aprovacao_cliente' ? `<button class="meta-btn meta-btn-ghost" style="padding:4px 9px; font-size:10.5px; margin-top:8px;" onclick="event.stopPropagation(); copiarLinkAprovacao('${it.id}')">🔗 copiar link de aprovação</button>` : ''}
           </div>`).join("")}
       </div>`;
     });
     wrap.innerHTML = html;
+  }
+
+  function copiarLinkAprovacao(id) {
+    const link = `${location.origin}/aprovar.html?id=${id}`;
+    navigator.clipboard.writeText(link).then(() => {
+      showItemMsg("Link copiado! Manda pro cliente por WhatsApp/e-mail.", true);
+    }).catch(() => {
+      prompt("Copie o link:", link);
+    });
   }
 
   let kanDragId = null;

@@ -150,6 +150,23 @@
       </div>
     </div>
     <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Tela "Hoje / Minhas Tarefas"</span><span class="effort">—</span></div>
+      <div class="card-body">Aba na <span class="mono">index.html</span> com pills Hoje / Esta semana / Este mês, reagrupando a mesma base do Calendário por data. Bloco de "atrasadas" (data passada, status não concluído) sempre visível no topo, independente do período escolhido, clicável pra editar direto.</div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Perfil do Cliente — Identidade/Memória/Contrato/Concorrentes/Linha editorial</span><span class="effort">—</span></div>
+      <div class="card-body">Aba "Perfil" dentro de cada painel de cliente (hoje: Servitec), 5 sub-abas salvando num registro único por cliente na tabela <span class="mono">perfil_cliente</span>. Identidade é campo de texto livre editável (espelho manual do <span class="mono">CLAUDE.md</span>/<span class="mono">brand-spec.md</span> do cliente — ainda não lê o arquivo automaticamente, isso ficaria pra uma Vercel Function separada). Concorrentes e Linha editorial são listas (JSONB) com botão de adicionar/remover.</div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Página pública de aprovação (<span class="mono">/aprovar.html</span>) + notificação no Telegram</span><span class="effort">—</span></div>
+      <div class="card-body">
+        Página pública sem login (<span class="mono">/aprovar.html?id=...</span>) mostrando a peça específica com 2 botões — <b>Aprovar</b> e <b>Pedir ajuste</b> (com campo opcional de motivo). No Kanban, todo card em "Aprovação cliente" ganhou um botão "🔗 copiar link de aprovação" que gera esse link — você manda manualmente pro cliente (WhatsApp/e-mail).
+        <br><br>
+        O clique em qualquer um dos 2 botões chama <span class="mono">api/aprovar.js</span> (Vercel Function com a secret key do Supabase), que atualiza o status (Aprovar → agendado, Ajuste → ajustes) <b>e</b> dispara aviso no seu Telegram — 2 gatilhos confirmados, não só a entrada em "Aprovação cliente".
+      </div>
+      <div class="req"><span>Vercel Function (endpoint público)</span><span>Supabase (update com secret key)</span><span>Bot Telegram (já existia)</span></div>
+    </div>
+    <div class="card">
       <div class="card-top"><span class="dot g"></span><span class="card-title">Mapa de clientes (MVP) — agora é a tela inicial</span><span class="effort">—</span></div>
       <div class="card-body">Cards de saúde por cliente (verde/vermelho/cinza) somando as tarefas por status, lendo direto da tabela <span class="mono">itens_trabalho</span>. Vive na <span class="mono">index.html</span>, que agora é a porta de entrada do sistema — cada card clicável abre o painel daquele cliente. Testado ponta a ponta: raiz → Mapa → clique no card → painel da Servitec. <b>Ainda não é a versão completa</b> do plano (tabela comparativa configurável por métrica/rede, estilo Reportei) — essa parte fica pra quando integrarmos mais clientes de verdade.</div>
     </div>
@@ -202,25 +219,7 @@
       <h2>Telas operacionais — reaproveitam a fundação da fase 2</h2>
     </div>
 
-    <div class="note">✅ Calendário unificado (Lista/Calendário/Kanban) saiu daqui — concluído, ver Fase 0.</div>
-
-    <div class="card">
-      <div class="card-top"><span class="dot g"></span><span class="card-title">Tela "Hoje / Minhas Tarefas"</span><span class="effort">baixo-médio</span></div>
-      <div class="card-body">Tudo que você tem pra fazer, somando todos os clientes, com filtro de período (Hoje / Esta semana / Este mês) — não só o dia. Mesma lista da aba Calendário, só reagrupada por data. + alertas (aprovação parada 48h, pagamento vencido, campanha sem dado há 3 dias).</div>
-      <div class="req"><span>Supabase (query)</span><span>Filtro de período (pills dia/semana/mês)</span></div>
-      <div class="dep"><b>Depende de:</b> modelo "item de trabalho" (já pronto).</div>
-    </div>
-
-    <div class="card">
-      <div class="card-top"><span class="dot y"></span><span class="card-title">Página pública de aprovação + notificação no Telegram</span><span class="effort">baixo-médio</span></div>
-      <div class="card-body">
-        Decidido: o Telegram configurado é o <b>da agência</b> (chat_id da MidiaMind), não do cliente — pra notificar o cliente direto seria preciso onboarding extra por conta. Solução: <span class="mono">/aprovar/[id].html</span>, página pública sem login que abre o card específico com 2 botões — <b>Aprovar</b> e <b>Pedir ajuste</b>. Você manda esse link pro cliente manualmente (WhatsApp/e-mail).
-        <br><br>
-        Confirmado com o cliente da MidiaMind: <b>os dois botões disparam aviso no seu Telegram</b> — não só quando o card entra em "Aprovação cliente" (isso já mostra que tá esperando), mas também no momento em que o cliente efetivamente clica Aprovar ou Pedir ajuste na página pública. 2 gatilhos, não 1.
-      </div>
-      <div class="req"><span>Vercel Function (endpoint público, sem login)</span><span>Supabase (update status)</span><span>Bot Telegram (grátis, já criado)</span></div>
-      <div class="dep"><b>Depende de:</b> modelo "item de trabalho" (já pronto).</div>
-    </div>
+    <div class="note">✅ Calendário unificado, "Hoje/Minhas Tarefas" e Página pública de aprovação saíram daqui — concluídos, ver Fase 0. Fase 3 está com todos os itens entregues; próximo passo real é Perfil do Cliente (Fase 2, seção Identidade lendo o Master Social Design System) ou Fase 4 (agendamento de posts).</div>
   </div>
 
   <!-- FASE 4 -->

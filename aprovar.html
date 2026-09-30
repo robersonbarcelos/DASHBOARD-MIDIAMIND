@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aprovação de conteúdo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+  :root{
+    color-scheme: dark;
+    --bg: oklch(17% 0.02 265);
+    --panel: oklch(21% 0.022 265);
+    --panel-2: oklch(24% 0.024 265);
+    --line: oklch(30% 0.02 265);
+    --ink: oklch(93% 0.01 265);
+    --muted: oklch(65% 0.02 265);
+    --muted-2: oklch(52% 0.02 265);
+    --blue: oklch(62% 0.17 258);
+    --green: oklch(68% 0.15 155);
+    --purple: oklch(60% 0.17 300);
+    --orange: oklch(72% 0.15 65);
+    --red: oklch(62% 0.19 25);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; min-height:100vh; background:var(--bg); color:var(--ink); font-family:'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; font-size:14px; line-height:1.55; display:flex; align-items:flex-start; justify-content:center; padding:36px 16px;}
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  .wrap{max-width:440px; width:100%;}
+  .logo{width:38px; height:38px; border-radius:10px; background:var(--purple); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; margin-bottom:18px;}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px;}
+  .eyebrow{font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted-2); margin-bottom:6px;}
+  h1{font-size:18px; font-weight:800; margin:0 0 4px;}
+  .cliente{font-size:12.5px; color:var(--muted); margin-bottom:18px;}
+  .meta-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:18px;}
+  .pill{display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:20px; background:var(--panel-2); color:var(--muted);}
+  .rede-dot{width:9px; height:9px; border-radius:50%; flex:none; display:inline-block;}
+  .rede-dot.instagram{background:linear-gradient(135deg, oklch(65% 0.2 350), oklch(60% 0.18 300));}
+  .rede-dot.facebook{background:oklch(58% 0.16 258);}
+  .rede-dot.tiktok{background:oklch(90% 0 0);}
+  .rede-dot.linkedin{background:oklch(52% 0.13 250);}
+  .rede-dot.youtube{background:oklch(58% 0.21 25);}
+  .btn-row{display:flex; flex-direction:column; gap:10px; margin-top:6px;}
+  button{font-family:inherit; font-size:14px; font-weight:700; border-radius:10px; padding:13px 18px; cursor:pointer; border:none; width:100%;}
+  .btn-aprovar{background:var(--green); color:oklch(15% 0.02 155);}
+  .btn-aprovar:hover{opacity:.9;}
+  .btn-ajuste{background:var(--panel-2); color:var(--ink); border:1px solid var(--line);}
+  .btn-ajuste:hover{border-color:var(--muted);}
+  textarea{width:100%; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:10px 12px; color:var(--ink); font-family:inherit; font-size:13.5px; resize:vertical; margin-top:10px; display:none;}
+  .note{font-size:11.5px; color:var(--muted); background:var(--panel-2); border:1px dashed var(--line); border-radius:8px; padding:9px 12px; margin-top:16px;}
+  .estado{text-align:center; padding:30px 10px;}
+  .estado .ic{font-size:34px; margin-bottom:10px;}
+  .estado h2{font-size:16px; margin:0 0 6px;}
+  .estado p{color:var(--muted); font-size:12.5px; margin:0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">M</div>
+  <div class="card" id="cardWrap">
+    <div class="note" style="margin-top:0;">Carregando...</div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = "https://pgqpdjtandledmrgmych.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tFx7JYCHVE138hba9Qq4sQ_4RPnJLVv";
+
+  const params = new URLSearchParams(location.search);
+  const itemId = params.get("id");
+
+  const STATUS_LABELS = {
+    backlog: "Backlog", producao: "Produção", revisao_interna: "Revisão interna",
+    ajustes: "Ajustes", aprovacao_cliente: "Aguardando sua aprovação", agendado: "Aprovado e agendado",
+    feito: "Feito", problema: "Problema",
+  };
+
+  function redeDotHtml(rede) {
+    if (!rede) return "";
+    return `<span class="rede-dot ${rede}"></span>`;
+  }
+
+  function renderEstado(icone, titulo, texto) {
+    document.getElementById("cardWrap").innerHTML = `<div class="estado"><div class="ic">${icone}</div><h2>${titulo}</h2><p>${texto}</p></div>`;
+  }
+
+  async function carregar() {
+    if (!itemId) {
+      renderEstado("⚠️", "Link inválido", "Esse link não tem um id de peça de conteúdo. Peça um novo link.");
+      return;
+    }
+    try {
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?id=eq.${itemId}&select=*`, {
+        headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + SUPABASE_PUBLISHABLE_KEY },
+      });
+      if (!resp.ok) throw new Error(await resp.text());
+      const rows = await resp.json();
+      const item = rows[0];
+      if (!item) {
+        renderEstado("🔍", "Não encontrado", "Essa peça não existe mais ou o link está desatualizado.");
+        return;
+      }
+      renderCard(item);
+    } catch (err) {
+      renderEstado("⚠️", "Erro ao carregar", String(err.message || err));
+    }
+  }
+
+  function renderCard(item) {
+    if (item.status === "agendado" || item.status === "feito") {
+      renderEstado("✅", "Já aprovado", `"${item.titulo}" já está aprovado e agendado. Obrigado!`);
+      return;
+    }
+    if (item.status === "ajustes") {
+      renderEstado("✏️", "Ajuste já solicitado", `Sua solicitação de ajuste em "${item.titulo}" já foi registrada. A equipe vai te retornar com a nova versão.`);
+      return;
+    }
+    document.getElementById("cardWrap").innerHTML = `
+      <div class="eyebrow">Aprovação de conteúdo</div>
+      <h1>${item.titulo}</h1>
+      <div class="cliente">${item.cliente}</div>
+      <div class="meta-row">
+        ${item.rede ? `<span class="pill">${redeDotHtml(item.rede)} ${item.rede}</span>` : ""}
+        ${item.formato ? `<span class="pill">${item.formato}</span>` : ""}
+        ${item.data ? `<span class="pill mono">${item.data}</span>` : ""}
+        <span class="pill">${STATUS_LABELS[item.status] || item.status}</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn-aprovar" onclick="enviar('aprovar')">✅ Aprovar</button>
+        <button class="btn-ajuste" onclick="mostrarMotivo()">✏️ Pedir ajuste</button>
+      </div>
+      <textarea id="motivoBox" rows="3" placeholder="O que precisa mudar? (opcional)"></textarea>
+      <div id="msgBox" class="note" style="display:none;"></div>
+    `;
+  }
+
+  function mostrarMotivo() {
+    const box = document.getElementById("motivoBox");
+    if (box.style.display === "block") {
+      enviar("ajuste");
+    } else {
+      box.style.display = "block";
+      box.focus();
+    }
+  }
+
+  async function enviar(acao) {
+    const motivo = document.getElementById("motivoBox") ? document.getElementById("motivoBox").value.trim() : "";
+    const msgBox = document.getElementById("msgBox");
+    msgBox.style.display = "block";
+    msgBox.textContent = "Enviando...";
+    document.querySelectorAll("button").forEach(b => b.disabled = true);
+    try {
+      const resp = await fetch("/api/aprovar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: itemId, acao, motivo: motivo || null }),
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) throw new Error(data.error || "Falha ao enviar.");
+      if (acao === "aprovar") {
+        renderEstado("✅", "Aprovado!", "Obrigado — a equipe foi avisada e vai seguir com o agendamento.");
+      } else {
+        renderEstado("✏️", "Ajuste solicitado!", "A equipe foi avisada e vai te retornar com a nova versão em breve.");
+      }
+    } catch (err) {
+      msgBox.textContent = "Erro: " + String(err.message || err);
+      document.querySelectorAll("button").forEach(b => b.disabled = false);
+    }
+  }
+
+  carregar();
+</script>
+</body>
+</html>
