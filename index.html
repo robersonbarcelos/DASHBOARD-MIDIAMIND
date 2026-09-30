@@ -461,10 +461,22 @@
   const SUPABASE_URL = "https://pgqpdjtandledmrgmych.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tFx7JYCHVE138hba9Qq4sQ_4RPnJLVv";
 
-  // Cadastro de clientes que já têm painel próprio (link de destino do card)
-  const CLIENTES_COM_PAINEL = {
-    servitec: { nome: "Servitec Locações", url: "/dashboard-servitec.html", cor: "var(--orange)" },
-  };
+  // Cadastro de clientes — lido da tabela `clientes` no Supabase (dashboard genérico).
+  // Populado por carregarClientesConfig() antes de qualquer outra função rodar.
+  let CLIENTES_COM_PAINEL = {};
+
+  async function carregarClientesConfig() {
+    try {
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/clientes?select=*&ativo=eq.true`, { headers: headers() });
+      if (!resp.ok) throw new Error(await resp.text());
+      const rows = await resp.json();
+      rows.forEach(c => {
+        CLIENTES_COM_PAINEL[c.slug] = { nome: c.nome, url: `/dashboard-cliente.html?cliente=${c.slug}`, cor: c.cor || "var(--blue)" };
+      });
+    } catch (err) {
+      console.error("Erro ao carregar clientes:", err);
+    }
+  }
 
   function headers(extra) {
     return Object.assign({
@@ -1167,11 +1179,14 @@
     }
   }
 
-  carregarMapaClientes();
-  carregarItens();
-  carregarCalendario();
-  carregarKanban();
-  carregarFinanceiro();
+  (async function initCentral() {
+    await carregarClientesConfig();
+    carregarMapaClientes();
+    carregarItens();
+    carregarCalendario();
+    carregarKanban();
+    carregarFinanceiro();
+  })();
 </script>
 </body>
 </html>
