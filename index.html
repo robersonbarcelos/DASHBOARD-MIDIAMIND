@@ -110,7 +110,7 @@
   .client-head{display:flex; align-items:center; gap:10px; margin-bottom:12px;}
   .client-dot{width:10px; height:10px; border-radius:50%; flex:none;}
   .client-head h2{margin:0; font-size:14px; font-weight:800; color:var(--ink); text-transform:none; letter-spacing:0;}
-  .client-stats{display:flex; gap:18px; font-size:12px;}
+  .client-stats{display:flex; gap:18px; font-size:12px; flex-wrap:wrap; row-gap:10px;}
   .client-stats .v{font-size:19px; font-weight:800;}
   .client-stats .l{color:var(--muted-2); font-size:10.5px; margin-top:2px;}
 
@@ -214,6 +214,12 @@
 
     <!-- ============ MAPA DE CLIENTES ============ -->
     <section class="view active" id="view-mapa">
+      <div class="section" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <label class="meta-label" style="margin:0;">Ir direto pro painel</label>
+        <select class="meta-input" id="irParaClienteSelect" style="max-width:240px;" onchange="irParaCliente()">
+          <option value="">Escolha um cliente...</option>
+        </select>
+      </div>
       <div class="section">
         <div class="grid g3" id="mapaWrap"><div class="note">Carregando...</div></div>
       </div>
@@ -478,34 +484,62 @@
   });
 
   // ---------- Mapa de clientes ----------
+  const CORES_PADRAO = ["var(--orange)", "var(--blue)", "var(--purple)", "var(--green)", "oklch(62% 0.19 350)", "oklch(70% 0.15 95)"];
+
+  function irParaCliente() {
+    const c = document.getElementById("irParaClienteSelect").value;
+    if (!c) return;
+    const info = CLIENTES_COM_PAINEL[c];
+    if (info) location.href = info.url;
+  }
+
   async function carregarMapaClientes() {
     const wrap = document.getElementById("mapaWrap");
     try {
-      const resp = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?select=cliente,status`, { headers: headers() });
-      if (!resp.ok) throw new Error(await resp.text());
-      const itens = await resp.json();
+      const [itensResp, perfisResp] = await Promise.all([
+        fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?select=cliente,status,data`, { headers: headers() }),
+        fetch(`${SUPABASE_URL}/rest/v1/perfil_cliente?select=cliente,contrato_valor,contrato_vencimento`, { headers: headers() }),
+      ]);
+      if (!itensResp.ok) throw new Error(await itensResp.text());
+      const itens = await itensResp.json();
+      const perfis = perfisResp.ok ? await perfisResp.json() : [];
+      const perfilPorCliente = {};
+      perfis.forEach(p => { perfilPorCliente[p.cliente] = p; });
 
+      const hoje = new Date().toISOString().slice(0, 10);
       const porCliente = {};
       itens.forEach(it => {
-        if (!porCliente[it.cliente]) porCliente[it.cliente] = { total: 0, feito: 0, emAndamento: 0, problema: 0 };
+        if (!porCliente[it.cliente]) porCliente[it.cliente] = { total: 0, feito: 0, emAndamento: 0, problema: 0, atrasadas: 0 };
         porCliente[it.cliente].total++;
         if (it.status === "feito") porCliente[it.cliente].feito++;
         else if (it.status === "problema") porCliente[it.cliente].problema++;
         else porCliente[it.cliente].emAndamento++;
+        if (it.data && it.data < hoje && it.status !== "feito" && it.status !== "problema") porCliente[it.cliente].atrasadas++;
       });
 
       const todos = Object.keys(CLIENTES_COM_PAINEL);
       Object.keys(porCliente).forEach(c => { if (!todos.includes(c)) todos.push(c); });
+      Object.keys(perfilPorCliente).forEach(c => { if (!todos.includes(c)) todos.push(c); });
 
       let html = "";
-      todos.forEach(c => {
-        const d = porCliente[c] || { total: 0, feito: 0, emAndamento: 0, problema: 0 };
+      todos.forEach((c, i) => {
+        const d = porCliente[c] || { total: 0, feito: 0, emAndamento: 0, problema: 0, atrasadas: 0 };
+        const perfil = perfilPorCliente[c];
         const info = CLIENTES_COM_PAINEL[c];
-        const saudeCor = d.problema > 0 ? "var(--red)" : (d.total === 0 ? "var(--muted-2)" : "var(--green)");
+        const corBorda = (info && info.cor) || CORES_PADRAO[i % CORES_PADRAO.length];
+        const saudeCor = d.problema > 0 || d.atrasadas > 0 ? "var(--red)" : (d.total === 0 ? "var(--muted-2)" : "var(--green)");
         const nome = info ? info.nome : c;
         const href = info ? info.url : "#";
         const tag = info ? "a" : "div";
-        html += `<${tag} class="client-card"${info ? ` href="${href}"` : ""}>
+
+        let vencInfo = "";
+        if (perfil && perfil.contrato_vencimento) {
+          const dias = Math.round((new Date(perfil.contrato_vencimento + "T00:00:00") - new Date(hoje + "T00:00:00")) / 86400000);
+          const cor = dias < 0 ? "var(--red)" : dias <= 5 ? "var(--orange)" : "var(--muted-2)";
+          vencInfo = `<div style="font-size:11px; color:${cor}; margin-top:2px;">vence em ${dias}d</div>`;
+        }
+
+        html += `<${tag} class="client-card" style="border-left:3px solid ${corBorda};"${info ? ` href="${href}"` : ""}>
           <div class="client-head">
             <span class="client-dot" style="background:${saudeCor};"></span>
             <h2>${nome}</h2>
@@ -513,14 +547,15 @@
           <div class="client-stats">
             <div><div class="v mono">${d.total}</div><div class="l">tarefas</div></div>
             <div><div class="v mono" style="color:var(--green);">${d.feito}</div><div class="l">feitas</div></div>
-            <div><div class="v mono">${d.emAndamento}</div><div class="l">em andamento</div></div>
+            <div><div class="v mono" style="${d.atrasadas > 0 ? 'color:var(--red);' : ''}">${d.atrasadas}</div><div class="l">atrasadas</div></div>
+            ${perfil && perfil.contrato_valor ? `<div><div class="v mono" style="font-size:15px;">${fmtBRL(perfil.contrato_valor)}</div><div class="l">contrato${vencInfo}</div></div>` : ''}
           </div>
           ${info ? '' : '<div class="note" style="margin-top:12px;">Sem painel de analytics ainda — só tarefas cadastradas.</div>'}
         </${tag}>`;
       });
       wrap.innerHTML = html;
 
-      ["filtroCliente"].forEach(selId => {
+      ["filtroCliente", "irParaClienteSelect"].forEach(selId => {
         const sel = document.getElementById(selId);
         if (sel && sel.options.length <= 1) {
           todos.forEach(c => {

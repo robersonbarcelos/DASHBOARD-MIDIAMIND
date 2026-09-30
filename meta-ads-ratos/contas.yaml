@@ -42,3 +42,26 @@ clientes:
     instagram_username: "@servitec_comercial"
     moeda: "BRL"
     notas: "Locação de ferramentas/equipamentos. Campanhas ativas em set/2026: 'engajamento - mensagens' (objetivo mensagens) e 'MEGA FERRAMENTAS' (objetivo tráfego/engajamento). Sem CAPI/checkout — CPA e ROAS não se aplicam hoje."
+
+  motofacil:
+    nome: "Moto Fácil Sertãozinho"
+    conta_anuncio: "act_941504555088725"
+    pagina_facebook: ""
+    instagram_id: ""
+    instagram_username: "@motoo_facil"
+    moeda: "BRL"
+    notas: "Confirmado como cliente em 30/09/2026. Skill de marca já existe (clients/motofacil no Master Social Design System). page_id/instagram_id ainda não preenchidos — buscar via Graph API antes de construir o dashboard dela."
+
+  carol:
+    nome: "Caroline Horvath Staggemeier"
+    conta_anuncio: "act_983751842724818"
+    pagina_facebook: ""
+    instagram_id: ""
+    instagram_username: ""
+    moeda: "BRL"
+    notas: "Confirmado como cliente em 30/09/2026. Skill de marca já existe (clients/Carol no Master Social Design System). page_id/instagram_id ainda não preenchidos — buscar via Graph API antes de construir o dashboard dela."
+
+  # bnb-connect (Bangalô Yacamim, act_771974912869913) — NÃO registrada ainda.
+  # Conta está com status UNSETTLED (fatura/pagamento pendente no Gerenciador de
+  # Anúncios) — a API do Meta bloqueia leitura até isso ser resolvido pelo
+  # cliente. Registrar aqui só depois que a conta voltar a ficar ACTIVE.
