@@ -1,6 +1,10 @@
 {
   "crons": [
     {
+      "path": "/api/sync-analytics",
+      "schedule": "30 12 * * *"
+    },
+    {
       "path": "/api/check-alerts",
       "schedule": "0 13 * * *"
     },
