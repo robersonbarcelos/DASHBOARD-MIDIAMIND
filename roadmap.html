@@ -155,7 +155,11 @@
     </div>
     <div class="card">
       <div class="card-top"><span class="dot g"></span><span class="card-title">Perfil do Cliente — Identidade/Memória/Contrato/Concorrentes/Linha editorial</span><span class="effort">—</span></div>
-      <div class="card-body">Aba "Perfil" dentro de cada painel de cliente (hoje: Servitec), 5 sub-abas salvando num registro único por cliente na tabela <span class="mono">perfil_cliente</span>. Identidade é campo de texto livre editável (espelho manual do <span class="mono">CLAUDE.md</span>/<span class="mono">brand-spec.md</span> do cliente — ainda não lê o arquivo automaticamente, isso ficaria pra uma Vercel Function separada). Concorrentes e Linha editorial são listas (JSONB) com botão de adicionar/remover.</div>
+      <div class="card-body">Aba "Perfil" dentro de cada painel de cliente (hoje: Servitec), 5 sub-abas salvando num registro único por cliente na tabela <span class="mono">perfil_cliente</span>. Concorrentes e Linha editorial são listas (JSONB) com botão de adicionar/remover.</div>
+    </div>
+    <div class="card">
+      <div class="card-top"><span class="dot g"></span><span class="card-title">Identidade lendo ao vivo do Master Social Design System</span><span class="effort">—</span></div>
+      <div class="card-body">A sub-aba "Identidade" do Perfil não é mais texto colado manual — busca direto do repo público <span class="mono">github.com/robersonbarcelos/master-design-system</span> (via <span class="mono">raw.githubusercontent.com</span>, sem precisar de token porque o repo é público) os 3 arquivos do cliente: <span class="mono">brand-spec.md</span>, <span class="mono">visual-system.md</span> e <span class="mono">CLAUDE.md</span>. Aparecem em blocos colapsáveis, sempre atualizados — se editar os arquivos no repo, reflete aqui na próxima vez que abrir a aba. Um campo de "notas adicionais" continua editável embaixo pra coisas que não estão nos arquivos.</div>
     </div>
     <div class="card">
       <div class="card-top"><span class="dot y"></span><span class="card-title">Página pública de aprovação (<span class="mono">/aprovar.html</span>) + notificação no Telegram</span><span class="effort">—</span></div>
@@ -193,17 +197,9 @@
     <div class="phase-head">
       <div class="phase-num">2</div>
       <h2>Fundação de dados — pré-requisito das próximas telas</h2>
-      <span class="tag next">PRÓXIMO PASSO SUGERIDO</span>
+      <span class="tag done">CONCLUÍDA</span>
     </div>
-    <div class="note">✅ Modelo "item de trabalho", Mapa de clientes (MVP) e Perfil do Cliente saíram daqui — concluídos, ver Fase 0. Fase 2 está fechada, exceto 1 detalhe.</div>
-
-    <div class="card">
-      <div class="card-top"><span class="dot y"></span><span class="card-title">Identidade do Perfil lendo direto do Master Social Design System</span><span class="effort">baixo</span></div>
-      <div class="card-body">
-        Hoje o campo "Identidade" do Perfil do Cliente é texto livre — você cola manualmente o resumo de tom/paleta/público. O ideal original era essa aba <i>ler ao vivo</i> o <span class="mono">CLAUDE.md</span> / <span class="mono">brand-spec.md</span> / <span class="mono">visual-system.md</span> do cliente direto do Master Social Design System, sem precisar copiar e colar. Fica como melhoria pendente, não bloqueia nada.
-      </div>
-      <div class="req"><span>Vercel Function (ler arquivo do repo)</span></div>
-    </div>
+    <div class="note">✅ Modelo "item de trabalho", Mapa de clientes (MVP), Perfil do Cliente e Identidade ao vivo do repo saíram daqui — concluídos, ver Fase 0. Fase 2 está fechada.</div>
   </div>
 
   <!-- FASE 3 -->

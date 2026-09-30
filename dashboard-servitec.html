@@ -172,6 +172,13 @@
   .list-row .rm{background:none; border:none; color:var(--muted-2); cursor:pointer; font-size:16px; line-height:1; padding:2px 6px;}
   .list-row .rm:hover{color:var(--red);}
 
+  .repo-file{border:1px solid var(--line); border-radius:10px; margin-bottom:10px; overflow:hidden;}
+  .repo-file summary{cursor:pointer; padding:10px 14px; background:var(--panel-2); font-size:12.5px; font-weight:700; display:flex; align-items:center; gap:8px; list-style:none;}
+  .repo-file summary::-webkit-details-marker{display:none;}
+  .repo-file summary .chev{transition:.15s; color:var(--muted-2);}
+  .repo-file[open] summary .chev{transform:rotate(90deg);}
+  .repo-file pre{margin:0; padding:14px; font-family:'IBM Plex Mono',monospace; font-size:11.5px; line-height:1.6; white-space:pre-wrap; word-break:break-word; color:var(--muted); max-height:420px; overflow-y:auto;}
+
   table.tbl{width:100%; border-collapse:collapse; font-size:12px;}
   table.tbl th{text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); font-weight:700; padding:7px 9px; border-bottom:1px solid var(--line);}
   table.tbl td{padding:9px; border-bottom:1px solid var(--line); vertical-align:middle;}
@@ -943,13 +950,15 @@
 
         <!-- IDENTIDADE -->
         <div class="card" id="perfilSub-identidade">
-          <h2>Identidade da marca</h2>
-          <div class="note" style="margin-top:0;">Cola aqui o resumo de tom de voz, paleta, público e posicionamento — normalmente vem do <span class="mono">CLAUDE.md</span> / <span class="mono">brand-spec.md</span> do cliente no Master Social Design System. Isso não lê o arquivo automaticamente, é um espelho editável.</div>
-          <div class="meta-field">
-            <label class="meta-label">Identidade / tom de voz / posicionamento</label>
-            <textarea class="meta-input" id="pfIdentidade" rows="10" placeholder="Ex: tom técnico, direto, sem jargão de vendas. Paleta laranja/preto. Público: donos de obra e engenheiros..."></textarea>
+          <h2>Identidade da marca <span class="pill info" style="margin-left:4px;">ao vivo do repo</span></h2>
+          <div class="note" style="margin-top:0;">Lido direto do <span class="mono">master-design-system</span> no GitHub — não precisa colar nada aqui. Se editar os arquivos lá, atualiza aqui sozinho na próxima vez que abrir esta aba.</div>
+          <div id="identidadeRepoWrap"><div class="note">Carregando arquivos do repo...</div></div>
+
+          <div class="meta-field" style="margin-top:18px;">
+            <label class="meta-label">Notas adicionais (o que não está nos arquivos acima)</label>
+            <textarea class="meta-input" id="pfIdentidade" rows="5" placeholder="Ex: cliente pediu recentemente pra evitar mencionar concorrente X nos posts..."></textarea>
           </div>
-          <button class="meta-btn meta-btn-primary" onclick="salvarPerfil()">Salvar</button>
+          <button class="meta-btn meta-btn-primary" onclick="salvarPerfil()">Salvar notas</button>
         </div>
 
         <!-- MEMÓRIA -->
@@ -1519,6 +1528,42 @@
     setTimeout(() => { box.style.display = "none"; }, 4000);
   }
 
+  // Identidade lida ao vivo do master-design-system (repo público no GitHub)
+  const IDENTIDADE_REPO_BASE = "https://raw.githubusercontent.com/robersonbarcelos/master-design-system/main/clients/servitec/";
+  const IDENTIDADE_ARQUIVOS = [
+    { file: "brand-spec.md", label: "brand-spec.md — posicionamento e tom de voz" },
+    { file: "visual-system.md", label: "visual-system.md — paleta e identidade visual" },
+    { file: "CLAUDE.md", label: "CLAUDE.md — regras de produção" },
+  ];
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  async function carregarIdentidadeRepo() {
+    const wrap = document.getElementById("identidadeRepoWrap");
+    if (!wrap) return;
+    try {
+      const resultados = await Promise.all(IDENTIDADE_ARQUIVOS.map(async a => {
+        try {
+          const resp = await fetch(IDENTIDADE_REPO_BASE + a.file);
+          if (!resp.ok) return { ...a, erro: `Não encontrado (${resp.status})` };
+          return { ...a, conteudo: await resp.text() };
+        } catch (err) {
+          return { ...a, erro: String(err.message || err) };
+        }
+      }));
+      wrap.innerHTML = resultados.map((r, i) => `
+        <details class="repo-file"${i === 0 ? ' open' : ''}>
+          <summary><span class="chev">▶</span> ${r.label}</summary>
+          ${r.erro ? `<div class="note" style="margin:0; border:none;">Erro ao carregar: ${r.erro}</div>` : `<pre>${escapeHtml(r.conteudo)}</pre>`}
+        </details>
+      `).join("");
+    } catch (err) {
+      wrap.innerHTML = '<div class="note">Erro ao carregar arquivos do repo: ' + String(err.message || err) + '</div>';
+    }
+  }
+
   async function carregarPerfil() {
     try {
       const resp = await fetch(`${SUPABASE_URL}/rest/v1/perfil_cliente?select=*&cliente=eq.servitec`, { headers: metaHeaders() });
@@ -1611,6 +1656,7 @@
   carregarCalendario();
   carregarKanban();
   carregarPerfil();
+  carregarIdentidadeRepo();
 </script>
 
 <script>
