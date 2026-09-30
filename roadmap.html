@@ -158,11 +158,13 @@
       <div class="card-body">Aba "Perfil" dentro de cada painel de cliente (hoje: Servitec), 5 sub-abas salvando num registro único por cliente na tabela <span class="mono">perfil_cliente</span>. Identidade é campo de texto livre editável (espelho manual do <span class="mono">CLAUDE.md</span>/<span class="mono">brand-spec.md</span> do cliente — ainda não lê o arquivo automaticamente, isso ficaria pra uma Vercel Function separada). Concorrentes e Linha editorial são listas (JSONB) com botão de adicionar/remover.</div>
     </div>
     <div class="card">
-      <div class="card-top"><span class="dot g"></span><span class="card-title">Página pública de aprovação (<span class="mono">/aprovar.html</span>) + notificação no Telegram</span><span class="effort">—</span></div>
+      <div class="card-top"><span class="dot y"></span><span class="card-title">Página pública de aprovação (<span class="mono">/aprovar.html</span>) + notificação no Telegram</span><span class="effort">—</span></div>
       <div class="card-body">
         Página pública sem login (<span class="mono">/aprovar.html?id=...</span>) mostrando a peça específica com 2 botões — <b>Aprovar</b> e <b>Pedir ajuste</b> (com campo opcional de motivo). No Kanban, todo card em "Aprovação cliente" ganhou um botão "🔗 copiar link de aprovação" que gera esse link — você manda manualmente pro cliente (WhatsApp/e-mail).
         <br><br>
         O clique em qualquer um dos 2 botões chama <span class="mono">api/aprovar.js</span> (Vercel Function com a secret key do Supabase), que atualiza o status (Aprovar → agendado, Ajuste → ajustes) <b>e</b> dispara aviso no seu Telegram — 2 gatilhos confirmados, não só a entrada em "Aprovação cliente".
+        <br><br>
+        ⏳ <b>Código pronto e no ar, mas ainda sem teste ao vivo</b> — o navegador do Claude deu erro de classificador na hora de verificar. Fica pendente como próximo "teste de funcionalidade": criar uma tarefa de teste com status "Aprovação cliente", copiar o link, abrir e clicar Aprovar, confirmar que chega no Telegram.
       </div>
       <div class="req"><span>Vercel Function (endpoint público)</span><span>Supabase (update com secret key)</span><span>Bot Telegram (já existia)</span></div>
     </div>
@@ -193,22 +195,14 @@
       <h2>Fundação de dados — pré-requisito das próximas telas</h2>
       <span class="tag next">PRÓXIMO PASSO SUGERIDO</span>
     </div>
-    <div class="note">✅ Modelo "item de trabalho" e Mapa de clientes (MVP) saíram daqui — concluídos, ver Fase 0. Falta só o Perfil do Cliente pra fechar a fase.</div>
+    <div class="note">✅ Modelo "item de trabalho", Mapa de clientes (MVP) e Perfil do Cliente saíram daqui — concluídos, ver Fase 0. Fase 2 está fechada, exceto 1 detalhe.</div>
 
     <div class="card">
-      <div class="card-top"><span class="dot g"></span><span class="card-title">Perfil do Cliente — Identidade, Contrato, Concorrentes e Linha Editorial</span><span class="effort">baixo-médio</span></div>
+      <div class="card-top"><span class="dot y"></span><span class="card-title">Identidade do Perfil lendo direto do Master Social Design System</span><span class="effort">baixo</span></div>
       <div class="card-body">
-        Sub-abas dentro do perfil de cada cliente, juntando o que já existe com o que falta criar:
-        <ul style="margin:8px 0 0; padding-left:18px;">
-          <li><b>Identidade</b> — já existe: <span class="mono">CLAUDE.md</span> / <span class="mono">brand-spec.md</span> / <span class="mono">visual-system.md</span> de cada cliente no Master Social Design System. Falta só <i>expor</i> isso lendo direto no dashboard, não recriar do zero.</li>
-          <li><b>Memória do cliente</b> (histórico de decisões, "o que já testamos", correções recorrentes) — <i>novo</i>: hoje só existe espalhado em <span class="mono">aprendizados.md</span> por skill, não por cliente. Precisa de 1 tabela própria.</li>
-          <li><b>Contrato</b> (valor, vencimento, escopo mensal: ex. 12 posts + 4 reels + tráfego) — <i>novo</i>, não existe em lugar nenhum hoje. É a peça que alimenta a barra "escopo do mês" do Mapa de Clientes.</li>
-          <li><b>Lista de concorrentes + inspirações</b> — <i>novo</i>: lista manual (handles, links, prints de referência) por cliente. Não é a "Análise de Concorrente" automatizada (essa continua bloqueada) — é só um repositório de referência organizado, sem puxar métrica de ninguém.</li>
-          <li><b>Linhas editoriais aprovadas</b> — <i>novo</i>: hoje os pilares/tom de voz aprovados vivem soltos dentro do <span class="mono">CLAUDE.md</span> de alguns clientes (ex: intus-hub-brand). Precisa virar uma lista estruturada e visível — "esses são os ângulos que o cliente já aprovou usar, esses foram recusados".</li>
-        </ul>
+        Hoje o campo "Identidade" do Perfil do Cliente é texto livre — você cola manualmente o resumo de tom/paleta/público. O ideal original era essa aba <i>ler ao vivo</i> o <span class="mono">CLAUDE.md</span> / <span class="mono">brand-spec.md</span> / <span class="mono">visual-system.md</span> do cliente direto do Master Social Design System, sem precisar copiar e colar. Fica como melhoria pendente, não bloqueia nada.
       </div>
-      <div class="req"><span>Supabase (4 tabelas novas)</span><span>Vercel Function (ler MD do Master)</span></div>
-      <div class="dep">Sem dependência de "item de trabalho" — pode ser construído em paralelo à fase 2.</div>
+      <div class="req"><span>Vercel Function (ler arquivo do repo)</span></div>
     </div>
   </div>
 
