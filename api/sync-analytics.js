@@ -86,17 +86,21 @@ async function syncInstagram(cliente, token, supabaseUrl, supabaseKey) {
   for (const m of mediaData.data || []) {
     let alcance = null, views = null, interacoes = null;
     try {
-      const metricsList = m.media_product_type === "REELS" ? "reach,views,likes,comments" : "reach,impressions,likes,comments";
+      // "impressions" foi descontinuada pra posts de imagem/carrossel — só Reels
+      // ainda expõe "views". Pra imagem/carrossel usamos só reach + likes/comments.
+      const metricsList = m.media_product_type === "REELS" ? "reach,views,likes,comments" : "reach,likes,comments";
       const miResp = await fetch(`https://graph.facebook.com/v21.0/${m.id}/insights?metric=${metricsList}&access_token=${token}`);
       const miData = await miResp.json();
       if (!miData.error) {
         const get = (nome) => { const f = (miData.data || []).find((d) => d.name === nome); return f && f.values && f.values[0] ? f.values[0].value : null; };
         alcance = get("reach");
-        views = get("views") ?? get("impressions");
+        views = get("views");
         const likes = get("likes") || 0, comments = get("comments") || 0;
         interacoes = likes + comments;
+      } else {
+        console.error(`insights falhou pra post ${m.id}:`, miData.error.message);
       }
-    } catch (e) { /* segue sem insights desse post */ }
+    } catch (e) { console.error(`erro ao buscar insights do post ${m.id}:`, e); }
 
     posts.push({
       cliente: cliente.slug,
