@@ -1,0 +1,24 @@
+{
+  "_comentario": "slug do cliente (igual a clientes.slug) -> pasta em Master-social-design-system/clients/, lista de documentos que entram no Perfil e termos a redigir antes de gravar. Pendências, análises de concorrente, rascunhos e .docx originais ficam de fora de propósito: o Supabase é legível por quem tiver a chave pública do site.",
+  "bnb-connect": {
+    "pasta": "bnb-connect",
+    "redigir": [
+      { "de": "Estrela", "para": "[ferramenta interna]" }
+    ],
+    "docs": [
+      { "arquivo": "positioning-consolidado.md", "categoria": "Posicionamento", "titulo": "Posicionamento consolidado (narrativa oficial)" },
+      { "arquivo": "estrategia-funil-conteudo.md", "categoria": "Posicionamento", "titulo": "Estratégia de funil de conteúdo" },
+      { "arquivo": "site-vs-docs.md", "categoria": "Posicionamento", "titulo": "Site vs. documentos: números e modelo de negócio" },
+      { "arquivo": "analise-comparativa-brand-books.md", "categoria": "Posicionamento", "titulo": "Comparativo dos brand books V1 e V2" },
+      { "arquivo": "brand-spec.md", "categoria": "Identidade visual", "titulo": "Brand spec" },
+      { "arquivo": "visual-system.md", "categoria": "Identidade visual", "titulo": "Sistema visual" },
+      { "arquivo": "auditoria-identidade-visual.md", "categoria": "Identidade visual", "titulo": "Auditoria de identidade visual" },
+      { "arquivo": "content-system.md", "categoria": "Voz e produção", "titulo": "Sistema de conteúdo (6 editorias, CTAs, dados âncora)" },
+      { "arquivo": "production-rules.md", "categoria": "Voz e produção", "titulo": "Regras de produção e guia de voz" },
+      { "arquivo": "references/copies-aprovadas.md", "categoria": "Voz e produção", "titulo": "Copies aprovadas (banco de voz)" },
+      { "arquivo": "references/dados-ancora.md", "categoria": "Voz e produção", "titulo": "Dados âncora" },
+      { "arquivo": "linha-editorial-autoridade-glauce.md", "categoria": "Linhas editoriais", "titulo": "Linha editorial: Autoridade da Glauce" },
+      { "arquivo": "instagram-perfil-atual-e-recomendacao.md", "categoria": "Instagram", "titulo": "Perfil Instagram atual e recomendação de destaques" }
+    ]
+  }
+}

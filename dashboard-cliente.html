@@ -652,9 +652,9 @@
 
         <!-- IDENTIDADE -->
         <div class="card" id="perfilSub-identidade">
-          <h2>Identidade da marca <span class="pill info" style="margin-left:4px;">ao vivo do repo</span></h2>
-          <div class="note" style="margin-top:0;">Lido direto do <span class="mono">master-design-system</span> no GitHub — não precisa colar nada aqui. Se editar os arquivos lá, atualiza aqui sozinho na próxima vez que abrir esta aba.</div>
-          <div id="identidadeRepoWrap"><div class="note">Carregando arquivos do repo...</div></div>
+          <h2>Identidade da marca <span class="pill info" style="margin-left:4px;">sincronizado do Master</span></h2>
+          <div class="note" style="margin-top:0;">Documentos da pasta deste cliente no Master Social Design System (posicionamento, identidade visual, voz, linhas editoriais), enviados por script. Se o cliente ainda não tem documentos sincronizados, mostra os arquivos do repo público no GitHub.</div>
+          <div id="identidadeRepoWrap"><div class="note">Carregando documentos...</div></div>
 
           <div class="meta-field" style="margin-top:18px;">
             <label class="meta-label">Notas adicionais (o que não está nos arquivos acima)</label>
@@ -1316,9 +1316,39 @@
     return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
+  // Fonte principal: tabela perfil_documentos (preenchida por tools/sync-perfil-docs.js).
+  // Se o cliente ainda não tem documentos sincronizados, cai na leitura dos 3 arquivos do GitHub.
+  const CATEGORIAS_ORDEM = ["Posicionamento", "Identidade visual", "Voz e produção", "Linhas editoriais", "Instagram"];
+
   async function carregarIdentidadeRepo() {
     const wrap = document.getElementById("identidadeRepoWrap");
     if (!wrap) return;
+    try {
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/perfil_documentos?select=arquivo,titulo,categoria,ordem,conteudo,atualizado_em&cliente=eq.${CLIENTE_SLUG}&order=ordem.asc`, { headers: metaHeaders() });
+      const docs = resp.ok ? await resp.json() : [];
+      if (docs.length) { renderDocumentosPerfil(wrap, docs); return; }
+    } catch (err) { /* sem tabela ou sem rede: usa o GitHub */ }
+    return carregarIdentidadeGithub(wrap);
+  }
+
+  function renderDocumentosPerfil(wrap, docs) {
+    const porCat = {};
+    docs.forEach(d => { (porCat[d.categoria] = porCat[d.categoria] || []).push(d); });
+    const pos = c => { const i = CATEGORIAS_ORDEM.indexOf(c); return i < 0 ? 99 : i; };
+    const cats = Object.keys(porCat).sort((a, b) => pos(a) - pos(b));
+    const ultima = docs.reduce((m, d) => (d.atualizado_em > m ? d.atualizado_em : m), "");
+    wrap.innerHTML = cats.map(cat =>
+      `<div class="meta-label" style="margin:16px 0 8px;">${escapeHtml(cat)}</div>` +
+      porCat[cat].map(d => `
+        <details class="repo-file">
+          <summary><span class="chev">▶</span> ${escapeHtml(d.titulo)} <span class="mono" style="margin-left:auto; color:var(--muted-2); font-weight:500; font-size:10.5px;">${escapeHtml(d.arquivo)}</span></summary>
+          <pre>${escapeHtml(d.conteudo)}</pre>
+        </details>`).join("")
+    ).join("") +
+      `<div class="note">${docs.length} documentos sincronizados da pasta do cliente no Master Social Design System · última sincronização ${escapeHtml(ultima.slice(0, 10))}. Pra atualizar: <span class="mono">node tools/sync-perfil-docs.js ${escapeHtml(CLIENTE_SLUG)}</span></div>`;
+  }
+
+  async function carregarIdentidadeGithub(wrap) {
     try {
       const resultados = await Promise.all(IDENTIDADE_ARQUIVOS.map(async a => {
         try {
