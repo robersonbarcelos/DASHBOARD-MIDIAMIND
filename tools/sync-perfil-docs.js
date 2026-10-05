@@ -72,5 +72,5 @@ async function sincronizar(slug) {
 (async () => {
   let ok = true;
   for (const s of slugs) ok = (await sincronizar(s)) && ok;
-  process.exit(ok ? 0 : 1);
+  process.exitCode = ok ? 0 : 1;
 })();
