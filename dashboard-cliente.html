@@ -186,6 +186,10 @@
   .ent-bar{height:9px; border-radius:6px; background:var(--bg); overflow:hidden;}
   .ent-bar > i{display:block; height:100%; border-radius:6px;}
   .ent-card .desc{font-size:12.5px; font-weight:600; margin:12px 0 6px;}
+  .ent-minis{margin-top:12px; display:flex; flex-direction:column; gap:5px;}
+  .ent-mini{display:flex; align-items:center; gap:8px; font-size:11.5px; padding:6px 9px; background:var(--panel); border:1px solid var(--line); border-radius:7px;}
+  .ent-mini .mono{color:var(--muted-2); flex:none;}
+  .ent-mini-t{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .ent-item{display:flex; align-items:center; gap:12px; padding:11px 14px; background:var(--panel-2); border:1px solid var(--line); border-radius:10px; margin-bottom:8px;}
   .ent-item .ic{width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; flex:none;}
   .ent-item .ic.azul{background:oklch(28% 0.05 258); color:var(--blue);}
@@ -1532,7 +1536,7 @@
     try {
       const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
       const desde = new Date(hoje.getFullYear(), hoje.getMonth(), 1); desde.setDate(desde.getDate() - 7);
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?select=rede,status,data&cliente=eq.${CLIENTE_SLUG}&tipo=eq.post&data=gte.${dataLocalIso(desde)}`, { headers: metaHeaders() });
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?select=rede,status,data,titulo&cliente=eq.${CLIENTE_SLUG}&tipo=eq.post&data=gte.${dataLocalIso(desde)}`, { headers: metaHeaders() });
       if (r.ok) posts = await r.json();
     } catch (err) { /* sem progresso */ }
     window.__postsEntregaveis = posts;
@@ -1561,11 +1565,21 @@
         const pct = Math.min(100, Math.round(prontos / e.quantidade * 100));
         const completo = prontos >= e.quantidade;
         const cor = completo ? "var(--green)" : "var(--blue)";
+        const faltam = Math.max(0, e.quantidade - doCanal.length);
+        const lista = doCanal.slice().sort((a, b) => a.data.localeCompare(b.data));
+        const miniLista = lista.length
+          ? lista.map(x => `<div class="ent-mini"><span class="mono">${dm(x.data)}</span><span class="ent-mini-t">${escapeHtml(x.titulo)}</span><span class="pill ${STATUS_PILL[x.status] || "muted"}">${STATUS_LABELS[x.status] || x.status}</span></div>`).join("")
+          : '<div class="ent-mini" style="color:var(--muted-2);">Nada no Calendário neste período ainda.</div>';
+        const botao = faltam > 0
+          ? `<button class="meta-btn meta-btn-ghost" style="width:100%; margin-top:10px; padding:8px 12px; font-size:12px;" onclick="planejarEntregavel(${i})">+ Planejar o que falta (${faltam} ${faltam === 1 ? "post" : "posts"} no Calendário)</button>`
+          : "";
         return `<div class="ent-card">${rm(i)}
           <div class="canal"><span class="rede-dot ${e.canal}"></span>${escapeHtml(CANAL_LABEL[e.canal] || e.canal)}<span class="pill muted" style="margin-left:auto; margin-right:18px;">${e.frequencia === "semanal" ? "por semana" : "por mês"}</span></div>
           <div class="num" style="color:${completo ? "var(--green)" : "var(--ink)"};">${prontos}<small> / ${e.quantidade}</small></div>
           <div class="ent-sub">${completo ? "meta do período cumprida" : "prontos (agendado ou feito)"}${emProducao > 0 ? ` · +${emProducao} em produção` : ""}</div>
           <div class="ent-bar"><i style="width:${pct}%; background:${cor};"></i></div>
+          <div class="ent-minis">${miniLista}</div>
+          ${botao}
           <div class="desc">${escapeHtml(e.descricao)}</div>
           <div class="ent-sub" style="margin:0;">${e.frequencia === "semanal" ? "Semana" : "Mês"} de ${dm(p.ini)} a ${dm(p.fim)}</div>
         </div>`;
@@ -1589,6 +1603,42 @@
       </div>`).join("");
     }
     wrap.innerHTML = html;
+  }
+
+  // Cria no Calendário os posts que faltam pra bater a meta do período, nos dias úteis que restam.
+  async function planejarEntregavel(i) {
+    const e = entregaveisLista[i];
+    const posts = window.__postsEntregaveis || [];
+    const p = periodoAtual(e.frequencia);
+    const doCanal = posts.filter(x => x.rede === e.canal && x.data >= p.ini && x.data <= p.fim && x.status !== "problema");
+    const faltam = e.quantidade - doCanal.length;
+    if (faltam <= 0) return;
+
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    const inicio = new Date(Math.max(hoje.getTime(), new Date(p.ini + "T00:00:00").getTime()));
+    const dias = [];
+    for (const d = new Date(inicio); dataLocalIso(d) <= p.fim; d.setDate(d.getDate() + 1)) {
+      if (d.getDay() !== 0 && d.getDay() !== 6) dias.push(dataLocalIso(d));
+    }
+    if (!dias.length) { showPerfilMsg("Não há dias úteis restantes neste período.", false); return; }
+
+    const novos = [];
+    for (let k = 0; k < faltam; k++) {
+      const pos = Math.min(dias.length - 1, Math.floor((k + 0.5) * dias.length / faltam));
+      novos.push({
+        cliente: CLIENTE_SLUG, tipo: "post", rede: e.canal, status: "backlog", prioridade: "media", data: dias[pos],
+        titulo: `${CANAL_LABEL[e.canal] || e.canal}: post ${doCanal.length + k + 1}/${e.quantidade} ${e.frequencia === "semanal" ? "da semana" : "do mês"}`,
+      });
+    }
+    try {
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho`, { method: "POST", headers: metaHeaders({ Prefer: "return=minimal" }), body: JSON.stringify(novos) });
+      if (!resp.ok) throw new Error(await resp.text());
+      showPerfilMsg(`${novos.length} post(s) planejado(s) no Calendário, com status Backlog. Edite título, formato e data lá.`, true);
+      await carregarEntregaveis();
+      carregarItens(); carregarCalendario(); carregarKanban();
+    } catch (err) {
+      showPerfilMsg("Erro ao planejar: " + String(err.message || err), false);
+    }
   }
 
   function alternarEntregavel(i) {
