@@ -61,7 +61,11 @@ clientes:
     moeda: "BRL"
     notas: "Confirmado como cliente em 30/09/2026. Skill de marca já existe (clients/Carol no Master Social Design System). page_id/instagram_id ainda não preenchidos — buscar via Graph API antes de construir o dashboard dela."
 
-  # bnb-connect (Bangalô Yacamim, act_771974912869913) — NÃO registrada ainda.
-  # Conta está com status UNSETTLED (fatura/pagamento pendente no Gerenciador de
-  # Anúncios) — a API do Meta bloqueia leitura até isso ser resolvido pelo
-  # cliente. Registrar aqui só depois que a conta voltar a ficar ACTIVE.
+  bnb-connect:
+    nome: "BNB Connect"
+    conta_anuncio: "act_771974912869913"
+    pagina_facebook: ""
+    instagram_id: ""
+    instagram_username: "@bnbconnect_brasil"
+    moeda: "BRL"
+    notas: "Cadastrado em 05/10/2026. A conta de anúncio (business Bangalô Yacamim) está UNSETTLED: fatura ou pagamento pendente no Gerenciador de Anúncios, e a API do Meta bloqueia leitura até regularizar. page_id e instagram_id ainda não localizados. Perfil no dashboard preenchido a partir de clients/bnb-connect do Master Social Design System."
