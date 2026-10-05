@@ -644,6 +644,7 @@
           <button class="active" id="perfBtnIdentidade" onclick="setPerfilTab('identidade')">Identidade</button>
           <button id="perfBtnMemoria" onclick="setPerfilTab('memoria')">Memória</button>
           <button id="perfBtnContrato" onclick="setPerfilTab('contrato')">Contrato</button>
+          <button id="perfBtnEntregaveis" onclick="setPerfilTab('entregaveis')">Entregáveis</button>
           <button id="perfBtnConcorrentes" onclick="setPerfilTab('concorrentes')">Concorrentes</button>
           <button id="perfBtnEditorial" onclick="setPerfilTab('editorial')">Linha editorial</button>
         </div>
@@ -728,6 +729,48 @@
           </div>
 
           <button class="meta-btn meta-btn-primary" onclick="salvarPerfil()">Salvar</button>
+        </div>
+
+        <!-- ENTREGÁVEIS -->
+        <div class="card" id="perfilSub-entregaveis" style="display:none;">
+          <h2>Entregáveis prometidos <span class="accent" id="entregaveisPeriodo"></span></h2>
+          <div class="note" style="margin-top:0;">O que foi combinado com o cliente, por semana ou por mês. Onde há canal e quantidade, o painel conta os posts do Calendário deste cliente no período atual (status Agendado ou Feito = pronto).</div>
+          <div id="entregaveisSemColuna" class="note" style="display:none; color:var(--orange);"></div>
+          <div id="entregaveisWrap"></div>
+          <div class="grid g2" style="margin-top:14px;">
+            <div class="meta-field" style="grid-column:1 / -1; margin-bottom:0;">
+              <label class="meta-label">Descrição</label>
+              <input class="meta-input" id="entDescricao" placeholder="ex: Publicar cerca de 2 conteúdos por semana no Instagram">
+            </div>
+            <div class="meta-field" style="margin-bottom:0;">
+              <label class="meta-label">Frequência</label>
+              <select class="meta-input" id="entFrequencia">
+                <option value="semanal">Semanal</option>
+                <option value="mensal">Mensal</option>
+                <option value="continuo">Contínuo (em cada peça)</option>
+                <option value="unico">Entrega única</option>
+              </select>
+            </div>
+            <div class="meta-field" style="margin-bottom:0;">
+              <label class="meta-label">Quantidade (por período)</label>
+              <input class="meta-input" id="entQuantidade" type="number" min="1" placeholder="opcional">
+            </div>
+            <div class="meta-field" style="margin-bottom:0;">
+              <label class="meta-label">Canal</label>
+              <select class="meta-input" id="entCanal">
+                <option value="">Geral / sem canal</option>
+                <option value="instagram">Instagram</option>
+                <option value="linkedin">LinkedIn</option>
+                <option value="facebook">Facebook</option>
+                <option value="tiktok">TikTok</option>
+                <option value="youtube">YouTube</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:12px;">
+            <button class="meta-btn meta-btn-ghost" onclick="addEntregavel()">+ Adicionar</button>
+            <button class="meta-btn meta-btn-primary" onclick="salvarPerfil()">Salvar lista</button>
+          </div>
         </div>
 
         <!-- CONCORRENTES -->
@@ -1290,7 +1333,7 @@
 
   function setPerfilTab(tab) {
     perfilTabAtual = tab;
-    ["identidade", "memoria", "contrato", "concorrentes", "editorial"].forEach(t => {
+    ["identidade", "memoria", "contrato", "entregaveis", "concorrentes", "editorial"].forEach(t => {
       document.getElementById("perfBtn" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
       document.getElementById("perfilSub-" + t).style.display = t === tab ? "" : "none";
     });
@@ -1395,6 +1438,7 @@
       editorialLista = perfilCache?.linha_editorial || [];
       renderConcorrentes();
       renderEditorial();
+      await carregarEntregaveis();
     } catch (err) {
       showPerfilMsg("Erro ao carregar perfil: " + String(err.message || err), false);
     }
@@ -1422,6 +1466,101 @@
 
   const ED_STATUS_LABEL = { aprovado: "Aprovado", recusado: "Recusado", testando: "Testando" };
   const ED_STATUS_PILL = { aprovado: "ok", recusado: "muted", testando: "info" };
+  // ---------- Entregáveis prometidos ----------
+  let entregaveisLista = [];
+  let entregaveisColunaOk = false; // só inclui no salvar se a coluna existir no banco
+  const FREQ_LABEL = { semanal: "Semanal", mensal: "Mensal", continuo: "Contínuo", unico: "Entrega única" };
+  const CANAL_LABEL = { instagram: "Instagram", linkedin: "LinkedIn", facebook: "Facebook", tiktok: "TikTok", youtube: "YouTube" };
+
+  function dataLocalIso(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function periodoAtual(freq) {
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    if (freq === "semanal") {
+      const ini = new Date(hoje); ini.setDate(hoje.getDate() - ((hoje.getDay() + 6) % 7)); // segunda-feira
+      const fim = new Date(ini); fim.setDate(ini.getDate() + 6);
+      return { ini: dataLocalIso(ini), fim: dataLocalIso(fim) };
+    }
+    return { ini: dataLocalIso(new Date(hoje.getFullYear(), hoje.getMonth(), 1)), fim: dataLocalIso(new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0)) };
+  }
+
+  async function carregarEntregaveis() {
+    // a coluna entregaveis precisa existir em perfil_cliente (alter table); sem ela, só exibe aviso
+    try {
+      const probe = await fetch(`${SUPABASE_URL}/rest/v1/perfil_cliente?select=entregaveis&cliente=eq.${CLIENTE_SLUG}`, { headers: metaHeaders() });
+      entregaveisColunaOk = probe.ok;
+      const aviso = document.getElementById("entregaveisSemColuna");
+      if (!entregaveisColunaOk) {
+        aviso.style.display = "block";
+        aviso.innerHTML = 'A coluna <span class="mono">entregaveis</span> ainda não existe no banco. Rode no SQL Editor do Supabase: <span class="mono">alter table perfil_cliente add column if not exists entregaveis jsonb not null default \'[]\';</span>';
+        entregaveisLista = [];
+      } else {
+        aviso.style.display = "none";
+        const rows = await probe.json();
+        entregaveisLista = (rows[0] && rows[0].entregaveis) || [];
+      }
+    } catch (err) { entregaveisColunaOk = false; entregaveisLista = []; }
+
+    // posts do mês (cobre a semana atual também, mesmo na virada de mês, pegando 7 dias antes)
+    let posts = [];
+    try {
+      const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+      const desde = new Date(hoje.getFullYear(), hoje.getMonth(), 1); desde.setDate(desde.getDate() - 7);
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?select=rede,status,data&cliente=eq.${CLIENTE_SLUG}&tipo=eq.post&data=gte.${dataLocalIso(desde)}`, { headers: metaHeaders() });
+      if (r.ok) posts = await r.json();
+    } catch (err) { /* sem progresso */ }
+    window.__postsEntregaveis = posts;
+    renderEntregaveis(posts);
+  }
+
+  function renderEntregaveis(posts) {
+    const wrap = document.getElementById("entregaveisWrap");
+    if (!entregaveisLista.length) { wrap.innerHTML = '<div class="note">Nenhum entregável cadastrado ainda.</div>'; return; }
+    wrap.innerHTML = entregaveisLista.map((e, i) => {
+      const meta = e.frequencia === "semanal" || e.frequencia === "mensal";
+      let progresso = "";
+      if (meta && e.quantidade && e.canal) {
+        const p = periodoAtual(e.frequencia);
+        const doCanal = posts.filter(x => x.rede === e.canal && x.data >= p.ini && x.data <= p.fim && x.status !== "problema");
+        const prontos = doCanal.filter(x => x.status === "agendado" || x.status === "feito").length;
+        const emProducao = doCanal.length - prontos;
+        const pct = Math.min(100, Math.round(prontos / e.quantidade * 100));
+        const cor = prontos >= e.quantidade ? "var(--green)" : "var(--blue)";
+        progresso = `<div style="margin-top:6px;">
+          <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:3px; color:var(--muted);"><span>${e.frequencia === "semanal" ? "Esta semana" : "Este mês"} (${p.ini.slice(5).split("-").reverse().join("/")} a ${p.fim.slice(5).split("-").reverse().join("/")})</span><span class="mono"><b style="color:var(--ink);">${prontos}/${e.quantidade}</b> prontos${emProducao > 0 ? ` · +${emProducao} em produção` : ""}</span></div>
+          <div style="background:var(--panel-2); border-radius:6px; height:6px; overflow:hidden;"><div style="background:${cor}; height:100%; width:${pct}%;"></div></div>
+        </div>`;
+      }
+      const tags = [FREQ_LABEL[e.frequencia] || e.frequencia, e.quantidade ? e.quantidade + "x" : null, e.canal ? CANAL_LABEL[e.canal] || e.canal : null].filter(Boolean);
+      return `<div class="list-row" style="align-items:flex-start;">
+        <div style="flex:1; min-width:0;">
+          <div class="tt" style="font-size:13px;">${escapeHtml(e.descricao)}</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:5px;">${tags.map(t => `<span class="pill muted">${escapeHtml(t)}</span>`).join("")}</div>
+          ${progresso}
+        </div>
+        <button class="rm" onclick="removerEntregavel(${i})" title="Remover">×</button>
+      </div>`;
+    }).join("");
+  }
+
+  function addEntregavel() {
+    const descricao = document.getElementById("entDescricao").value.trim();
+    if (!descricao) return;
+    const q = parseInt(document.getElementById("entQuantidade").value, 10);
+    entregaveisLista.push({
+      descricao,
+      frequencia: document.getElementById("entFrequencia").value,
+      quantidade: q > 0 ? q : null,
+      canal: document.getElementById("entCanal").value || null,
+    });
+    document.getElementById("entDescricao").value = "";
+    document.getElementById("entQuantidade").value = "";
+    carregarEntregaveisSoRender();
+  }
+  function removerEntregavel(i) { entregaveisLista.splice(i, 1); carregarEntregaveisSoRender(); }
+  function carregarEntregaveisSoRender() { renderEntregaveis(window.__postsEntregaveis || []); }
+
   function renderEditorial() {
     const wrap = document.getElementById("editorialWrap");
     if (!editorialLista.length) { wrap.innerHTML = '<div class="note">Nenhuma linha editorial cadastrada ainda.</div>'; return; }
@@ -1490,6 +1629,7 @@
       linha_editorial: editorialLista,
       atualizado_em: new Date().toISOString(),
     };
+    if (entregaveisColunaOk) payload.entregaveis = entregaveisLista;
     try {
       const resp = await fetch(`${SUPABASE_URL}/rest/v1/perfil_cliente`, {
         method: "POST",
