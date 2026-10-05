@@ -172,6 +172,31 @@
   .list-row .rm{background:none; border:none; color:var(--muted-2); cursor:pointer; font-size:16px; line-height:1; padding:2px 6px;}
   .list-row .rm:hover{color:var(--red);}
 
+  /* ---- Entregáveis ---- */
+  .ent-sec{font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--muted-2); margin:22px 0 10px;}
+  .ent-sec:first-child{margin-top:4px;}
+  .ent-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:12px;}
+  .ent-card{position:relative; background:var(--panel-2); border:1px solid var(--line); border-radius:12px; padding:16px;}
+  .ent-card .rm{position:absolute; top:12px; right:10px; background:none; border:none; color:var(--muted-2); cursor:pointer; font-size:16px; line-height:1; padding:0 4px;}
+  .ent-card .rm:hover, .ent-item .rm:hover{color:var(--red);}
+  .ent-card .canal{display:flex; align-items:center; gap:7px; font-size:10.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--muted);}
+  .ent-card .num{font-family:'IBM Plex Mono', monospace; font-size:34px; font-weight:800; line-height:1; margin:14px 0 6px;}
+  .ent-card .num small{font-size:15px; font-weight:600; color:var(--muted-2);}
+  .ent-sub{font-size:11px; color:var(--muted-2); margin-bottom:10px;}
+  .ent-bar{height:9px; border-radius:6px; background:var(--bg); overflow:hidden;}
+  .ent-bar > i{display:block; height:100%; border-radius:6px;}
+  .ent-card .desc{font-size:12.5px; font-weight:600; margin:12px 0 6px;}
+  .ent-item{display:flex; align-items:center; gap:12px; padding:11px 14px; background:var(--panel-2); border:1px solid var(--line); border-radius:10px; margin-bottom:8px;}
+  .ent-item .ic{width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; flex:none;}
+  .ent-item .ic.azul{background:oklch(28% 0.05 258); color:var(--blue);}
+  .ent-item .ic.roxo{background:oklch(28% 0.06 300); color:var(--purple);}
+  .ent-item .ic.check{border:2px solid var(--line); cursor:pointer; color:#fff;}
+  .ent-item .ic.check:hover{border-color:var(--green);}
+  .ent-item .ic.check.ok{background:var(--green); border-color:var(--green);}
+  .ent-item .ent-txt{flex:1; min-width:0; font-size:12.5px; font-weight:600; display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+  .ent-item.feito .ent-txt{color:var(--muted-2); text-decoration:line-through;}
+  .ent-item .rm{background:none; border:none; color:var(--muted-2); cursor:pointer; font-size:16px; line-height:1; padding:0 4px;}
+
   .repo-file{border:1px solid var(--line); border-radius:10px; margin-bottom:10px; overflow:hidden;}
   .repo-file summary{cursor:pointer; padding:10px 14px; background:var(--panel-2); font-size:12.5px; font-weight:700; display:flex; align-items:center; gap:8px; list-style:none;}
   .repo-file summary::-webkit-details-marker{display:none;}
@@ -1517,31 +1542,59 @@
   function renderEntregaveis(posts) {
     const wrap = document.getElementById("entregaveisWrap");
     if (!entregaveisLista.length) { wrap.innerHTML = '<div class="note">Nenhum entregável cadastrado ainda.</div>'; return; }
-    wrap.innerHTML = entregaveisLista.map((e, i) => {
-      const meta = e.frequencia === "semanal" || e.frequencia === "mensal";
-      let progresso = "";
-      if (meta && e.quantidade && e.canal) {
+    const idx = entregaveisLista.map((e, i) => ({ e, i }));
+    const ehMeta = ({ e }) => (e.frequencia === "semanal" || e.frequencia === "mensal") && e.quantidade && e.canal;
+    const metas = idx.filter(ehMeta);
+    const rotina = idx.filter(x => !ehMeta(x) && (x.e.frequencia === "semanal" || x.e.frequencia === "mensal"));
+    const continuos = idx.filter(x => x.e.frequencia === "continuo");
+    const unicos = idx.filter(x => x.e.frequencia === "unico");
+    const rm = i => `<button class="rm" onclick="removerEntregavel(${i})" title="Remover">×</button>`;
+    const dm = iso => iso.slice(5).split("-").reverse().join("/");
+    let html = "";
+
+    if (metas.length) {
+      html += '<div class="ent-sec">Ritmo de publicação</div><div class="ent-grid">' + metas.map(({ e, i }) => {
         const p = periodoAtual(e.frequencia);
         const doCanal = posts.filter(x => x.rede === e.canal && x.data >= p.ini && x.data <= p.fim && x.status !== "problema");
         const prontos = doCanal.filter(x => x.status === "agendado" || x.status === "feito").length;
         const emProducao = doCanal.length - prontos;
         const pct = Math.min(100, Math.round(prontos / e.quantidade * 100));
-        const cor = prontos >= e.quantidade ? "var(--green)" : "var(--blue)";
-        progresso = `<div style="margin-top:6px;">
-          <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:3px; color:var(--muted);"><span>${e.frequencia === "semanal" ? "Esta semana" : "Este mês"} (${p.ini.slice(5).split("-").reverse().join("/")} a ${p.fim.slice(5).split("-").reverse().join("/")})</span><span class="mono"><b style="color:var(--ink);">${prontos}/${e.quantidade}</b> prontos${emProducao > 0 ? ` · +${emProducao} em produção` : ""}</span></div>
-          <div style="background:var(--panel-2); border-radius:6px; height:6px; overflow:hidden;"><div style="background:${cor}; height:100%; width:${pct}%;"></div></div>
+        const completo = prontos >= e.quantidade;
+        const cor = completo ? "var(--green)" : "var(--blue)";
+        return `<div class="ent-card">${rm(i)}
+          <div class="canal"><span class="rede-dot ${e.canal}"></span>${escapeHtml(CANAL_LABEL[e.canal] || e.canal)}<span class="pill muted" style="margin-left:auto; margin-right:18px;">${e.frequencia === "semanal" ? "por semana" : "por mês"}</span></div>
+          <div class="num" style="color:${completo ? "var(--green)" : "var(--ink)"};">${prontos}<small> / ${e.quantidade}</small></div>
+          <div class="ent-sub">${completo ? "meta do período cumprida" : "prontos (agendado ou feito)"}${emProducao > 0 ? ` · +${emProducao} em produção` : ""}</div>
+          <div class="ent-bar"><i style="width:${pct}%; background:${cor};"></i></div>
+          <div class="desc">${escapeHtml(e.descricao)}</div>
+          <div class="ent-sub" style="margin:0;">${e.frequencia === "semanal" ? "Semana" : "Mês"} de ${dm(p.ini)} a ${dm(p.fim)}</div>
         </div>`;
-      }
-      const tags = [FREQ_LABEL[e.frequencia] || e.frequencia, e.quantidade ? e.quantidade + "x" : null, e.canal ? CANAL_LABEL[e.canal] || e.canal : null].filter(Boolean);
-      return `<div class="list-row" style="align-items:flex-start;">
-        <div style="flex:1; min-width:0;">
-          <div class="tt" style="font-size:13px;">${escapeHtml(e.descricao)}</div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:5px;">${tags.map(t => `<span class="pill muted">${escapeHtml(t)}</span>`).join("")}</div>
-          ${progresso}
-        </div>
-        <button class="rm" onclick="removerEntregavel(${i})" title="Remover">×</button>
-      </div>`;
-    }).join("");
+      }).join("") + "</div>";
+    }
+
+    const linha = (x, icone, extra) => `<div class="ent-item">
+      <div class="ic ${extra || ""}">${icone}</div>
+      <div class="ent-txt">${escapeHtml(x.e.descricao)}${x.e.canal ? ` <span class="pill muted">${escapeHtml(CANAL_LABEL[x.e.canal] || x.e.canal)}</span>` : ""}${x.e.quantidade ? ` <span class="pill muted">${x.e.quantidade}x</span>` : ""}</div>
+      ${rm(x.i)}
+    </div>`;
+
+    if (rotina.length) html += '<div class="ent-sec">Rotina combinada</div>' + rotina.map(x => linha(x, x.e.frequencia === "mensal" ? "◷" : "↻", "roxo")).join("");
+    if (continuos.length) html += '<div class="ent-sec">Em toda peça produzida</div>' + continuos.map(x => linha(x, "↻", "azul")).join("");
+    if (unicos.length) {
+      const feitos = unicos.filter(x => x.e.feito).length;
+      html += `<div class="ent-sec">Entrega inicial <span style="text-transform:none; letter-spacing:0; font-weight:600;">· ${feitos}/${unicos.length} concluídas (clique no círculo para marcar)</span></div>` + unicos.map(x => `<div class="ent-item${x.e.feito ? " feito" : ""}">
+        <div class="ic check ${x.e.feito ? "ok" : ""}" onclick="alternarEntregavel(${x.i})" title="Marcar como concluído">${x.e.feito ? "✓" : ""}</div>
+        <div class="ent-txt">${escapeHtml(x.e.descricao)}</div>
+        ${rm(x.i)}
+      </div>`).join("");
+    }
+    wrap.innerHTML = html;
+  }
+
+  function alternarEntregavel(i) {
+    entregaveisLista[i].feito = !entregaveisLista[i].feito;
+    carregarEntregaveisSoRender();
+    salvarPerfil();
   }
 
   function addEntregavel() {
