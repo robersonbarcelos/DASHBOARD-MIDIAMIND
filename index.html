@@ -231,153 +231,9 @@
       </div>
     </section>
 
-    <!-- ============ CALENDÁRIO (form + Lista/Calendário/Kanban) ============ -->
+    <!-- ============ CALENDÁRIO (componente compartilhado: calendario.js) ============ -->
     <section class="view" id="view-calendario">
-      <div class="section">
-        <div class="card">
-          <h2>📝 Nova tarefa <span class="accent">post · campanha · tarefa · reunião · pagamento · automação</span></h2>
-          <div id="itemMsgBox" class="note" style="display:none; margin-bottom:12px;"></div>
-          <input type="hidden" id="iId">
-          <div class="grid g2" style="margin-bottom:0;">
-            <div class="meta-field">
-              <label class="meta-label">Cliente</label>
-              <input class="meta-input" id="iCliente" value="servitec">
-            </div>
-            <div class="meta-field">
-              <label class="meta-label">Tipo</label>
-              <select class="meta-input" id="iTipo">
-                <option value="post">Post</option>
-                <option value="campanha">Campanha</option>
-                <option value="tarefa">Tarefa</option>
-                <option value="reuniao">Reunião</option>
-                <option value="pagamento">Pagamento</option>
-                <option value="automacao">Automação</option>
-              </select>
-            </div>
-            <div class="meta-field" style="grid-column:1 / -1;">
-              <label class="meta-label">Título</label>
-              <input class="meta-input" id="iTitulo" placeholder="ex: Carrossel Dia do Cliente">
-            </div>
-            <div class="meta-field">
-              <label class="meta-label">Rede</label>
-              <select class="meta-input" id="iRede">
-                <option value="">—</option>
-                <option value="instagram">Instagram</option>
-                <option value="facebook">Facebook</option>
-                <option value="tiktok">TikTok</option>
-                <option value="linkedin">LinkedIn</option>
-                <option value="youtube">YouTube</option>
-              </select>
-            </div>
-            <div class="meta-field">
-              <label class="meta-label">Formato</label>
-              <select class="meta-input" id="iFormato">
-                <option value="">—</option>
-                <option value="reel">Reel</option>
-                <option value="estatico">Estático</option>
-                <option value="carrossel">Carrossel</option>
-                <option value="stories">Stories</option>
-              </select>
-            </div>
-            <div class="meta-field">
-              <label class="meta-label">Responsável</label>
-              <input class="meta-input" id="iResponsavel" placeholder="você, social media, agente...">
-            </div>
-            <div class="meta-field">
-              <label class="meta-label">Status</label>
-              <select class="meta-input" id="iStatus">
-                <option value="backlog">Backlog</option>
-                <option value="producao">Produção</option>
-                <option value="revisao_interna">Revisão interna</option>
-                <option value="ajustes">Ajustes</option>
-                <option value="aprovacao_cliente">Aprovação cliente</option>
-                <option value="agendado">Agendado</option>
-                <option value="feito">Feito</option>
-                <option value="problema">Problema</option>
-              </select>
-            </div>
-            <div class="meta-field">
-              <label class="meta-label">Data</label>
-              <input class="meta-input" id="iData" type="date">
-            </div>
-            <div class="meta-field">
-              <label class="meta-label">Prioridade</label>
-              <select class="meta-input" id="iPrioridade">
-                <option value="media">Média</option>
-                <option value="baixa">Baixa</option>
-                <option value="alta">Alta</option>
-              </select>
-            </div>
-          </div>
-          <div style="display:flex; gap:10px; margin-top:14px;">
-            <button class="meta-btn meta-btn-primary" onclick="salvarItem()">Salvar tarefa</button>
-            <button class="meta-btn meta-btn-ghost" id="btnCancelarItem" onclick="limparItemForm()" style="display:none;">Cancelar edição</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="section">
-        <div class="card">
-          <div class="cal-toolbar">
-            <div class="cal-view-toggle">
-              <button class="active" id="viewBtnLista" onclick="setViewMode('lista')">📋 Lista</button>
-              <button id="viewBtnCalendario" onclick="setViewMode('calendario')">📅 Calendário</button>
-              <button id="viewBtnKanban" onclick="setViewMode('kanban')">🗂️ Kanban</button>
-            </div>
-            <div class="cal-filters" style="margin-left:auto;">
-              <select class="meta-input" id="filtroCliente" style="max-width:160px;" onchange="renderModoAtual()"><option value="">Cliente: todos</option></select>
-              <select class="meta-input" id="filtroStatus" style="max-width:170px;" onchange="renderModoAtual()">
-                <option value="">Status: todos</option>
-                <option value="backlog">Backlog</option>
-                <option value="producao">Produção</option>
-                <option value="revisao_interna">Revisão interna</option>
-                <option value="ajustes">Ajustes</option>
-                <option value="aprovacao_cliente">Aprovação cliente</option>
-                <option value="agendado">Agendado</option>
-                <option value="feito">Feito</option>
-                <option value="problema">Problema</option>
-              </select>
-              <select class="meta-input" id="filtroRede" style="max-width:150px;" onchange="renderModoAtual()">
-                <option value="">Canal: todos</option>
-                <option value="instagram">Instagram</option>
-                <option value="facebook">Facebook</option>
-                <option value="tiktok">TikTok</option>
-                <option value="linkedin">LinkedIn</option>
-                <option value="youtube">YouTube</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- LISTA -->
-          <div id="modoLista">
-            <div id="itensTableWrap" class="tbl-wrap"><div class="note">Carregando...</div></div>
-          </div>
-
-          <!-- CALENDÁRIO -->
-          <div id="modoCalendario" style="display:none;">
-            <div class="cal-toolbar">
-              <div class="cal-nav">
-                <button onclick="calMudarPeriodo(-1)" title="Anterior">←</button>
-                <div class="cal-label" id="calLabel">—</div>
-                <button onclick="calMudarPeriodo(1)" title="Próximo">→</button>
-              </div>
-              <div class="cal-view-toggle">
-                <button class="active" id="calBtnMes" onclick="calSetView('mes')">Mensal</button>
-                <button id="calBtnSemana" onclick="calSetView('semana')">Semanal</button>
-              </div>
-            </div>
-            <div id="calGrid" class="cal-grid"><div class="note">Carregando...</div></div>
-            <div id="calWeekWrap" class="cal-week" style="display:none;"></div>
-          </div>
-
-          <!-- KANBAN -->
-          <div id="modoKanban" style="display:none;">
-            <div class="kanban" id="kanbanWrap"><div class="note">Carregando...</div></div>
-          </div>
-
-          <div class="note">Bolinha = rede · ícone = formato (Reel/Estático/Carrossel/Stories) · ✓ verde = agendado ou feito. As 3 visualizações mostram a mesma base de dados — só troca o jeito de olhar. No Kanban, arraste o card pra mudar o status.</div>
-        </div>
-      </div>
+      <div id="calRoot"></div>
     </section>
 
     <!-- ============ HOJE / MINHAS TAREFAS ============ -->
@@ -457,6 +313,7 @@
   </main>
 </div>
 
+<script src="/calendario.js"></script>
 <script>
   const SUPABASE_URL = "https://pgqpdjtandledmrgmych.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tFx7JYCHVE138hba9Qq4sQ_4RPnJLVv";
@@ -582,7 +439,7 @@
     }
   }
 
-  // ---------- Tarefas (itens_trabalho) ----------
+  // ---------- Rótulos e ícones usados pela aba Hoje (o calendário em si está em calendario.js) ----------
   const STATUS_LABELS = {
     backlog: "Backlog", producao: "Produção", revisao_interna: "Revisão interna",
     ajustes: "Ajustes", aprovacao_cliente: "Aprovação cliente", agendado: "Agendado",
@@ -592,123 +449,6 @@
     backlog: "muted", producao: "ok", revisao_interna: "ok", ajustes: "muted",
     aprovacao_cliente: "ok", agendado: "ok", feito: "ok", problema: "muted",
   };
-
-  function showItemMsg(text, ok) {
-    const box = document.getElementById("itemMsgBox");
-    if (!box) return;
-    box.textContent = text;
-    box.style.display = "block";
-    box.style.color = ok ? "var(--green)" : "var(--red)";
-    setTimeout(() => { box.style.display = "none"; }, 4000);
-  }
-
-  async function carregarItens() {
-    const wrap = document.getElementById("itensTableWrap");
-    if (!wrap) return;
-    try {
-      const filtro = document.getElementById("filtroCliente").value;
-      const filtroS = document.getElementById("filtroStatus").value;
-      const filtroR = document.getElementById("filtroRede").value;
-      let url = `${SUPABASE_URL}/rest/v1/itens_trabalho?select=*&order=criado_em.desc&limit=200`;
-      if (filtro) url += `&cliente=eq.${encodeURIComponent(filtro)}`;
-      if (filtroS) url += `&status=eq.${encodeURIComponent(filtroS)}`;
-      if (filtroR) url += `&rede=eq.${encodeURIComponent(filtroR)}`;
-      const resp = await fetch(url, { headers: headers() });
-      if (!resp.ok) throw new Error(await resp.text());
-      const itens = await resp.json();
-      if (!itens.length) {
-        wrap.innerHTML = '<div class="note">Nenhuma tarefa cadastrada ainda.</div>';
-        return;
-      }
-      let html = '<table class="tbl"><thead><tr><th>Cliente</th><th>Tipo</th><th>Título</th><th>Responsável</th><th>Status</th><th>Data</th><th></th></tr></thead><tbody>';
-      itens.forEach(it => {
-        html += `<tr>
-          <td>${it.cliente}</td>
-          <td>${it.tipo}</td>
-          <td>${it.titulo}</td>
-          <td>${it.responsavel || '—'}</td>
-          <td><span class="pill ${STATUS_PILL[it.status] || 'muted'}">${STATUS_LABELS[it.status] || it.status}</span></td>
-          <td class="mono">${it.data || '—'}</td>
-          <td><button class="meta-btn meta-btn-ghost" style="padding:5px 10px; font-size:11px;" onclick='editarItem(${JSON.stringify(it)})'>editar</button></td>
-        </tr>`;
-      });
-      html += '</tbody></table>';
-      wrap.innerHTML = html;
-    } catch (err) {
-      wrap.innerHTML = '<div class="note">Erro ao carregar: ' + String(err.message || err) + '</div>';
-    }
-  }
-
-  function editarItem(it) {
-    document.getElementById("iId").value = it.id;
-    document.getElementById("iCliente").value = it.cliente;
-    document.getElementById("iTipo").value = it.tipo;
-    document.getElementById("iTitulo").value = it.titulo;
-    document.getElementById("iResponsavel").value = it.responsavel || "";
-    document.getElementById("iStatus").value = it.status;
-    document.getElementById("iData").value = it.data || "";
-    document.getElementById("iPrioridade").value = it.prioridade || "media";
-    document.getElementById("iRede").value = it.rede || "";
-    document.getElementById("iFormato").value = it.formato || "";
-    document.getElementById("btnCancelarItem").style.display = "inline-block";
-    setView("calendario");
-    setViewMode("lista");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function limparItemForm() {
-    document.getElementById("iId").value = "";
-    document.getElementById("iCliente").value = "servitec";
-    document.getElementById("iTipo").value = "post";
-    document.getElementById("iTitulo").value = "";
-    document.getElementById("iResponsavel").value = "";
-    document.getElementById("iStatus").value = "backlog";
-    document.getElementById("iData").value = "";
-    document.getElementById("iPrioridade").value = "media";
-    document.getElementById("iRede").value = "";
-    document.getElementById("iFormato").value = "";
-    document.getElementById("btnCancelarItem").style.display = "none";
-  }
-
-  async function salvarItem() {
-    const id = document.getElementById("iId").value;
-    const payload = {
-      cliente: document.getElementById("iCliente").value.trim(),
-      tipo: document.getElementById("iTipo").value,
-      titulo: document.getElementById("iTitulo").value.trim(),
-      responsavel: document.getElementById("iResponsavel").value.trim() || null,
-      status: document.getElementById("iStatus").value,
-      data: document.getElementById("iData").value || null,
-      prioridade: document.getElementById("iPrioridade").value,
-      rede: document.getElementById("iRede").value || null,
-      formato: document.getElementById("iFormato").value || null,
-    };
-    if (!payload.cliente || !payload.titulo) {
-      showItemMsg("Preencha cliente e título.", false);
-      return;
-    }
-    try {
-      let resp;
-      if (id) {
-        resp = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?id=eq.${id}`, {
-          method: "PATCH", headers: headers({ Prefer: "return=minimal" }), body: JSON.stringify(Object.assign(payload, { atualizado_em: new Date().toISOString() })),
-        });
-      } else {
-        resp = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho`, {
-          method: "POST", headers: headers({ Prefer: "return=minimal" }), body: JSON.stringify(payload),
-        });
-      }
-      if (!resp.ok) throw new Error(await resp.text());
-      showItemMsg(id ? "Tarefa atualizada!" : "Tarefa criada!", true);
-      limparItemForm();
-      carregarItens();
-      carregarMapaClientes();
-      carregarCalendario();
-      carregarKanban();
-    } catch (err) {
-      showItemMsg("Erro ao salvar: " + String(err.message || err), false);
-    }
-  }
 
   // ---------- Ícones de formato / cores de rede ----------
   const FMT_ICON = {
@@ -726,229 +466,6 @@
     return `<span class="rede-dot ${rede}" title="${rede}"></span>`;
   }
 
-  // ---------- Calendário ----------
-  let calCursor = new Date();
-  calCursor.setHours(0, 0, 0, 0);
-  let calModo = "mes"; // "mes" | "semana"
-  let calItensCache = [];
-
-  async function carregarCalendario() {
-    try {
-      const resp = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?select=*&data=not.is.null&order=data.asc&limit=500`, { headers: headers() });
-      if (!resp.ok) throw new Error(await resp.text());
-      calItensCache = await resp.json();
-      renderCalendario();
-      renderHoje();
-    } catch (err) {
-      document.getElementById("calGrid").innerHTML = '<div class="note">Erro ao carregar: ' + String(err.message || err) + '</div>';
-    }
-  }
-
-  function calSetView(modo) {
-    calModo = modo;
-    document.getElementById("calBtnMes").classList.toggle("active", modo === "mes");
-    document.getElementById("calBtnSemana").classList.toggle("active", modo === "semana");
-    document.getElementById("calGrid").style.display = modo === "mes" ? "" : "none";
-    document.getElementById("calWeekWrap").style.display = modo === "semana" ? "" : "none";
-    renderCalendario();
-  }
-
-  function calMudarPeriodo(delta) {
-    if (calModo === "mes") calCursor.setMonth(calCursor.getMonth() + delta);
-    else calCursor.setDate(calCursor.getDate() + delta * 7);
-    renderCalendario();
-  }
-
-  function filtrosAtuais() {
-    return {
-      cliente: document.getElementById("filtroCliente").value,
-      status: document.getElementById("filtroStatus").value,
-      rede: document.getElementById("filtroRede").value,
-    };
-  }
-
-  function calItensFiltrados() {
-    const f = filtrosAtuais();
-    return calItensCache.filter(it =>
-      (!f.cliente || it.cliente === f.cliente) &&
-      (!f.status || it.status === f.status) &&
-      (!f.rede || it.rede === f.rede)
-    );
-  }
-
-  function calItemHtml(it) {
-    return `<div class="cal-item" onclick="abrirItemDoCalendario('${it.id}')" title="${it.titulo}">
-      ${redeDotHtml(it.rede)}${fmtIconHtml(it.formato)}
-      <span class="tt">${it.titulo}</span>
-      ${(it.status === 'feito' || it.status === 'agendado') ? '<span class="ck">✓</span>' : ''}
-    </div>`;
-  }
-
-  function renderCalendario() {
-    const label = document.getElementById("calLabel");
-    const itens = calItensFiltrados();
-    const itensPorDia = {};
-    itens.forEach(it => { (itensPorDia[it.data] = itensPorDia[it.data] || []).push(it); });
-
-    if (calModo === "mes") {
-      const ano = calCursor.getFullYear();
-      const mes = calCursor.getMonth();
-      label.textContent = calCursor.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-
-      const primeiroDiaSemana = new Date(ano, mes, 1).getDay();
-      const diasNoMes = new Date(ano, mes + 1, 0).getDate();
-      const diasMesAnterior = new Date(ano, mes, 0).getDate();
-
-      let html = "";
-      ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].forEach(d => { html += `<div class="cal-dow">${d}</div>`; });
-
-      const totalCelulas = Math.ceil((primeiroDiaSemana + diasNoMes) / 7) * 7;
-      for (let i = 0; i < totalCelulas; i++) {
-        const diaNum = i - primeiroDiaSemana + 1;
-        let outside = false, dataIso, dispDia;
-        if (diaNum < 1) {
-          outside = true; dispDia = diasMesAnterior + diaNum;
-          dataIso = new Date(ano, mes - 1, dispDia).toISOString().slice(0, 10);
-        } else if (diaNum > diasNoMes) {
-          outside = true; dispDia = diaNum - diasNoMes;
-          dataIso = new Date(ano, mes + 1, dispDia).toISOString().slice(0, 10);
-        } else {
-          dispDia = diaNum;
-          dataIso = new Date(ano, mes, diaNum).toISOString().slice(0, 10);
-        }
-        const itensDoDia = itensPorDia[dataIso] || [];
-        const visiveis = itensDoDia.slice(0, 3);
-        const resto = itensDoDia.length - visiveis.length;
-        let itemsHtml = visiveis.map(calItemHtml).join("");
-        if (resto > 0) itemsHtml += `<div class="cal-more">+${resto} mais</div>`;
-        html += `<div class="cal-day${outside ? ' outside' : ''}"><div class="cal-daynum">${dispDia}</div>${itemsHtml}</div>`;
-      }
-      document.getElementById("calGrid").innerHTML = html;
-    } else {
-      const inicioSemana = new Date(calCursor);
-      inicioSemana.setDate(calCursor.getDate() - calCursor.getDay());
-      const fimSemana = new Date(inicioSemana);
-      fimSemana.setDate(inicioSemana.getDate() + 6);
-      label.textContent = `${inicioSemana.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} – ${fimSemana.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`;
-
-      const dowLabels = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-      let html = "";
-      for (let i = 0; i < 7; i++) {
-        const dia = new Date(inicioSemana);
-        dia.setDate(inicioSemana.getDate() + i);
-        const dataIso = dia.toISOString().slice(0, 10);
-        const itensDoDia = itensPorDia[dataIso] || [];
-        html += `<div class="cal-week-day">
-          <div class="cal-week-daynum">${dowLabels[i]} ${dia.getDate().toString().padStart(2, '0')}</div>
-          ${itensDoDia.map(calItemHtml).join("") || '<div class="note" style="margin:0;">—</div>'}
-        </div>`;
-      }
-      document.getElementById("calWeekWrap").innerHTML = html;
-    }
-  }
-
-  function abrirItemDoCalendario(id) {
-    const it = calItensCache.find(x => String(x.id) === String(id));
-    if (it) editarItem(it);
-  }
-
-  // ---------- Aprovação (Kanban) ----------
-  const KANBAN_COLS = [
-    { key: "conteudo", label: "Conteúdo", cor: "var(--purple)", statuses: ["backlog", "producao", "revisao_interna"], dropStatus: "producao" },
-    { key: "aprovacao", label: "Aprovação cliente", cor: "var(--blue)", statuses: ["aprovacao_cliente"], dropStatus: "aprovacao_cliente" },
-    { key: "ajustes", label: "Ajustes", cor: "var(--orange)", statuses: ["ajustes"], dropStatus: "ajustes" },
-    { key: "aprovado", label: "Aprovado e agendado", cor: "var(--green)", statuses: ["agendado", "feito"], dropStatus: "agendado" },
-  ];
-  let kanItensCache = [];
-
-  async function carregarKanban() {
-    try {
-      const resp = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?select=*&order=data.asc.nullslast&limit=500`, { headers: headers() });
-      if (!resp.ok) throw new Error(await resp.text());
-      kanItensCache = await resp.json();
-      renderKanban();
-    } catch (err) {
-      document.getElementById("kanbanWrap").innerHTML = '<div class="note">Erro ao carregar: ' + String(err.message || err) + '</div>';
-    }
-  }
-
-  function renderKanban() {
-    const wrap = document.getElementById("kanbanWrap");
-    const f = filtrosAtuais();
-    const itens = kanItensCache.filter(it =>
-      (!f.cliente || it.cliente === f.cliente) &&
-      (!f.status || it.status === f.status) &&
-      (!f.rede || it.rede === f.rede)
-    );
-
-    let html = "";
-    KANBAN_COLS.forEach(col => {
-      const doColuna = itens.filter(it => col.statuses.includes(it.status));
-      html += `<div class="kcol" data-col="${col.key}" ondragover="kanDragOver(event)" ondragleave="kanDragLeave(event)" ondrop="kanDrop(event, '${col.dropStatus}')">
-        <div class="kcol-head"><span class="kcol-dot" style="background:${col.cor};"></span><span class="kcol-title">${col.label}</span><span class="kcol-count">${doColuna.length}</span></div>
-        ${doColuna.map(it => `
-          <div class="kcard" draggable="true" ondragstart="kanDragStart(event, '${it.id}')" ondragend="kanDragEnd(event)">
-            <div class="kcard-head">${redeDotHtml(it.rede)}${fmtIconHtml(it.formato)}<span class="kcard-title">${it.titulo}</span></div>
-            <div class="kcard-meta"><span>${it.cliente}</span>${it.data ? `<span class="mono">${it.data}</span>` : ''}</div>
-            ${it.status === 'aprovacao_cliente' ? `<button class="meta-btn meta-btn-ghost" style="padding:4px 9px; font-size:10.5px; margin-top:8px;" onclick="event.stopPropagation(); copiarLinkAprovacao('${it.id}')">🔗 copiar link de aprovação</button>` : ''}
-          </div>`).join("")}
-      </div>`;
-    });
-    wrap.innerHTML = html;
-  }
-
-  function copiarLinkAprovacao(id) {
-    const link = `${location.origin}/aprovar.html?id=${id}`;
-    navigator.clipboard.writeText(link).then(() => {
-      showItemMsg("Link copiado! Manda pro cliente por WhatsApp/e-mail.", true);
-    }).catch(() => {
-      prompt("Copie o link:", link);
-    });
-  }
-
-  let kanDragId = null;
-  function kanDragStart(ev, id) { kanDragId = id; ev.target.classList.add("dragging"); }
-  function kanDragEnd(ev) { ev.target.classList.remove("dragging"); }
-  function kanDragOver(ev) { ev.preventDefault(); ev.currentTarget.classList.add("dragover"); }
-  function kanDragLeave(ev) { ev.currentTarget.classList.remove("dragover"); }
-  async function kanDrop(ev, novoStatus) {
-    ev.preventDefault();
-    ev.currentTarget.classList.remove("dragover");
-    if (!kanDragId) return;
-    const id = kanDragId;
-    kanDragId = null;
-    const item = kanItensCache.find(x => String(x.id) === String(id));
-    if (item) item.status = novoStatus;
-    renderKanban();
-    try {
-      await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?id=eq.${id}`, {
-        method: "PATCH", headers: headers({ Prefer: "return=minimal" }),
-        body: JSON.stringify({ status: novoStatus, atualizado_em: new Date().toISOString() }),
-      });
-      carregarMapaClientes();
-    } catch (err) {
-      renderKanban();
-    }
-  }
-
-  // ---------- Seletor Lista / Calendário / Kanban (mesma base de dados) ----------
-  let modoAtual = "lista";
-  function setViewMode(modo) {
-    modoAtual = modo;
-    document.getElementById("viewBtnLista").classList.toggle("active", modo === "lista");
-    document.getElementById("viewBtnCalendario").classList.toggle("active", modo === "calendario");
-    document.getElementById("viewBtnKanban").classList.toggle("active", modo === "kanban");
-    document.getElementById("modoLista").style.display = modo === "lista" ? "" : "none";
-    document.getElementById("modoCalendario").style.display = modo === "calendario" ? "" : "none";
-    document.getElementById("modoKanban").style.display = modo === "kanban" ? "" : "none";
-    renderModoAtual();
-  }
-  function renderModoAtual() {
-    if (modoAtual === "lista") carregarItens();
-    else if (modoAtual === "calendario") renderCalendario();
-    else renderKanban();
-  }
-
   // ---------- Hoje / Minhas tarefas ----------
   let periodoHoje = "hoje";
   function hojeIso() { return new Date().toISOString().slice(0, 10); }
@@ -962,7 +479,7 @@
   }
 
   function hojeItemHtml(it, atrasado) {
-    return `<div class="hoje-item${atrasado ? ' atrasado' : ''}" onclick="editarItem(${JSON.stringify(it).replace(/"/g, '&quot;')})">
+    return `<div class="hoje-item${atrasado ? ' atrasado' : ''}" onclick="setView('calendario'); Calendario.abrir('${it.id}')">
       ${redeDotHtml(it.rede)}${fmtIconHtml(it.formato)}
       <span class="tt">${it.titulo}</span>
       <span class="cli">${it.cliente}</span>
@@ -974,6 +491,7 @@
   function renderHoje() {
     const wrap = document.getElementById("hojeWrap");
     const atrasadasWrap = document.getElementById("atrasadasWrap");
+    const calItensCache = Calendario.itens().filter(it => it.data);
     const hoje = hojeIso();
     const naoConcluidas = it => it.status !== "feito" && it.status !== "problema";
 
@@ -1182,10 +700,11 @@
   (async function initCentral() {
     await carregarClientesConfig();
     carregarMapaClientes();
-    carregarItens();
-    carregarCalendario();
-    carregarKanban();
     carregarFinanceiro();
+    Calendario.init({
+      root: "calRoot", supabaseUrl: SUPABASE_URL, headers: () => headers(), clienteFixo: null, clientes: CLIENTES_COM_PAINEL,
+      onChange: () => { carregarMapaClientes(); renderHoje(); },
+    });
   })();
 </script>
 </body>
