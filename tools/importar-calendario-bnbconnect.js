@@ -4,6 +4,7 @@
 //   node tools/importar-calendario-bnbconnect.js --dry-run     só mostra o que faria
 //   node tools/importar-calendario-bnbconnect.js               insere as peças que ainda não existem
 //   (o repositório é privado: o script clona com as credenciais de git da máquina; use --repo <pasta> para apontar um clone local)
+//   --desde AAAA-MM-DD   só importa peças com data a partir dela (ex.: --desde 2026-10-19)
 //   node tools/importar-calendario-bnbconnect.js --atualizar   também atualiza o CONTEÚDO das que já existem
 //                                                              (título, textos, linha, formato, links, imagens),
 //                                                              sem tocar em data nem status mexidos no dashboard
@@ -19,6 +20,8 @@ const SITE = "https://bnbconnect.vercel.app/";
 
 const dryRun = process.argv.includes("--dry-run");
 const atualizar = process.argv.includes("--atualizar");
+const iDesde = process.argv.indexOf("--desde");
+const DESDE = iDesde > 0 ? process.argv[iDesde + 1] : "";
 const H = { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" };
 
 const STATUS_MAP = { ideia: "planejado", roteiro: "planejado", producao: "planejado", aprovacao: "aguardando_aprovacao", agendado: "finalizado", publicado: "finalizado" };
@@ -50,7 +53,7 @@ async function main() {
   const pecas = extrairArray(html, "CALENDARIO");
   const nomeLinha = (n) => { if (!n) return "Fixados / Destaques"; const l = linhas.find((x) => x.n === n); return `L${n} · ${l ? l.nome : "Linha " + n}`; };
 
-  const itens = pecas.map((p) => {
+  const itens = pecas.filter((p) => !DESDE || (p.data && p.data >= DESDE)).map((p) => {
     const imagens = [];
     (p.imgs || []).forEach((x) => imagens.push(x.leg ? { src: abs(x.src), leg: x.leg } : { src: abs(x.src) }));
     if (p.img) imagens.push({ src: abs(p.img), leg: "Referência" });
