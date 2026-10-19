@@ -21,7 +21,7 @@ const dryRun = process.argv.includes("--dry-run");
 const atualizar = process.argv.includes("--atualizar");
 const H = { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" };
 
-const STATUS_MAP = { ideia: "backlog", roteiro: "producao", producao: "producao", aprovacao: "aprovacao_cliente", agendado: "agendado", publicado: "feito" };
+const STATUS_MAP = { ideia: "planejado", roteiro: "planejado", producao: "planejado", aprovacao: "aguardando_aprovacao", agendado: "finalizado", publicado: "finalizado" };
 const fmtKey = (f) => { f = (f || "").toLowerCase(); if (/reel|v[ií]deo/.test(f)) return "reel"; if (/carross/.test(f)) return "carrossel"; if (/stor/.test(f)) return "stories"; if (/fixad|destaq/.test(f)) return "fixado"; return "estatico"; };
 const abs = (src) => (/^https?:/.test(src) ? src : SITE + src.replace(/^\//, ""));
 
@@ -61,7 +61,7 @@ async function main() {
       nota: [p.nota, painel].filter(Boolean).join("\n\n") || null,
       link_ref: p.refLink || null, link_original: p.link || null, texto_base: p.base || null, imagens,
       formato: fmtKey(p.formato), rede: (p.canal || "Instagram").toLowerCase(), linha: nomeLinha(p.linha),
-      status: STATUS_MAP[p.status] || "backlog", data: p.data || null,
+      status: STATUS_MAP[p.status] || "planejado", data: p.data || null,
     };
   });
 

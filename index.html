@@ -378,12 +378,13 @@
       const hoje = new Date().toISOString().slice(0, 10);
       const porCliente = {};
       itens.forEach(it => {
+        it = Object.assign({}, it, { status: Calendario.statusDe(it.status, it.data) });
         if (!porCliente[it.cliente]) porCliente[it.cliente] = { total: 0, feito: 0, emAndamento: 0, problema: 0, atrasadas: 0 };
         porCliente[it.cliente].total++;
-        if (it.status === "feito") porCliente[it.cliente].feito++;
-        else if (it.status === "problema") porCliente[it.cliente].problema++;
+        if (it.status === "finalizado") porCliente[it.cliente].feito++;
+        else if (it.status === "atrasado") porCliente[it.cliente].problema++;
         else porCliente[it.cliente].emAndamento++;
-        if (it.data && it.data < hoje && it.status !== "feito" && it.status !== "problema") porCliente[it.cliente].atrasadas++;
+        if (it.data && it.data < hoje && it.status !== "finalizado" && it.status !== "atrasado") porCliente[it.cliente].atrasadas++;
       });
 
       const todos = Object.keys(CLIENTES_COM_PAINEL);
@@ -444,10 +445,12 @@
     backlog: "Backlog", producao: "Produção", revisao_interna: "Revisão interna",
     ajustes: "Ajustes", aprovacao_cliente: "Aprovação cliente", agendado: "Agendado",
     feito: "Feito", problema: "Problema",
+    planejado: "Planejado", atrasado: "Atrasado", aguardando_aprovacao: "Aguardando aprovação", finalizado: "Finalizado",
   };
   const STATUS_PILL = {
     backlog: "muted", producao: "ok", revisao_interna: "ok", ajustes: "muted",
     aprovacao_cliente: "ok", agendado: "ok", feito: "ok", problema: "muted",
+    planejado: "muted", atrasado: "muted", aguardando_aprovacao: "ok", finalizado: "ok",
   };
 
   // ---------- Ícones de formato / cores de rede ----------
@@ -493,7 +496,7 @@
     const atrasadasWrap = document.getElementById("atrasadasWrap");
     const calItensCache = Calendario.itens().filter(it => it.data);
     const hoje = hojeIso();
-    const naoConcluidas = it => it.status !== "feito" && it.status !== "problema";
+    const naoConcluidas = it => it.status !== "finalizado";
 
     // Atrasadas: data passada e não concluída — aparece sempre, independente do período escolhido
     const atrasadas = calItensCache.filter(it => it.data < hoje && naoConcluidas(it));

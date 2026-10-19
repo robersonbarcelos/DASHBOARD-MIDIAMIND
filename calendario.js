@@ -16,19 +16,16 @@
   "use strict";
 
   const STATUS = [
-    { id: "backlog", nome: "Ideia / Backlog" },
-    { id: "producao", nome: "Produção" },
-    { id: "revisao_interna", nome: "Revisão interna" },
-    { id: "ajustes", nome: "Ajustes" },
-    { id: "aprovacao_cliente", nome: "Aprovação cliente" },
-    { id: "agendado", nome: "Agendado" },
-    { id: "feito", nome: "Publicado / Feito" },
-    { id: "problema", nome: "Problema" },
+    { id: "planejado", nome: "Planejado" },
+    { id: "atrasado", nome: "Atrasado" },
+    { id: "aguardando_aprovacao", nome: "Aguardando aprovação" },
+    { id: "finalizado", nome: "Finalizado" },
   ];
-  const STATUS_COR = {
-    backlog: "var(--muted-2)", producao: "var(--purple)", revisao_interna: "var(--purple)", ajustes: "var(--orange)",
-    aprovacao_cliente: "var(--blue)", agendado: "var(--green)", feito: "var(--green)", problema: "var(--red)",
-  };
+  const STATUS_COR = { planejado: "var(--blue)", atrasado: "var(--red)", aguardando_aprovacao: "var(--orange)", finalizado: "var(--green)" };
+  /* status antigos viram os 4 novos; "atrasado" é automático: planejado com data que já passou */
+  const LEGADO = { backlog: "planejado", producao: "planejado", revisao_interna: "planejado", ajustes: "planejado", aprovacao_cliente: "aguardando_aprovacao", agendado: "finalizado", feito: "finalizado", problema: "planejado" };
+  const stBase = (s) => { s = LEGADO[s] || s || "planejado"; return s === "atrasado" ? "planejado" : s; };
+  const stEf = (s, d) => { const b = stBase(s); return b === "planejado" && d && d < new Date().toISOString().slice(0, 10) ? "atrasado" : b; };
   const FORMATOS = [
     { id: "reel", nome: "Reel" }, { id: "carrossel", nome: "Carrossel" }, { id: "estatico", nome: "Estático" },
     { id: "stories", nome: "Stories" }, { id: "fixado", nome: "Fixado" },
@@ -108,7 +105,7 @@
       id: r.id, cliente: r.cliente, tipo: r.tipo || "post", titulo: r.titulo || "", resumo: r.descricao || "", objetivo: r.objetivo || "",
       pontos: Array.isArray(r.pontos) ? r.pontos : [], nota: r.nota || "", linkRef: r.link_ref || "", linkOriginal: r.link_original || "",
       textoBase: r.texto_base || "", imagens: Array.isArray(r.imagens) ? r.imagens : [], formato: r.formato || "", rede: r.rede || "",
-      area: r.area || "", linha: r.linha || "", status: r.status || "backlog", data: r.data || "", responsavel: r.responsavel || "",
+      area: r.area || "", linha: r.linha || "", status: stEf(r.status, r.data), st0: stBase(r.status), data: r.data || "", responsavel: r.responsavel || "",
       prioridade: r.prioridade || "media", origemId: r.origem_id || "",
     };
   }
@@ -184,16 +181,18 @@
   const erroColuna = (m) => /42703|42P01|PGRST204|PGRST205|column|relation/i.test(String(m));
   const AVISO_SQL = "O banco ainda não tem as colunas/tabelas novas. Rode supabase/calendario-v2.sql no Supabase.";
 
+  const recalc = (it) => { it.status = stEf(it.st0, it.data); };
   async function mover(id, campo, valor) {
     const item = S.itens.find((i) => i.id === id); if (!item) return;
-    const antes = item[campo];
+    if (campo === "status" && valor === "atrasado") { toast("Atrasado é automático: vale para o que está planejado e passou da data. Mude a data ou finalize.", true); return; }
+    const antes = campo === "status" ? item.st0 : item[campo];
     if (antes === valor) return;
-    item[campo] = valor; render();
+    item[campo] = valor; if (campo === "status") item.st0 = valor; recalc(item); render();
     try {
       await patch(id, { [campo]: valor || null });
       toast(campo === "data" ? (valor ? `Movido para ${dm(valor)}` : "Data removida") : `Status: ${statusInfo(valor).nome}`);
       if (S.opts.onChange) S.opts.onChange(S.itens);
-    } catch (e) { item[campo] = antes; render(); toast("Não consegui salvar: " + String(e.message || e).slice(0, 80), true); }
+    } catch (e) { item[campo] = antes; if (campo === "status") item.st0 = antes; recalc(item); render(); toast("Não consegui salvar: " + String(e.message || e).slice(0, 80), true); }
   }
 
   /* ---------- rotinas: geram itens recorrentes das próximas 2 semanas ---------- */
@@ -222,7 +221,7 @@
     S.rotinas.forEach((r) => ocorrenciasRotina(r, hoje, ate).forEach((di) => {
       const oid = `rotina:${r.id}:${di}`;
       if (existentes.has(oid)) return;
-      novos.push({ cliente: r.cliente, origem_id: oid, tipo: TIPO_DA_AREA[r.area] || "tarefa", area: r.area, formato: idDaCategoria(r.area, r.categoria), titulo: r.titulo, descricao: r.descricao || null, responsavel: r.responsavel || null, status: "backlog", prioridade: "media", data: di });
+      novos.push({ cliente: r.cliente, origem_id: oid, tipo: TIPO_DA_AREA[r.area] || "tarefa", area: r.area, formato: idDaCategoria(r.area, r.categoria), titulo: r.titulo, descricao: r.descricao || null, responsavel: r.responsavel || null, status: "planejado", prioridade: "media", data: di });
     }));
     if (!novos.length) return;
     try {
@@ -284,7 +283,7 @@
   /* casa espaço com item real: mesma área (e canal/categoria, se definidos) dentro do período do espaço */
   function casar(slots) {
     const usados = new Set();
-    const casa = (i, s) => i.cliente === s.ent.cliente && areaDe(i) === s.ent.area && i.status !== "problema" && i.data
+    const casa = (i, s) => i.cliente === s.ent.cliente && areaDe(i) === s.ent.area && i.data
       && (!s.ent.canal || i.rede === s.ent.canal) && (!s.ent.categoria || semAcento(categoriaNome(i)) === semAcento(s.ent.categoria));
     const ordenados = slots.slice().sort((a, b) => a.data.localeCompare(b.data));
     ordenados.forEach((s) => { const i = S.itens.find((x) => !usados.has(x.id) && casa(x, s) && x.data === s.data); if (i) { s.item = i; usados.add(i.id); } });
@@ -310,7 +309,7 @@
       if (i.linha && f.off.linha.includes(i.cliente + "|" + i.linha)) return false;
       if (f.rede && i.rede !== f.rede) return false;
       if (f.tipo && i.tipo !== f.tipo) return false;
-      if (f.status === "_abertos") { if (i.status === "feito" || i.status === "problema") return false; }
+      if (f.status === "_abertos") { if (i.status === "finalizado") return false; }
       else if (f.status && i.status !== f.status) return false;
       if (q && !(i.titulo + " " + i.resumo + " " + i.linha + " " + categoriaNome(i) + " " + clienteInfo(i.cliente).nome).toLowerCase().includes(q)) return false;
       return true;
@@ -327,18 +326,18 @@
 
   function cartao(i, modo) {
     const cor = corDoItem(i), st = statusInfo(i.status);
-    const feito = i.status === "feito";
+    const feito = i.status === "finalizado";
     const cli = multiCliente() ? `<span class="cal2-cli" style="background:${clienteInfo(i.cliente).cor}" title="${esc(clienteInfo(i.cliente).nome)}">${esc(iniciais(clienteInfo(i.cliente).nome))}</span>` : "";
     if (areaDe(i) !== "social") {
-      return `<div class="cal2-post cal2-task${feito ? " feito" : ""}${i.status === "problema" ? " prob" : ""}" style="--c:${cor}" draggable="true" data-id="${i.id}" title="${esc(i.titulo)} · ${esc(st.nome)}">
+      return `<div class="cal2-post cal2-task${feito ? " feito" : ""}${i.status === "atrasado" ? " prob" : ""}" style="--c:${cor}" draggable="true" data-id="${i.id}" title="${esc(i.titulo)} · ${esc(st.nome)}">
         <small><span class="cal2-chk${feito ? " on" : ""}" data-chk="${i.id}" title="${feito ? "Reabrir" : "Marcar como feito"}">${feito ? "✓" : ""}</span>${badgeArea(i)}${cli}</small>
         <span class="cal2-t"><b>${esc(i.titulo)}</b>${modo === "compacto" ? "" : (i.resumo ? `<span class="cal2-r">${esc(i.resumo)}</span>` : "")}</span></div>`;
     }
     const flags = (i.linkOriginal ? '<span class="cal2-ic" title="Refação de post existente">↻</span>' : "") + (i.linkRef ? '<span class="cal2-ic" title="Tem link de referência">↗</span>' : "");
     const linhaTag = i.linha ? `<span class="cal2-ln">${esc(codigoLinha(i.linha))}</span>` : "";
     const extra = modo === "compacto" ? "" : (i.resumo ? `<span class="cal2-r">${esc(i.resumo)}</span>` : "");
-    return `<div class="cal2-post${i.status === "problema" ? " prob" : ""}" style="--c:${cor}" draggable="true" data-id="${i.id}" title="${esc(i.titulo)} · ${esc(st.nome)}">
-      <small>${i.formato && ehFormatoSocial(i.formato) ? badgeFormato(i.formato) : badgeArea(i)}${linhaTag}${flags}${cli}<span class="cal2-sdot" style="background:${STATUS_COR[i.status]}" title="${esc(st.nome)}">${i.status === "feito" || i.status === "agendado" ? "✓" : ""}</span></small>
+    return `<div class="cal2-post${i.status === "atrasado" ? " prob" : ""}" style="--c:${cor}" draggable="true" data-id="${i.id}" title="${esc(i.titulo)} · ${esc(st.nome)}">
+      <small>${i.formato && ehFormatoSocial(i.formato) ? badgeFormato(i.formato) : badgeArea(i)}${linhaTag}${flags}${cli}<span class="cal2-sdot" style="background:${STATUS_COR[i.status]}" title="${esc(st.nome)}">${i.status === "finalizado" ? "✓" : ""}</span></small>
       <span class="cal2-t"><b>${esc(i.titulo)}</b>${extra}</span></div>`;
   }
 
@@ -346,7 +345,7 @@
     const cor = areaInfo(s.ent.area).cor, rot = rotuloEntregavel(s.ent);
     const cli = multiCliente() ? `<span class="cal2-cli" style="background:${clienteInfo(s.ent.cliente).cor}">${esc(iniciais(clienteInfo(s.ent.cliente).nome))}</span>` : "";
     if (s.estado === "coberto") {
-      return `<div class="cal2-ghost coberto" style="--a:${cor}" data-id="${s.item.id}" title="Coberto por: ${esc(s.item.titulo)}"><small>${cli}<span class="cal2-gl">${esc(rot)}</span><span class="cal2-sdot" style="background:${STATUS_COR[s.item.status]}">${s.item.status === "feito" || s.item.status === "agendado" ? "✓" : ""}</span></small><b>${esc(s.item.titulo)}</b></div>`;
+      return `<div class="cal2-ghost coberto" style="--a:${cor}" data-id="${s.item.id}" title="Coberto por: ${esc(s.item.titulo)}"><small>${cli}<span class="cal2-gl">${esc(rot)}</span><span class="cal2-sdot" style="background:${STATUS_COR[s.item.status]}">${s.item.status === "finalizado" ? "✓" : ""}</span></small><b>${esc(s.item.titulo)}</b></div>`;
     }
     return `<div class="cal2-ghost ${s.estado}" style="--a:${cor}" draggable="true" data-slot="${idx}" title="${esc(s.ent.descricao)} · arraste para outro dia da mesma semana/mês"><small>${cli}<span class="cal2-gl">${esc(rot)}</span><span class="cal2-gs">${s.estado === "atrasado" ? "em atraso" : "em aberto"}</span></small>
       <span class="cal2-gb"><button data-planejar="${idx}">+ Planejar</button><button data-pular="${idx}" title="Não haverá este espaço neste período">Pular</button></span></div>`;
@@ -510,7 +509,7 @@
     const root = S.root;
     root.addEventListener("click", (e) => {
       const t = e.target;
-      const chk = t.closest("[data-chk]"); if (chk) { e.stopPropagation(); const it = S.itens.find((x) => String(x.id) === chk.dataset.chk); if (it) mover(it.id, "status", it.status === "feito" ? "backlog" : "feito"); return; }
+      const chk = t.closest("[data-chk]"); if (chk) { e.stopPropagation(); const it = S.itens.find((x) => String(x.id) === chk.dataset.chk); if (it) mover(it.id, "status", it.status === "finalizado" ? "planejado" : "finalizado"); return; }
       const v = t.closest("[data-view]"); if (v) { S.f.view = v.dataset.view; salvarFiltros(); render(); return; }
       const pl = t.closest("[data-plan]"); if (pl) { S.f.plan = pl.dataset.plan; salvarFiltros(); render(); return; }
       const ver = t.closest("[data-ver]"); if (ver) { S.f.cliente = ver.dataset.ver; S.f.view = "semana"; S.f.plan = "sobrepor"; S.ref = new Date(); salvarFiltros(); render(); return; }
@@ -547,12 +546,12 @@
   /* ---------- planejar espaço / pular / planejar tudo ---------- */
   function corpoDoSlot(s) {
     const e = s.ent, tipo = TIPO_DA_AREA[e.area] || "tarefa";
-    return { cliente: e.cliente, tipo, area: e.area, formato: idDaCategoria(e.area, e.categoria), rede: e.canal || null, titulo: `${rotuloEntregavel(e)}${e.descricao ? ": " + e.descricao : ""}`.slice(0, 140), status: "backlog", prioridade: "media", data: s.data };
+    return { cliente: e.cliente, tipo, area: e.area, formato: idDaCategoria(e.area, e.categoria), rede: e.canal || null, titulo: `${rotuloEntregavel(e)}${e.descricao ? ": " + e.descricao : ""}`.slice(0, 140), status: "planejado", prioridade: "media", data: s.data };
   }
   function planejarSlot(s) {
     if (!s) return;
     const c = corpoDoSlot(s);
-    editar(null, { cliente: c.cliente, tipo: c.tipo, area: c.area, formato: c.formato || "", rede: c.rede || "", titulo: c.titulo, data: c.data, status: "backlog" });
+    editar(null, { cliente: c.cliente, tipo: c.tipo, area: c.area, formato: c.formato || "", rede: c.rede || "", titulo: c.titulo, data: c.data, status: "planejado" });
   }
   async function pularSlot(s) {
     if (!s) return;
@@ -594,7 +593,7 @@
     const i = S.itens.find((x) => String(x.id) === String(id)); if (!i) return;
     const cor = corDoItem(i), st = statusInfo(i.status), cli = clienteInfo(i.cliente), ar = areaInfo(areaDe(i));
     const dt = i.data ? parse(i.data).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "Sem data";
-    const linkAprov = i.status === "aprovacao_cliente" ? `<button class="cal2-b2" data-x="aprov">🔗 Copiar link de aprovação</button>` : "";
+    const linkAprov = i.status === "aguardando_aprovacao" ? `<button class="cal2-b2" data-x="aprov">🔗 Copiar link de aprovação</button>` : "";
     const box = dlg(`<div class="cal2-box" style="--c:${cor}">
       <div class="cal2-tags"><span class="cal2-cli" style="background:${cli.cor}">${esc(iniciais(cli.nome))}</span><span>${esc(cli.nome)}</span><span class="cal2-tag" style="color:${ar.cor}">${esc(ar.nome)}${categoriaNome(i) ? " · " + esc(categoriaNome(i)) : ""}</span>${i.linha ? `<span class="cal2-tag" style="color:${corLinha(i)}">${esc(i.linha)}</span>` : ""}${i.formato && ehFormatoSocial(i.formato) ? badgeFormato(i.formato) : ""}<span class="cal2-pill" style="--c:${STATUS_COR[i.status]}">${esc(st.nome)}</span></div>
       <h3>${esc(i.titulo)}</h3>
@@ -618,7 +617,7 @@
   function editar(id, prefill) {
     const i = id ? S.itens.find((x) => String(x.id) === String(id)) : null;
     const slugs = Object.keys(S.opts.clientes || {});
-    const base = i || Object.assign({ cliente: S.opts.clienteFixo || clienteAtivo() || slugs[0] || "", tipo: "post", titulo: "", resumo: "", objetivo: "", pontos: [], nota: "", linkRef: "", linkOriginal: "", textoBase: "", imagens: [], formato: "", rede: "instagram", area: "social", linha: "", status: "backlog", data: "", responsavel: "", prioridade: "media" }, prefill || {});
+    const base = i || Object.assign({ cliente: S.opts.clienteFixo || clienteAtivo() || slugs[0] || "", tipo: "post", titulo: "", resumo: "", objetivo: "", pontos: [], nota: "", linkRef: "", linkOriginal: "", textoBase: "", imagens: [], formato: "", rede: "instagram", area: "social", linha: "", status: "planejado", data: "", responsavel: "", prioridade: "media" }, prefill || {});
     const areaAtual = i ? areaDe(i) : (base.area || "social");
     const opt = (arr, sel, vazio) => (vazio ? `<option value="">${vazio}</option>` : "") + arr.map((o) => `<option value="${esc(o.id || o)}"${(o.id || o) === sel ? " selected" : ""}>${esc(o.nome || REDE_NOME[o] || o)}</option>`).join("");
     const linhasExistentes = linhasDoCliente(base.cliente).map((l) => `<option value="${esc(l.nome)}">`).join("");
@@ -632,7 +631,7 @@
         <label>Categoria<input id="cf-cat" list="cf-cats" value="${esc(catValor)}" placeholder="escolha ou digite uma nova"><datalist id="cf-cats">${catList(areaAtual)}</datalist></label>
         <label>Tipo<select id="cf-tipo">${opt(TIPOS, base.tipo)}</select></label>
         <label>Canal<select id="cf-rede">${opt(REDES, base.rede, "—")}</select></label>
-        <label>Status<select id="cf-status">${opt(STATUS.map((s) => ({ id: s.id, nome: s.nome })), base.status)}</select></label>
+        <label>Status<select id="cf-status">${opt(STATUS.filter((s) => s.id !== "atrasado").map((s) => ({ id: s.id, nome: s.nome })), base.st0 || base.status)}</select></label>
         <label>Data<input id="cf-data" type="date" value="${esc(base.data)}"></label>
         <label>Responsável<input id="cf-resp" value="${esc(base.responsavel)}"></label>
         <label class="full">Linha editorial (opcional)<input id="cf-linha" list="cf-linhas" value="${esc(base.linha)}" placeholder="ex: L2 · Mito ou Realidade?"><datalist id="cf-linhas">${linhasExistentes}</datalist></label>
@@ -880,6 +879,6 @@
       const ant = S.f.cliente, antFixo = S.opts.clienteFixo;
       S.opts.clienteFixo = antFixo || cliente; const r = gerarSlots(de, ate); S.opts.clienteFixo = antFixo; S.f.cliente = ant; return r;
     },
-    AREAS, FORMATOS, areaDe, areaInfo, categoriasDaArea,
+    AREAS, FORMATOS, areaDe, areaInfo, categoriasDaArea, statusDe: stEf,
   };
 })();

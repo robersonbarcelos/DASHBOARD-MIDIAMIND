@@ -38,7 +38,7 @@ export default async function handler(req, res) {
       return;
     }
 
-    const novoStatus = acao === "aprovar" ? "agendado" : "ajustes";
+    const novoStatus = acao === "aprovar" ? "finalizado" : "planejado";
     const patchResp = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?id=eq.${id}`, {
       method: "PATCH",
       headers: {

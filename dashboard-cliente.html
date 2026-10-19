@@ -1058,10 +1058,12 @@
     backlog: "Backlog", producao: "Produção", revisao_interna: "Revisão interna",
     ajustes: "Ajustes", aprovacao_cliente: "Aprovação cliente", agendado: "Agendado",
     feito: "Feito", problema: "Problema",
+    planejado: "Planejado", atrasado: "Atrasado", aguardando_aprovacao: "Aguardando aprovação", finalizado: "Finalizado",
   };
   const STATUS_PILL = {
     backlog: "muted", producao: "ok", revisao_interna: "ok", ajustes: "muted",
     aprovacao_cliente: "ok", agendado: "ok", feito: "ok", problema: "muted",
+    planejado: "muted", atrasado: "muted", aguardando_aprovacao: "ok", finalizado: "ok",
   };
 
   // ---------- Perfil do cliente ----------
@@ -1298,7 +1300,7 @@
         const slots = slotsDoEntregavel(i, e, p);
         const cobertos = slots.filter(s => s.estado === "coberto");
         const abertos = slots.filter(s => s.estado !== "coberto");
-        const prontos = cobertos.filter(s => s.item.status === "agendado" || s.item.status === "feito").length;
+        const prontos = cobertos.filter(s => s.item.status === "finalizado").length;
         const emProducao = cobertos.length - prontos;
         const total = slots.length || e.quantidade;
         const pct = Math.min(100, Math.round(prontos / total * 100));
@@ -1317,7 +1319,7 @@
         return `<div class="ent-card">${rm(i)}
           <div class="canal">${rotulo}${e.categoria ? `<span class="pill muted">${escapeHtml(e.categoria)}</span>` : ""}<span class="pill muted" style="margin-left:auto; margin-right:18px;">${e.frequencia === "semanal" ? "por semana" : "por mês"}</span></div>
           <div class="num" style="color:${completo ? "var(--green)" : "var(--ink)"};">${prontos}<small> / ${total}</small></div>
-          <div class="ent-sub">${completo ? "meta do período cumprida" : "prontos (agendado ou feito)"}${emProducao > 0 ? ` · +${emProducao} em produção` : ""}</div>
+          <div class="ent-sub">${completo ? "meta do período cumprida" : "finalizados"}${emProducao > 0 ? ` · +${emProducao} planejados / em aprovação` : ""}</div>
           <div class="ent-bar"><i style="width:${pct}%; background:${cor};"></i></div>
           <div class="ent-minis">${linhasSlot}</div>
           ${botao}
@@ -1359,7 +1361,7 @@
       : (e.categoria || null);
     const novos = abertos.map(s => ({
       cliente: CLIENTE_SLUG, tipo: TIPO_POR_AREA[area] || "tarefa", area, formato, rede: e.canal || null,
-      titulo: `${rotuloEnt(e)}${e.descricao ? ": " + e.descricao : ""}`.slice(0, 140), status: "backlog", prioridade: "media", data: s.data,
+      titulo: `${rotuloEnt(e)}${e.descricao ? ": " + e.descricao : ""}`.slice(0, 140), status: "planejado", prioridade: "media", data: s.data,
     }));
     try {
       const resp = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho`, { method: "POST", headers: metaHeaders({ Prefer: "return=minimal" }), body: JSON.stringify(novos) });
