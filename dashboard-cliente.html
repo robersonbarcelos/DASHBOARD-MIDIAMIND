@@ -703,7 +703,7 @@
         <!-- ENTREGÁVEIS -->
         <div class="card" id="perfilSub-entregaveis" style="display:none;">
           <h2>Entregáveis prometidos <span class="accent" id="entregaveisPeriodo"></span></h2>
-          <div class="note" style="margin-top:0;">O que foi combinado com o cliente, por semana ou por mês. Onde há canal e quantidade, o painel conta os posts do Calendário deste cliente no período atual (status Agendado ou Feito = pronto).</div>
+          <div class="note" style="margin-top:0;">O que foi combinado com o cliente. Com quantidade e (canal ou área), o Calendário mostra os espaços esperados de cada semana ou mês (visão "Sobrepor planejado") e aqui você vê quantos já têm item. Cada espaço vale para a semana inteira; sem dia marcado, ele fica espalhado nos dias úteis.</div>
           <div id="entregaveisSemColuna" class="note" style="display:none; color:var(--orange);"></div>
           <div id="entregaveisWrap"></div>
           <div class="grid g2" style="margin-top:14px;">
@@ -734,6 +734,15 @@
                 <option value="tiktok">TikTok</option>
                 <option value="youtube">YouTube</option>
               </select>
+            </div>
+            <div class="meta-field" style="margin-bottom:0;">
+              <label class="meta-label">Área (opcional)</label>
+              <select class="meta-input" id="entArea"></select>
+            </div>
+            <div class="meta-field" style="margin-bottom:0;">
+              <label class="meta-label">Categoria (opcional)</label>
+              <input class="meta-input" id="entCategoria" list="entCategorias" placeholder="ex: Otimização, Reel, Relatório">
+              <datalist id="entCategorias"></datalist>
             </div>
           </div>
           <div style="display:flex; gap:10px; margin-top:12px;">
@@ -1221,24 +1230,50 @@
         entregaveisLista = (rows[0] && rows[0].entregaveis) || [];
       }
     } catch (err) { entregaveisColunaOk = false; entregaveisLista = []; }
-
-    // posts do mês (cobre a semana atual também, mesmo na virada de mês, pegando 7 dias antes)
-    let posts = [];
-    try {
-      const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
-      const desde = new Date(hoje.getFullYear(), hoje.getMonth(), 1); desde.setDate(desde.getDate() - 7);
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?select=rede,status,data,titulo&cliente=eq.${CLIENTE_SLUG}&tipo=eq.post&data=gte.${dataLocalIso(desde)}`, { headers: metaHeaders() });
-      if (r.ok) posts = await r.json();
-    } catch (err) { /* sem progresso */ }
-    window.__postsEntregaveis = posts;
-    renderEntregaveis(posts);
+    popularAreasEntregavel();
+    renderEntregaveis();
+    garantirIdsEntregaveis();
   }
 
-  function renderEntregaveis(posts) {
+  const novoIdEntregavel = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : "e" + Date.now() + Math.random().toString(16).slice(2));
+  // cada entregável precisa de um id estável (o calendário usa pra casar espaços e pular períodos)
+  async function garantirIdsEntregaveis() {
+    if (!entregaveisColunaOk || !entregaveisLista.some(e => !e.id)) return;
+    entregaveisLista.forEach(e => { if (!e.id) e.id = novoIdEntregavel(); });
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/perfil_cliente?cliente=eq.${CLIENTE_SLUG}`, { method: "PATCH", headers: metaHeaders({ Prefer: "return=minimal" }), body: JSON.stringify({ entregaveis: entregaveisLista }) });
+      if (window.Calendario) Calendario.reload();
+    } catch (err) { /* tenta de novo na próxima abertura */ }
+  }
+
+  function popularAreasEntregavel() {
+    const sel = document.getElementById("entArea");
+    if (!sel || sel.options.length) return;
+    sel.innerHTML = '<option value="">Sem área (só canal)</option>' + Calendario.AREAS.map(a => `<option value="${a.id}">${escapeHtml(a.nome)}</option>`).join("");
+    sel.onchange = atualizarCategoriasEntregavel;
+  }
+  function atualizarCategoriasEntregavel() {
+    const a = document.getElementById("entArea").value || "social";
+    document.getElementById("entCategorias").innerHTML = Calendario.categoriasDaArea(a).map(c => `<option value="${escapeHtml(c)}">`).join("");
+  }
+
+  const rotuloEnt = e => (e.canal ? (CANAL_LABEL[e.canal] || e.canal) : Calendario.areaInfo(e.area || "social").nome) + (e.categoria ? " · " + e.categoria : "");
+  const TIPO_POR_AREA = { social: "post", reuniao: "reuniao", financeiro: "pagamento" };
+  const semAcentoEnt = t => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+  // espaços do contrato no período atual, já casados com o que existe no Calendário
+  function slotsDoEntregavel(i, e, p) {
+    if (!window.Calendario || !e.id) return [];
+    try {
+      return Calendario.cobertura(CLIENTE_SLUG, new Date(p.ini + "T00:00:00"), new Date(p.fim + "T00:00:00")).filter(s => s.ent.id === e.id && s.chave === p.ini);
+    } catch (err) { return []; }
+  }
+
+  function renderEntregaveis() {
     const wrap = document.getElementById("entregaveisWrap");
     if (!entregaveisLista.length) { wrap.innerHTML = '<div class="note">Nenhum entregável cadastrado ainda.</div>'; return; }
     const idx = entregaveisLista.map((e, i) => ({ e, i }));
-    const ehMeta = ({ e }) => (e.frequencia === "semanal" || e.frequencia === "mensal") && e.quantidade && e.canal;
+    const ehMeta = ({ e }) => (e.frequencia === "semanal" || e.frequencia === "mensal") && e.quantidade && (e.canal || e.area);
     const metas = idx.filter(ehMeta);
     const rotina = idx.filter(x => !ehMeta(x) && (x.e.frequencia === "semanal" || x.e.frequencia === "mensal"));
     const continuos = idx.filter(x => x.e.frequencia === "continuo");
@@ -1248,28 +1283,33 @@
     let html = "";
 
     if (metas.length) {
-      html += '<div class="ent-sec">Ritmo de publicação</div><div class="ent-grid">' + metas.map(({ e, i }) => {
+      html += '<div class="ent-sec">Ritmo do contrato</div><div class="ent-grid">' + metas.map(({ e, i }) => {
         const p = periodoAtual(e.frequencia);
-        const doCanal = posts.filter(x => x.rede === e.canal && x.data >= p.ini && x.data <= p.fim && x.status !== "problema");
-        const prontos = doCanal.filter(x => x.status === "agendado" || x.status === "feito").length;
-        const emProducao = doCanal.length - prontos;
-        const pct = Math.min(100, Math.round(prontos / e.quantidade * 100));
-        const completo = prontos >= e.quantidade;
+        const slots = slotsDoEntregavel(i, e, p);
+        const cobertos = slots.filter(s => s.estado === "coberto");
+        const abertos = slots.filter(s => s.estado !== "coberto");
+        const prontos = cobertos.filter(s => s.item.status === "agendado" || s.item.status === "feito").length;
+        const emProducao = cobertos.length - prontos;
+        const total = slots.length || e.quantidade;
+        const pct = Math.min(100, Math.round(prontos / total * 100));
+        const completo = slots.length > 0 && prontos >= total;
         const cor = completo ? "var(--green)" : "var(--blue)";
-        const faltam = Math.max(0, e.quantidade - doCanal.length);
-        const lista = doCanal.slice().sort((a, b) => a.data.localeCompare(b.data));
-        const miniLista = lista.length
-          ? lista.map(x => `<div class="ent-mini"><span class="mono">${dm(x.data)}</span><span class="ent-mini-t">${escapeHtml(x.titulo)}</span><span class="pill ${STATUS_PILL[x.status] || "muted"}">${STATUS_LABELS[x.status] || x.status}</span></div>`).join("")
-          : '<div class="ent-mini" style="color:var(--muted-2);">Nada no Calendário neste período ainda.</div>';
-        const botao = faltam > 0
-          ? `<button class="meta-btn meta-btn-ghost" style="width:100%; margin-top:10px; padding:8px 12px; font-size:12px;" onclick="planejarEntregavel(${i})">+ Planejar o que falta (${faltam} ${faltam === 1 ? "post" : "posts"} no Calendário)</button>`
+        const linhasSlot = slots.length
+          ? slots.map(s => s.estado === "coberto"
+              ? `<div class="ent-mini"><span class="mono">${dm(s.item.data)}</span><span class="ent-mini-t">${escapeHtml(s.item.titulo)}</span><span class="pill ${STATUS_PILL[s.item.status] || "muted"}">${STATUS_LABELS[s.item.status] || s.item.status}</span></div>`
+              : `<div class="ent-mini" style="border-style:dashed; color:${s.estado === "atrasado" ? "var(--red)" : "var(--muted-2)"};"><span class="ent-mini-t">Espaço ${s.estado === "atrasado" ? "em atraso" : "em aberto"}</span></div>`).join("")
+          : `<div class="ent-mini" style="color:var(--muted-2);">${e.id ? "Nenhum espaço neste período." : "Salve a lista para ver o progresso."}</div>`;
+        const botao = abertos.length
+          ? `<button class="meta-btn meta-btn-ghost" style="width:100%; margin-top:10px; padding:8px 12px; font-size:12px;" onclick="planejarEntregavel(${i})">+ Planejar o que falta (${abertos.length} no Calendário)</button>`
           : "";
+        const areaCor = Calendario.areaInfo(e.area || "social").cor;
+        const rotulo = e.canal ? `<span class="rede-dot ${e.canal}"></span>${escapeHtml(CANAL_LABEL[e.canal] || e.canal)}` : `<span class="rede-dot" style="background:${areaCor};"></span>${escapeHtml(Calendario.areaInfo(e.area).nome)}`;
         return `<div class="ent-card">${rm(i)}
-          <div class="canal"><span class="rede-dot ${e.canal}"></span>${escapeHtml(CANAL_LABEL[e.canal] || e.canal)}<span class="pill muted" style="margin-left:auto; margin-right:18px;">${e.frequencia === "semanal" ? "por semana" : "por mês"}</span></div>
-          <div class="num" style="color:${completo ? "var(--green)" : "var(--ink)"};">${prontos}<small> / ${e.quantidade}</small></div>
+          <div class="canal">${rotulo}${e.categoria ? `<span class="pill muted">${escapeHtml(e.categoria)}</span>` : ""}<span class="pill muted" style="margin-left:auto; margin-right:18px;">${e.frequencia === "semanal" ? "por semana" : "por mês"}</span></div>
+          <div class="num" style="color:${completo ? "var(--green)" : "var(--ink)"};">${prontos}<small> / ${total}</small></div>
           <div class="ent-sub">${completo ? "meta do período cumprida" : "prontos (agendado ou feito)"}${emProducao > 0 ? ` · +${emProducao} em produção` : ""}</div>
           <div class="ent-bar"><i style="width:${pct}%; background:${cor};"></i></div>
-          <div class="ent-minis">${miniLista}</div>
+          <div class="ent-minis">${linhasSlot}</div>
           ${botao}
           <div class="desc">${escapeHtml(e.descricao)}</div>
           <div class="ent-sub" style="margin:0;">${e.frequencia === "semanal" ? "Semana" : "Mês"} de ${dm(p.ini)} a ${dm(p.fim)}</div>
@@ -1279,7 +1319,7 @@
 
     const linha = (x, icone, extra) => `<div class="ent-item">
       <div class="ic ${extra || ""}">${icone}</div>
-      <div class="ent-txt">${escapeHtml(x.e.descricao)}${x.e.canal ? ` <span class="pill muted">${escapeHtml(CANAL_LABEL[x.e.canal] || x.e.canal)}</span>` : ""}${x.e.quantidade ? ` <span class="pill muted">${x.e.quantidade}x</span>` : ""}</div>
+      <div class="ent-txt">${escapeHtml(x.e.descricao)}${x.e.area || x.e.canal ? ` <span class="pill muted">${escapeHtml(rotuloEnt(x.e))}</span>` : ""}${x.e.quantidade ? ` <span class="pill muted">${x.e.quantidade}x</span>` : ""}</div>
       ${rm(x.i)}
     </div>`;
 
@@ -1296,45 +1336,34 @@
     wrap.innerHTML = html;
   }
 
-  // Cria no Calendário os posts que faltam pra bater a meta do período, nos dias úteis que restam.
+  // Cria no Calendário os itens dos espaços em aberto do período (um por espaço, nos dias úteis, espalhados).
   async function planejarEntregavel(i) {
     const e = entregaveisLista[i];
-    const posts = window.__postsEntregaveis || [];
     const p = periodoAtual(e.frequencia);
-    const doCanal = posts.filter(x => x.rede === e.canal && x.data >= p.ini && x.data <= p.fim && x.status !== "problema");
-    const faltam = e.quantidade - doCanal.length;
-    if (faltam <= 0) return;
-
-    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
-    const inicio = new Date(Math.max(hoje.getTime(), new Date(p.ini + "T00:00:00").getTime()));
-    const dias = [];
-    for (const d = new Date(inicio); dataLocalIso(d) <= p.fim; d.setDate(d.getDate() + 1)) {
-      if (d.getDay() !== 0 && d.getDay() !== 6) dias.push(dataLocalIso(d));
-    }
-    if (!dias.length) { showPerfilMsg("Não há dias úteis restantes neste período.", false); return; }
-
-    const novos = [];
-    for (let k = 0; k < faltam; k++) {
-      const pos = Math.min(dias.length - 1, Math.floor((k + 0.5) * dias.length / faltam));
-      novos.push({
-        cliente: CLIENTE_SLUG, tipo: "post", rede: e.canal, status: "backlog", prioridade: "media", data: dias[pos],
-        titulo: `${CANAL_LABEL[e.canal] || e.canal}: post ${doCanal.length + k + 1}/${e.quantidade} ${e.frequencia === "semanal" ? "da semana" : "do mês"}`,
-      });
-    }
+    const abertos = slotsDoEntregavel(i, e, p).filter(s => s.estado !== "coberto");
+    if (!abertos.length) return;
+    const area = e.area || "social";
+    const formato = area === "social" && e.categoria
+      ? ((Calendario.FORMATOS.find(f => semAcentoEnt(f.nome) === semAcentoEnt(e.categoria) || f.id === semAcentoEnt(e.categoria)) || {}).id || e.categoria)
+      : (e.categoria || null);
+    const novos = abertos.map(s => ({
+      cliente: CLIENTE_SLUG, tipo: TIPO_POR_AREA[area] || "tarefa", area, formato, rede: e.canal || null,
+      titulo: `${rotuloEnt(e)}${e.descricao ? ": " + e.descricao : ""}`.slice(0, 140), status: "backlog", prioridade: "media", data: s.data,
+    }));
     try {
       const resp = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho`, { method: "POST", headers: metaHeaders({ Prefer: "return=minimal" }), body: JSON.stringify(novos) });
       if (!resp.ok) throw new Error(await resp.text());
-      showPerfilMsg(`${novos.length} post(s) planejado(s) no Calendário, com status Backlog. Edite título, formato e data lá.`, true);
-      await carregarEntregaveis();
+      showPerfilMsg(`${novos.length} item(ns) planejado(s) no Calendário, com status Backlog. Edite título e data lá.`, true);
       Calendario.reload();
     } catch (err) {
-      showPerfilMsg("Erro ao planejar: " + String(err.message || err), false);
+      const m = String(err.message || err);
+      showPerfilMsg(/42703|PGRST204|column/i.test(m) ? "O banco ainda não tem as colunas novas. Rode supabase/calendario-v2.sql no Supabase." : "Erro ao planejar: " + m.slice(0, 100), false);
     }
   }
 
   function alternarEntregavel(i) {
     entregaveisLista[i].feito = !entregaveisLista[i].feito;
-    carregarEntregaveisSoRender();
+    renderEntregaveis();
     salvarPerfil();
   }
 
@@ -1343,17 +1372,20 @@
     if (!descricao) return;
     const q = parseInt(document.getElementById("entQuantidade").value, 10);
     entregaveisLista.push({
+      id: novoIdEntregavel(),
       descricao,
       frequencia: document.getElementById("entFrequencia").value,
       quantidade: q > 0 ? q : null,
       canal: document.getElementById("entCanal").value || null,
+      area: document.getElementById("entArea").value || null,
+      categoria: document.getElementById("entCategoria").value.trim() || null,
     });
     document.getElementById("entDescricao").value = "";
     document.getElementById("entQuantidade").value = "";
-    carregarEntregaveisSoRender();
+    document.getElementById("entCategoria").value = "";
+    renderEntregaveis();
   }
-  function removerEntregavel(i) { entregaveisLista.splice(i, 1); carregarEntregaveisSoRender(); }
-  function carregarEntregaveisSoRender() { renderEntregaveis(window.__postsEntregaveis || []); }
+  function removerEntregavel(i) { entregaveisLista.splice(i, 1); renderEntregaveis(); }
 
   function renderEditorial() {
     const wrap = document.getElementById("editorialWrap");
@@ -1433,6 +1465,7 @@
       if (!resp.ok) throw new Error(await resp.text());
       showPerfilMsg("Perfil salvo!", true);
       carregarPerfil();
+      if (window.Calendario) Calendario.reload();
     } catch (err) {
       showPerfilMsg("Erro ao salvar: " + String(err.message || err), false);
     }
@@ -1627,7 +1660,7 @@
   carregarAnalytics();
   carregarMetas();
   carregarKpisManuais();
-  Calendario.init({ root: "calRoot", supabaseUrl: SUPABASE_URL, headers: () => metaHeaders(), clienteFixo: CLIENTE_SLUG, clientes: CAL_CLIENTES });
+  Calendario.init({ root: "calRoot", supabaseUrl: SUPABASE_URL, headers: () => metaHeaders(), clienteFixo: CLIENTE_SLUG, clientes: CAL_CLIENTES, onChange: () => { try { renderEntregaveis(); } catch (e) { /* aba ainda não carregou */ } } });
   carregarPerfil();
   carregarIdentidadeRepo();
 </script>

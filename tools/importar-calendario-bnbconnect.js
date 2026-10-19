@@ -9,7 +9,7 @@
 //                                                              sem tocar em data nem status mexidos no dashboard
 //
 // Cada peça vira um item com origem_id = "bnbconnect:<id>", então rodar de novo não duplica.
-// Requer as colunas novas de itens_trabalho (supabase/calendario-colunas.sql).
+// Requer as colunas novas de itens_trabalho (supabase/calendario-v2.sql).
 
 const SUPABASE_URL = "https://pgqpdjtandledmrgmych.supabase.co";
 const KEY = "sb_publishable_tFx7JYCHVE138hba9Qq4sQ_4RPnJLVv";
@@ -69,7 +69,7 @@ async function main() {
   const ex = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?cliente=eq.${CLIENTE}&origem_id=not.is.null&select=id,origem_id`, { headers: H });
   let existentes = new Map();
   if (ex.ok) existentes = new Map((await ex.json()).map((r) => [r.origem_id, r.id]));
-  else if (dryRun) console.warn("Aviso: colunas novas ainda não existem no banco (rode supabase/calendario-colunas.sql). Simulando sem itens existentes.");
+  else if (dryRun) console.warn("Aviso: colunas novas ainda não existem no banco (rode supabase/calendario-v2.sql). Simulando sem itens existentes.");
   else throw new Error("Erro lendo itens existentes (as colunas novas já existem?): " + (await ex.text()));
 
   const novos = itens.filter((i) => !existentes.has(i.origem_id));
