@@ -230,7 +230,7 @@
       if (cli && slug !== cli) return;
       S.perfis[slug].forEach((e, i) => {
         if (!(e.frequencia === "semanal" || e.frequencia === "mensal") || !(e.quantidade > 0) || !(e.area || e.canal)) return;
-        out.push({ id: e.id || `${slug}:${i}`, cliente: slug, descricao: e.descricao || "", freq: e.frequencia, qtd: e.quantidade, area: e.area || "social", categoria: e.categoria || "", canal: e.canal || "" });
+        out.push({ id: e.id || `${slug}:${i}`, cliente: slug, descricao: e.descricao || "", freq: e.frequencia, qtd: e.quantidade, area: e.area || "social", categoria: e.categoria || "", canal: e.canal || "", desde: e.desde || "" });
       });
     });
     return out;
@@ -242,10 +242,14 @@
 
   function gerarSlots(de, ate) {
     const slots = [];
+    /* sem "vale desde", o planejado só olha da semana atual em diante (não cobra o que veio antes do rastreio) */
+    const desdePadrao = iso(segunda(new Date()));
     entregaveisDoEscopo().forEach((e) => {
+      const desde = e.desde || desdePadrao;
       if (e.freq === "semanal") {
         for (let mon = segunda(de); iso(mon) <= iso(ate); mon = somaDias(mon, 7)) {
           const chave = iso(mon), fim = somaDias(mon, 6);
+          if (iso(fim) < desde) continue;
           if (excecaoDe(e.cliente, e.id, chave)) continue;
           const dias = diasUteisDoPeriodo(mon, somaDias(mon, 4));
           for (let k = 0; k < e.qtd; k++) slots.push({ ent: e, chave, ini: chave, fim: iso(fim), data: iso(espalhar(dias, e.qtd, k)), k });
@@ -253,6 +257,7 @@
       } else {
         for (let m = new Date(de.getFullYear(), de.getMonth(), 1); iso(m) <= iso(ate); m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
           const chave = iso(m), fim = new Date(m.getFullYear(), m.getMonth() + 1, 0);
+          if (iso(fim) < desde) continue;
           if (excecaoDe(e.cliente, e.id, chave)) continue;
           const dias = diasUteisDoPeriodo(m, fim);
           for (let k = 0; k < e.qtd; k++) slots.push({ ent: e, chave, ini: chave, fim: iso(fim), data: iso(espalhar(dias, e.qtd, k)), k });
@@ -276,7 +281,8 @@
       if (i) { s.item = i; usados.add(i.id); }
     });
     const hoje = hojeIso();
-    slots.forEach((s) => { s.estado = s.item ? "coberto" : (s.data < hoje ? "atrasado" : "aberto"); });
+    /* o espaço vale para o período inteiro: só atrasa depois que a semana (ou o mês) terminou */
+    slots.forEach((s) => { s.estado = s.item ? "coberto" : (s.fim < hoje ? "atrasado" : "aberto"); });
   }
 
   const slotsDoDia = (di) => S.slots.filter((s) => s.data === di);

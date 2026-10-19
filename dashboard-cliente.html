@@ -703,7 +703,7 @@
         <!-- ENTREGÁVEIS -->
         <div class="card" id="perfilSub-entregaveis" style="display:none;">
           <h2>Entregáveis prometidos <span class="accent" id="entregaveisPeriodo"></span></h2>
-          <div class="note" style="margin-top:0;">O que foi combinado com o cliente. Com quantidade e (canal ou área), o Calendário mostra os espaços esperados de cada semana ou mês (visão "Sobrepor planejado") e aqui você vê quantos já têm item. Cada espaço vale para a semana inteira; sem dia marcado, ele fica espalhado nos dias úteis.</div>
+          <div class="note" style="margin-top:0;">O que foi combinado com o cliente. Com quantidade e (canal ou área), o Calendário mostra os espaços esperados de cada semana ou mês (visão "Sobrepor planejado") e aqui você vê quantos já têm item. Cada espaço vale para a semana inteira; sem dia marcado, ele fica espalhado nos dias úteis. Sem "Vale desde", só conta da semana atual em diante.</div>
           <div id="entregaveisSemColuna" class="note" style="display:none; color:var(--orange);"></div>
           <div id="entregaveisWrap"></div>
           <div class="grid g2" style="margin-top:14px;">
@@ -743,6 +743,10 @@
               <label class="meta-label">Categoria (opcional)</label>
               <input class="meta-input" id="entCategoria" list="entCategorias" placeholder="ex: Otimização, Reel, Relatório">
               <datalist id="entCategorias"></datalist>
+            </div>
+            <div class="meta-field" style="margin-bottom:0;">
+              <label class="meta-label">Vale desde (opcional)</label>
+              <input class="meta-input" id="entDesde" type="date">
             </div>
           </div>
           <div style="display:flex; gap:10px; margin-top:12px;">
@@ -1379,10 +1383,12 @@
       canal: document.getElementById("entCanal").value || null,
       area: document.getElementById("entArea").value || null,
       categoria: document.getElementById("entCategoria").value.trim() || null,
+      desde: document.getElementById("entDesde").value || null,
     });
     document.getElementById("entDescricao").value = "";
     document.getElementById("entQuantidade").value = "";
     document.getElementById("entCategoria").value = "";
+    document.getElementById("entDesde").value = "";
     renderEntregaveis();
   }
   function removerEntregavel(i) { entregaveisLista.splice(i, 1); renderEntregaveis(); }
