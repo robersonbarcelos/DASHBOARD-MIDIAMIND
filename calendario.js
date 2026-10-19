@@ -264,9 +264,13 @@
         }
       }
     });
+    const pos = lerPos();
+    slots.forEach((s) => { s.pid = `${s.ent.cliente}|${s.ent.id}|${s.chave}|${s.k}`; if (pos[s.pid] && pos[s.pid] >= s.ini && pos[s.pid] <= s.fim) s.data = pos[s.pid]; });
     casar(slots);
     return slots;
   }
+  function lerPos() { try { return JSON.parse(localStorage.getItem("cal3pos") || "{}"); } catch (e) { return {}; } }
+  function guardarPos(pid, dia) { try { const p = lerPos(); p[pid] = dia; localStorage.setItem("cal3pos", JSON.stringify(p)); } catch (e) { /* sem storage */ } }
 
   /* casa espaço com item real: mesma área (e canal/categoria, se definidos) dentro do período do espaço */
   function casar(slots) {
@@ -335,7 +339,7 @@
     if (s.estado === "coberto") {
       return `<div class="cal2-ghost coberto" style="--a:${cor}" data-id="${s.item.id}" title="Coberto por: ${esc(s.item.titulo)}"><small>${cli}<span class="cal2-gl">${esc(rot)}</span><span class="cal2-sdot" style="background:${STATUS_COR[s.item.status]}">${s.item.status === "feito" || s.item.status === "agendado" ? "✓" : ""}</span></small><b>${esc(s.item.titulo)}</b></div>`;
     }
-    return `<div class="cal2-ghost ${s.estado}" style="--a:${cor}" title="${esc(s.ent.descricao)}"><small>${cli}<span class="cal2-gl">${esc(rot)}</span><span class="cal2-gs">${s.estado === "atrasado" ? "em atraso" : "em aberto"}</span></small>
+    return `<div class="cal2-ghost ${s.estado}" style="--a:${cor}" draggable="true" data-slot="${idx}" title="${esc(s.ent.descricao)} · arraste para outro dia da mesma semana/mês"><small>${cli}<span class="cal2-gl">${esc(rot)}</span><span class="cal2-gs">${s.estado === "atrasado" ? "em atraso" : "em aberto"}</span></small>
       <span class="cal2-gb"><button data-planejar="${idx}">+ Planejar</button><button data-pular="${idx}" title="Não haverá este espaço neste período">Pular</button></span></div>`;
   }
 
@@ -522,11 +526,13 @@
     });
     root.addEventListener("change", (e) => { const f = e.target.dataset && e.target.dataset.f; if (!f) return; S.f[f] = e.target.value; if (f === "cliente") S.f.off.linha = []; salvarFiltros(); render(); });
     root.addEventListener("input", (e) => { if (e.target.dataset && e.target.dataset.f === "q") { S.f.q = e.target.value; salvarFiltros(); render(); } });
-    root.addEventListener("dragstart", (e) => { const c = e.target.closest && e.target.closest(".cal2-post"); if (!c) return; S.dragId = c.dataset.id; e.dataTransfer.setData("text/plain", c.dataset.id); e.dataTransfer.effectAllowed = "move"; c.classList.add("drag"); });
+    root.addEventListener("dragstart", (e) => { const g = e.target.closest && e.target.closest(".cal2-ghost[data-slot]"); if (g) { S.dragSlot = +g.dataset.slot; S.dragId = "slot"; e.dataTransfer.setData("text/plain", "slot"); e.dataTransfer.effectAllowed = "move"; return; } const c = e.target.closest && e.target.closest(".cal2-post"); if (!c) return; S.dragId = c.dataset.id; e.dataTransfer.setData("text/plain", c.dataset.id); e.dataTransfer.effectAllowed = "move"; c.classList.add("drag"); });
     root.addEventListener("dragend", (e) => { S.dragId = null; const c = e.target.closest && e.target.closest(".cal2-post"); if (c) c.classList.remove("drag"); root.querySelectorAll(".drop").forEach((x) => x.classList.remove("drop")); });
     root.addEventListener("dragover", (e) => { const z = e.target.closest && e.target.closest("[data-drop]"); if (z && S.dragId) { e.preventDefault(); z.classList.add("drop"); } });
     root.addEventListener("dragleave", (e) => { const z = e.target.closest && e.target.closest("[data-drop]"); if (z && !z.contains(e.relatedTarget)) z.classList.remove("drop"); });
-    root.addEventListener("drop", (e) => { const z = e.target.closest && e.target.closest("[data-drop]"); if (!z || !S.dragId) return; e.preventDefault(); z.classList.remove("drop"); const id = S.dragId; S.dragId = null; mover(id, z.dataset.drop, z.dataset.v); });
+    root.addEventListener("drop", (e) => { const z = e.target.closest && e.target.closest("[data-drop]"); if (!z || !S.dragId) return; e.preventDefault(); z.classList.remove("drop"); const id = S.dragId; S.dragId = null;
+      if (id === "slot") { const s = S.slots[S.dragSlot], v = z.dataset.v; S.dragSlot = null; if (!s || z.dataset.drop !== "data" || !v) return; if (v < s.ini || v > s.fim) { toast("Este espaço vale para " + dm(s.ini) + " a " + dm(s.fim) + ". Solte dentro desse período.", true); return; } guardarPos(s.pid, v); render(); return; }
+      mover(id, z.dataset.drop, z.dataset.v); });
   }
 
   /* ---------- planejar espaço / pular / planejar tudo ---------- */
