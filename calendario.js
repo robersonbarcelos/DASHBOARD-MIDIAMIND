@@ -170,7 +170,16 @@
       method: "POST", headers: Object.assign({}, S.opts.headers(), { Prefer: (extra && extra.prefer) || "return=minimal" }),
       body: JSON.stringify(linhas),
     });
-    if (!r.ok) throw new Error(await r.text());
+    if (!r.ok) {
+      const msg = await r.text();
+      // banco sem as colunas novas: tenta de novo só com as colunas antigas (a área é deduzida do formato)
+      if (tabela === "itens_trabalho" && !(extra && extra.semNovas) && /42703|PGRST204|column/i.test(msg)) {
+        const novas = ["area", "linha", "objetivo", "pontos", "nota", "link_ref", "link_original", "texto_base", "imagens", "origem_id"];
+        const velhas = linhas.map((l) => { const c = Object.assign({}, l); novas.forEach((k) => delete c[k]); return c; });
+        return inserir(tabela, velhas, Object.assign({}, extra, { semNovas: true, query: "" }));
+      }
+      throw new Error(msg);
+    }
   }
   const erroColuna = (m) => /42703|42P01|PGRST204|PGRST205|column|relation/i.test(String(m));
   const AVISO_SQL = "O banco ainda não tem as colunas/tabelas novas. Rode supabase/calendario-v2.sql no Supabase.";
