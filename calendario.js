@@ -22,6 +22,7 @@
     { id: "aprovado", nome: "Aprovado" },
     { id: "finalizado", nome: "Finalizado" },
   ];
+  const SIGLA = { planejado: "PLAN", atrasado: "ATRAS", aguardando_aprovacao: "AGUARD", aprovado: "APROV", finalizado: "FIM" };
   const STATUS_COR = { planejado: "var(--blue)", atrasado: "var(--red)", aguardando_aprovacao: "var(--orange)", aprovado: "var(--purple)", finalizado: "var(--green)" };
   /* status antigos viram os 4 novos; "atrasado" é automático: planejado com data que já passou */
   const LEGADO = { backlog: "planejado", producao: "planejado", revisao_interna: "planejado", ajustes: "planejado", aprovacao_cliente: "aguardando_aprovacao", agendado: "aprovado", feito: "finalizado", problema: "planejado" };
@@ -338,7 +339,7 @@
     const linhaTag = i.linha ? `<span class="cal2-ln">${esc(codigoLinha(i.linha))}</span>` : "";
     const extra = modo === "compacto" ? "" : (i.resumo ? `<span class="cal2-r">${esc(i.resumo)}</span>` : "");
     return `<div class="cal2-post${i.status === "atrasado" ? " prob" : ""}" style="--c:${cor}" draggable="true" data-id="${i.id}" title="${esc(i.titulo)} · ${esc(st.nome)}">
-      <small>${i.formato && ehFormatoSocial(i.formato) ? badgeFormato(i.formato) : badgeArea(i)}${linhaTag}${flags}${cli}<span class="cal2-sdot" style="background:${STATUS_COR[i.status]}" title="${esc(st.nome)}">${i.status === "finalizado" ? "✓" : ""}</span></small>
+      <small>${i.formato && ehFormatoSocial(i.formato) ? badgeFormato(i.formato) : badgeArea(i)}${linhaTag}<span class="cal2-sg" style="--c:${STATUS_COR[i.status]}" title="${esc(st.nome)}">${SIGLA[i.status] || ""}</span>${flags}${cli}</small>
       <span class="cal2-t"><b>${esc(i.titulo)}</b>${extra}</span></div>`;
   }
 
@@ -791,6 +792,7 @@
 .cal2-ln{font-size:9.5px;font-weight:800;color:var(--c)}
 .cal2-ic{font-size:11px;color:var(--muted)}
 .cal2-cli{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:18px;padding:0 4px;border-radius:5px;font-size:9px;font-weight:800;color:#fff;flex:none}
+.cal2-sg{font-size:9px;font-weight:800;letter-spacing:.04em;padding:1px 5px;border-radius:4px;border:1px solid var(--c);color:var(--c);line-height:1.3;flex:none}
 .cal2-sdot{margin-left:auto;width:14px;height:14px;border-radius:50%;font-size:9px;line-height:14px;text-align:center;color:#fff;font-weight:800;flex:none}
 .cal2-ghost{border:1.5px dashed var(--a);border-radius:7px;padding:5px 7px;display:flex;flex-direction:column;gap:4px;background:transparent;min-width:0}
 .cal2-ghost small{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
