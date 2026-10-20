@@ -1058,12 +1058,12 @@
     backlog: "Backlog", producao: "Produção", revisao_interna: "Revisão interna",
     ajustes: "Ajustes", aprovacao_cliente: "Aprovação cliente", agendado: "Agendado",
     feito: "Feito", problema: "Problema",
-    planejado: "Planejado", atrasado: "Atrasado", aguardando_aprovacao: "Aguardando aprovação", finalizado: "Finalizado",
+    planejado: "Planejado", atrasado: "Atrasado", aguardando_aprovacao: "Aguardando aprovação", aprovado: "Aprovado", finalizado: "Finalizado",
   };
   const STATUS_PILL = {
     backlog: "muted", producao: "ok", revisao_interna: "ok", ajustes: "muted",
     aprovacao_cliente: "ok", agendado: "ok", feito: "ok", problema: "muted",
-    planejado: "muted", atrasado: "muted", aguardando_aprovacao: "ok", finalizado: "ok",
+    planejado: "muted", atrasado: "muted", aguardando_aprovacao: "ok", aprovado: "ok", finalizado: "ok",
   };
 
   // ---------- Perfil do cliente ----------
@@ -1319,7 +1319,7 @@
         return `<div class="ent-card">${rm(i)}
           <div class="canal">${rotulo}${e.categoria ? `<span class="pill muted">${escapeHtml(e.categoria)}</span>` : ""}<span class="pill muted" style="margin-left:auto; margin-right:18px;">${e.frequencia === "semanal" ? "por semana" : "por mês"}</span></div>
           <div class="num" style="color:${completo ? "var(--green)" : "var(--ink)"};">${prontos}<small> / ${total}</small></div>
-          <div class="ent-sub">${completo ? "meta do período cumprida" : "finalizados"}${emProducao > 0 ? ` · +${emProducao} planejados / em aprovação` : ""}</div>
+          <div class="ent-sub">${completo ? "meta do período cumprida" : "finalizados"}${emProducao > 0 ? ` · +${emProducao} em andamento (planejados, em aprovação ou aprovados)` : ""}</div>
           <div class="ent-bar"><i style="width:${pct}%; background:${cor};"></i></div>
           <div class="ent-minis">${linhasSlot}</div>
           ${botao}

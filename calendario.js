@@ -19,11 +19,12 @@
     { id: "planejado", nome: "Planejado" },
     { id: "atrasado", nome: "Atrasado" },
     { id: "aguardando_aprovacao", nome: "Aguardando aprovação" },
+    { id: "aprovado", nome: "Aprovado" },
     { id: "finalizado", nome: "Finalizado" },
   ];
-  const STATUS_COR = { planejado: "var(--blue)", atrasado: "var(--red)", aguardando_aprovacao: "var(--orange)", finalizado: "var(--green)" };
+  const STATUS_COR = { planejado: "var(--blue)", atrasado: "var(--red)", aguardando_aprovacao: "var(--orange)", aprovado: "var(--purple)", finalizado: "var(--green)" };
   /* status antigos viram os 4 novos; "atrasado" é automático: planejado com data que já passou */
-  const LEGADO = { backlog: "planejado", producao: "planejado", revisao_interna: "planejado", ajustes: "planejado", aprovacao_cliente: "aguardando_aprovacao", agendado: "finalizado", feito: "finalizado", problema: "planejado" };
+  const LEGADO = { backlog: "planejado", producao: "planejado", revisao_interna: "planejado", ajustes: "planejado", aprovacao_cliente: "aguardando_aprovacao", agendado: "aprovado", feito: "finalizado", problema: "planejado" };
   const stBase = (s) => { s = LEGADO[s] || s || "planejado"; return s === "atrasado" ? "planejado" : s; };
   const stEf = (s, d) => { const b = stBase(s); return b === "planejado" && d && d < new Date().toISOString().slice(0, 10) ? "atrasado" : b; };
   const FORMATOS = [

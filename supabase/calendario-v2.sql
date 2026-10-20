@@ -13,6 +13,7 @@ alter table itens_trabalho
   add column if not exists texto_base text,
   add column if not exists imagens jsonb not null default '[]',
   add column if not exists origem_id text,
+  add column if not exists formato text,
   add column if not exists area text,
   add column if not exists roteiro text,
   add column if not exists pendencias jsonb not null default '[]';
