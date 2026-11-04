@@ -1216,6 +1216,12 @@
 
   // ---------- Financeiro do cliente: histórico, registro e status do mês ----------
   let pagamentosCliente = [];
+  function formaPreferida(p) {
+    const m = /forma de pagamento\s*:\s*([^\n]+)/i.exec(String((p && p.dados_faturamento) || ""));
+    if (!m) return "";
+    const t = m[1].toLowerCase();
+    return t.includes("pix") ? "pix" : t.includes("boleto") ? "boleto" : t.includes("cripto") ? "cripto" : t.includes("cart") ? "cartao" : t.includes("transf") || t.includes("ted") ? "transferencia" : t.includes("dinheiro") || t.includes("dep") ? "deposito" : "outro";
+  }
   const brlFin = (v) => "R$ " + Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const dataBR = (d) => d ? String(d).slice(0, 10).split("-").reverse().join("/") : "—";
   async function carregarPagamentos() {
@@ -1223,6 +1229,7 @@
     const hoje = new Date().toISOString().slice(0, 10);
     if (!document.getElementById("fpData").value) document.getElementById("fpData").value = hoje;
     if (!document.getElementById("fpMes").value) document.getElementById("fpMes").value = hoje.slice(0, 7);
+    const fpf = formaPreferida(perfilCache); if (fpf) document.getElementById("fpForma").value = fpf;
     if (!document.getElementById("fpValor").value && perfilCache && perfilCache.contrato_valor != null) document.getElementById("fpValor").value = perfilCache.contrato_valor;
     try {
       const r = await fetch(`${SUPABASE_URL}/rest/v1/pagamentos_historico?select=*&cliente=eq.${CLIENTE_SLUG}&order=data_pagamento.desc&limit=100`, { headers: metaHeaders() });

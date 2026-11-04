@@ -573,6 +573,12 @@
     throw new Error(t);
   }
 
+  function formaPreferida(p) {
+    const m = /forma de pagamento\s*:\s*([^\n]+)/i.exec(String((p && p.dados_faturamento) || ""));
+    if (!m) return "";
+    const t = m[1].toLowerCase();
+    return t.includes("pix") ? "pix" : t.includes("boleto") ? "boleto" : t.includes("cripto") ? "cripto" : t.includes("cart") ? "cartao" : t.includes("transf") || t.includes("ted") ? "transferencia" : t.includes("dinheiro") || t.includes("dep") ? "deposito" : "outro";
+  }
   // ---------- Cobranças na tela inicial: NF a gerar, pagamento a confirmar ----------
   function renderCobrancas() {
     const el = document.getElementById("cobrancasWrap");
@@ -609,7 +615,7 @@
             <a class="meta-btn meta-btn-ghost" href="/dashboard-cliente.html?cliente=${p.cliente}#financeiro" style="text-decoration:none;">Dados da NF</a>
           </div>
           ${aberta ? `<div style="width:100%; display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end; padding-top:8px;">
-            <label class="meta-label" style="margin:0;">Forma<select class="meta-input" id="cobForma">${FORMAS_PAG.map(f => '<option value="' + f[0] + '">' + f[1] + "</option>").join("")}</select></label>
+            <label class="meta-label" style="margin:0;">Forma<select class="meta-input" id="cobForma">${FORMAS_PAG.map(f => '<option value="' + f[0] + '"' + (f[0] === formaPreferida(p) ? " selected" : "") + ">" + f[1] + "</option>").join("")}</select></label>
             <label class="meta-label" style="margin:0;">Data<input class="meta-input" id="cobData" type="date" value="${hojeIso()}"></label>
             <button class="meta-btn meta-btn-primary" onclick="confirmarPagamento('${p.cliente}','${mes}')">Confirmar</button>
             <button class="meta-btn meta-btn-ghost" onclick="abrirPagamento(null)">Cancelar</button>
