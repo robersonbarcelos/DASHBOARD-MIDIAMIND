@@ -85,6 +85,11 @@
   .kpi .v{font-size:22px; font-weight:800; margin-top:6px;}
 
   .section{margin-bottom:22px;}
+  .nf-passos{margin:0; padding-left:20px; display:flex; flex-direction:column; gap:12px; font-size:13px; line-height:1.55;}
+  .nf-passos ul{margin:6px 0 0; padding-left:18px;}
+  .nf-cod{display:inline-flex; align-items:center; gap:8px;}
+  .nf-cod code{font:12.5px ui-monospace, Menlo, Consolas, monospace; background:var(--panel-2); border:1px solid var(--line); border-radius:6px; padding:2px 7px;}
+  .nf-cp{padding:3px 9px; font-size:11px;}
   .note{font-size:11.5px; color:var(--muted); background:var(--panel-2); border:1px dashed var(--line); border-radius:8px; padding:9px 12px; margin-top:12px;}
 
   .meta-field{margin-bottom:12px;}
@@ -269,6 +274,35 @@
         </div>
       </div>
 
+      <div class="section">
+        <div class="card">
+          <h2>🧾 Como emitir NFS-e (novo sistema, passo a passo)</h2>
+          <ol class="nf-passos">
+            <li><b>Acesso ao sistema.</b> Entrar com login e senha e escolher a opção <b>Nota Completa</b>.</li>
+            <li><b>Dados do cliente (tomador).</b> Preencher e conferir. Os dados de cada cliente estão no Perfil › Financeiro, prontos para copiar.</li>
+            <li><b>Local do fornecimento.</b> Santa Maria / RS.</li>
+            <li><b>Serviço / fornecimento prestado.</b> Escolher os códigos conforme o tipo de operação:
+              <div class="tbl-wrap" style="margin-top:8px;"><table class="tbl">
+                <thead><tr><th>Campo</th><th>Roupa</th><th>Mídias sociais</th></tr></thead>
+                <tbody>
+                  <tr><td>Código de Tributação Nacional</td><td><span class="nf-cod"><code>140901</code><button class="meta-btn meta-btn-ghost nf-cp" onclick="copiarTexto('140901', this)">Copiar</button></span></td><td><span class="nf-cod"><code>170601</code><button class="meta-btn meta-btn-ghost nf-cp" onclick="copiarTexto('170601', this)">Copiar</button></span></td></tr>
+                  <tr><td>Código Complementar Municipal</td><td colspan="2">Selecionar o código que aparecer no sistema</td></tr>
+                  <tr><td>NBS</td><td><span class="nf-cod"><code>1.2604.00.00</code><button class="meta-btn meta-btn-ghost nf-cp" onclick="copiarTexto('1.2604.00.00', this)">Copiar</button></span></td><td><span class="nf-cod"><code>1.1406.11.00</code><button class="meta-btn meta-btn-ghost nf-cp" onclick="copiarTexto('1.1406.11.00', this)">Copiar</button></span></td></tr>
+                </tbody></table></div>
+            </li>
+            <li><b>Descrição do serviço.</b> Descrever o serviço de acordo com a operação realizada. Nas notas de mídias sociais já emitidas foi usado: <span class="nf-cod"><code>serviço de material digital</code><button class="meta-btn meta-btn-ghost nf-cp" onclick="copiarTexto('serviço de material digital', this)">Copiar</button></span></li>
+            <li><b>Valores e tributação (PIS/COFINS e ISSQN).</b>
+              <ul>
+                <li>Informar o valor da nota fiscal.</li>
+                <li>Situação tributária do PIS/COFINS: código <b>49</b> (Outras operações de saída).</li>
+                <li>Tipo de retenção do PIS/COFINS/CSLL: código <b>0</b> (não retidos, como nas notas já emitidas).</li>
+              </ul>
+            </li>
+          </ol>
+          <div class="note">O texto original terminava neste ponto. Se houver mais passos (ISSQN, conferência, emissão e envio ao cliente), é só acrescentar aqui.</div>
+        </div>
+      </div>
+
       <div class="grid g2">
         <div class="section">
           <div class="card">
@@ -348,6 +382,14 @@
     }, extra || {});
   }
 
+  async function copiarTexto(txt, btn) {
+    const ok = () => { const t = btn.textContent; btn.textContent = "Copiado ✓"; setTimeout(() => { btn.textContent = t; }, 1400); };
+    try { await navigator.clipboard.writeText(txt); ok(); return; } catch (e) { /* tenta o método antigo */ }
+    const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); ok(); } catch (e) { btn.textContent = "Não copiou"; }
+    ta.remove();
+  }
   function setView(name) {
     document.querySelectorAll('.tabbtn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === name));
     document.querySelectorAll('.rail button[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === name));
