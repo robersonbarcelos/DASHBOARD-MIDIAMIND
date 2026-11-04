@@ -1293,6 +1293,7 @@
     const regraIdx = linhas.findIndex((l) => /^cobran[cç]a\s*:/i.test(l.trim()));
     const regra = regraIdx >= 0 ? linhas[regraIdx].replace(/^cobran[cç]a\s*:\s*/i, "").trim() : "";
     const dados = linhas.filter((_, i) => i !== regraIdx).join("\n").trim();
+    const semNF = /sems+notas+fiscal/i.test(String(p.dados_faturamento || ""));
     const contato = [p.contato_financeiro_nome, p.contato_financeiro_contato].filter(Boolean).join(" · ");
     const venc = p.contrato_vencimento ? p.contrato_vencimento.split("-").reverse().join("/") : "";
     cobrancaTextos = {
@@ -1305,11 +1306,11 @@
     const linha = (rotulo, valor, chave) => valor ? '<div class="cob-row"><div><div class="cob-l">' + rotulo + '</div><div class="cob-v">' + escapeHtml(valor) + '</div></div><button class="meta-btn meta-btn-ghost cob-b" onclick="copiarCobranca(\'' + chave + '\', this)">Copiar</button></div>' : "";
     el.innerHTML = '<div class="cob">' +
       '<div class="cob-h"><b>Cobrança e nota fiscal</b><button class="meta-btn meta-btn-primary cob-b" onclick="copiarCobranca(\'tudo\', this)">Copiar tudo</button></div>' +
-      linha("Enviar a NF para", contato, "contato") +
-      linha("Valor da NF", brl, "valor") +
+      linha(semNF ? "Contato do financeiro" : "Enviar a NF para", contato, "contato") +
+      linha(semNF ? "Valor mensal" : "Valor da NF", brl, "valor") +
       linha("Quando cobrar", regra, "regra") +
       (venc ? '<div class="cob-row"><div><div class="cob-l">Próximo vencimento</div><div class="cob-v">' + venc + ' <span class="pill muted">' + escapeHtml(p.contrato_recorrencia || "mensal") + '</span></div></div></div>' : "") +
-      (dados ? '<div class="cob-row" style="align-items:flex-start;"><div style="min-width:0; flex:1;"><div class="cob-l">Dados do tomador</div><pre class="cob-pre">' + escapeHtml(dados) + '</pre></div><button class="meta-btn meta-btn-ghost cob-b" onclick="copiarCobranca(\'dados\', this)">Copiar</button></div>' : "") +
+      (dados ? '<div class="cob-row" style="align-items:flex-start;"><div style="min-width:0; flex:1;"><div class="cob-l">' + (semNF ? "Condições" : "Dados do tomador") + '</div><pre class="cob-pre">' + escapeHtml(dados) + '</pre></div><button class="meta-btn meta-btn-ghost cob-b" onclick="copiarCobranca(\'dados\', this)">Copiar</button></div>' : "") +
       '</div>';
   }
   function CLIENTE_SLUG_NOME() { try { return (CAL_CLIENTES[CLIENTE_SLUG] || {}).nome || CLIENTE_SLUG; } catch (e) { return CLIENTE_SLUG; } }

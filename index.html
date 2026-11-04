@@ -621,6 +621,7 @@
     const t = m[1].toLowerCase();
     return t.includes("pix") ? "pix" : t.includes("boleto") ? "boleto" : t.includes("cripto") ? "cripto" : t.includes("cart") ? "cartao" : t.includes("transf") || t.includes("ted") ? "transferencia" : t.includes("dinheiro") || t.includes("dep") ? "deposito" : "outro";
   }
+  const semNotaFiscal = (p) => /sem\s+nota\s+fiscal/i.test(String((p && p.dados_faturamento) || ""));
   // ---------- Cobranças na tela inicial: NF a gerar, pagamento a confirmar ----------
   function renderCobrancas() {
     const el = document.getElementById("cobrancasWrap");
@@ -645,16 +646,17 @@
         const venc = dias < 0 ? "venceu há " + (-dias) + " dia(s)" : dias === 0 ? "vence hoje" : "vence em " + dias + " dia(s)";
         const contato = [p.contato_financeiro_nome, p.contato_financeiro_contato].filter(Boolean).join(" · ");
         const aberta = cobrancaAberta === p.cliente;
+        const semNF = semNotaFiscal(p);
         return `<div class="hoje-item" style="flex-wrap:wrap; gap:8px 12px; align-items:flex-start;">
           <div style="flex:1; min-width:220px;">
             <div style="font-weight:700;">${escapeHtml(nomeCliente(p.cliente))} <span class="mono" style="font-weight:600; color:var(--muted-2);">${fmtBRL(p.contrato_valor)}</span></div>
             <div style="font-size:12px; color:${dias < 0 ? "var(--red)" : "var(--muted-2)"};">${venc} · ${dm(p.contrato_vencimento)}${contato ? " · " + escapeHtml(contato) : ""}</div>
-            <div style="margin-top:4px;">${nf ? '<span class="pill ok">NF emitida · aguardando pagamento</span>' : '<span class="alert-badge">Gerar nota fiscal</span>'}</div>
+            <div style="margin-top:4px;">${semNF ? '<span class="pill muted">Sem nota fiscal · aguardando pagamento</span>' : nf ? '<span class="pill ok">NF emitida · aguardando pagamento</span>' : '<span class="alert-badge">Gerar nota fiscal</span>'}</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            ${nf ? "" : `<button class="meta-btn meta-btn-ghost" onclick="marcarNF('${p.cliente}','${mes}')">NF emitida ✓</button>`}
+            ${nf || semNF ? "" : `<button class="meta-btn meta-btn-ghost" onclick="marcarNF('${p.cliente}','${mes}')">NF emitida ✓</button>`}
             <button class="meta-btn meta-btn-primary" onclick="abrirPagamento('${p.cliente}')">Confirmar pagamento</button>
-            <a class="meta-btn meta-btn-ghost" href="/dashboard-cliente.html?cliente=${p.cliente}#financeiro" style="text-decoration:none;">Dados da NF</a>
+            <a class="meta-btn meta-btn-ghost" href="/dashboard-cliente.html?cliente=${p.cliente}#financeiro" style="text-decoration:none;">${semNF ? "Financeiro" : "Dados da NF"}</a>
           </div>
           ${aberta ? `<div style="width:100%; display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end; padding-top:8px;">
             <label class="meta-label" style="margin:0;">Forma<select class="meta-input" id="cobForma">${FORMAS_PAG.map(f => '<option value="' + f[0] + '"' + (f[0] === formaPreferida(p) ? " selected" : "") + ">" + f[1] + "</option>").join("")}</select></label>
