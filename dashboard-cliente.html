@@ -1242,7 +1242,7 @@
     const total = pagamentosCliente.filter((p) => p.status === "pago").reduce((s, p) => s + (Number(p.valor) || 0), 0);
     document.getElementById("fpTotal").textContent = pagamentosCliente.length ? "· " + pagamentosCliente.length + " pagamento(s), " + brlFin(total) + " recebidos" : "";
     el.innerHTML = pagamentosCliente.length
-      ? '<table class="tbl"><thead><tr><th>Data</th><th>Valor</th><th>Mês ref.</th><th>Forma</th><th>Status</th></tr></thead><tbody>' + pagamentosCliente.map((p) => '<tr><td class="mono">' + dataBR(p.data_pagamento) + '</td><td class="mono">' + brlFin(p.valor) + '</td><td class="mono">' + escapeHtml(p.mes_referencia || "—") + '</td><td>' + escapeHtml(p.forma_pagamento || "—") + '</td><td><span class="pill ' + (p.status === "pago" ? "ok" : "muted") + '">' + (p.status === "nf_emitida" ? "NF emitida" : escapeHtml(p.status || "")) + "</span></td></tr>").join("") + "</tbody></table>"
+      ? '<table class="tbl"><thead><tr><th>Data</th><th>Valor</th><th>Mês ref.</th><th>Forma</th><th>Status</th></tr></thead><tbody>' + pagamentosCliente.map((p) => '<tr><td class="mono">' + dataBR(p.data_pagamento) + '</td><td class="mono">' + brlFin(p.valor) + '</td><td class="mono">' + escapeHtml(p.mes_referencia || "—") + '</td><td>' + escapeHtml(p.forma_pagamento || "—") + '</td><td><span class="pill ' + (p.status === "pago" ? "ok" : "muted") + '">' + (p.status === "nf_emitida" ? "NF emitida" : p.status === "sem_nf" ? "Sem NF no mês" : escapeHtml(p.status || "")) + "</span></td></tr>").join("") + "</tbody></table>"
       : '<div class="note">Nenhum pagamento registrado ainda para este cliente.</div>';
     renderStatusMes();
   }
