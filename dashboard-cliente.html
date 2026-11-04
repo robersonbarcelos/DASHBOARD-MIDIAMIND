@@ -725,6 +725,7 @@
             <div class="meta-field" style="margin-bottom:0;"><label class="meta-label">Valor (R$)</label><input class="meta-input" id="fpValor" type="number" step="0.01"></div>
             <div class="meta-field" style="margin-bottom:0;"><label class="meta-label">Data do pagamento</label><input class="meta-input" id="fpData" type="date"></div>
             <div class="meta-field" style="margin-bottom:0;"><label class="meta-label">Mês de referência</label><input class="meta-input" id="fpMes" placeholder="ex: 2026-11"></div>
+            <div class="meta-field" style="margin-bottom:0;"><label class="meta-label">Forma de pagamento</label><select class="meta-input" id="fpForma"><option value="pix">Pix</option><option value="boleto">Boleto</option><option value="deposito">Depósito / dinheiro</option><option value="transferencia">Transferência (TED/DOC)</option><option value="cripto">Cripto</option><option value="cartao">Cartão</option><option value="outro">Outro</option></select></div>
             <div class="meta-field" style="margin-bottom:0; display:flex; align-items:flex-end;"><button class="meta-btn meta-btn-primary" onclick="registrarPagamentoCliente()">Registrar pagamento</button></div>
           </div>
           <div id="fpMsg" class="note" style="display:none;"></div>
@@ -1234,7 +1235,7 @@
     const total = pagamentosCliente.filter((p) => p.status === "pago").reduce((s, p) => s + (Number(p.valor) || 0), 0);
     document.getElementById("fpTotal").textContent = pagamentosCliente.length ? "· " + pagamentosCliente.length + " pagamento(s), " + brlFin(total) + " recebidos" : "";
     el.innerHTML = pagamentosCliente.length
-      ? '<table class="tbl"><thead><tr><th>Data</th><th>Valor</th><th>Mês ref.</th><th>Status</th></tr></thead><tbody>' + pagamentosCliente.map((p) => '<tr><td class="mono">' + dataBR(p.data_pagamento) + '</td><td class="mono">' + brlFin(p.valor) + '</td><td class="mono">' + escapeHtml(p.mes_referencia || "—") + '</td><td><span class="pill ' + (p.status === "pago" ? "ok" : "muted") + '">' + escapeHtml(p.status || "") + "</span></td></tr>").join("") + "</tbody></table>"
+      ? '<table class="tbl"><thead><tr><th>Data</th><th>Valor</th><th>Mês ref.</th><th>Forma</th><th>Status</th></tr></thead><tbody>' + pagamentosCliente.map((p) => '<tr><td class="mono">' + dataBR(p.data_pagamento) + '</td><td class="mono">' + brlFin(p.valor) + '</td><td class="mono">' + escapeHtml(p.mes_referencia || "—") + '</td><td>' + escapeHtml(p.forma_pagamento || "—") + '</td><td><span class="pill ' + (p.status === "pago" ? "ok" : "muted") + '">' + (p.status === "nf_emitida" ? "NF emitida" : escapeHtml(p.status || "")) + "</span></td></tr>").join("") + "</tbody></table>"
       : '<div class="note">Nenhum pagamento registrado ainda para este cliente.</div>';
     renderStatusMes();
   }
@@ -1251,16 +1252,21 @@
   async function registrarPagamentoCliente() {
     const box = document.getElementById("fpMsg");
     const msg = (t, ok) => { box.textContent = t; box.style.display = "block"; box.style.color = ok ? "var(--green)" : "var(--red)"; setTimeout(() => { box.style.display = "none"; }, 4000); };
-    const payload = { cliente: CLIENTE_SLUG, valor: Number(document.getElementById("fpValor").value), data_pagamento: document.getElementById("fpData").value, mes_referencia: document.getElementById("fpMes").value.trim() || null, status: "pago" };
+    const payload = { cliente: CLIENTE_SLUG, valor: Number(document.getElementById("fpValor").value), data_pagamento: document.getElementById("fpData").value, mes_referencia: document.getElementById("fpMes").value.trim() || null, status: "pago", forma_pagamento: document.getElementById("fpForma").value };
     if (!payload.valor || !payload.data_pagamento) { msg("Preencha valor e data.", false); return; }
     if (pagamentosCliente.some((x) => x.status === "pago" && payload.mes_referencia && x.mes_referencia === payload.mes_referencia)) {
       if (!window.__fpConfirma) { window.__fpConfirma = true; msg("Já existe pagamento para " + payload.mes_referencia + ". Clique de novo para registrar mesmo assim.", false); return; }
     }
     window.__fpConfirma = false;
     try {
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/pagamentos_historico`, { method: "POST", headers: metaHeaders({ Prefer: "return=minimal" }), body: JSON.stringify(payload) });
-      if (!r.ok) throw new Error(await r.text());
-      msg("Pagamento registrado!", true);
+      const post = (corpo) => fetch(`${SUPABASE_URL}/rest/v1/pagamentos_historico`, { method: "POST", headers: metaHeaders({ Prefer: "return=minimal" }), body: JSON.stringify(corpo) });
+      let r = await post(payload), semForma = false;
+      if (!r.ok) {
+        const t = await r.text();
+        if (/forma_pagamento|PGRST204|42703|column/i.test(t)) { const resto = Object.assign({}, payload); delete resto.forma_pagamento; r = await post(resto); semForma = true; if (!r.ok) throw new Error(await r.text()); }
+        else throw new Error(t);
+      }
+      msg(semForma ? "Registrado, mas a forma não foi salva: rode supabase/pagamentos-forma.sql no Supabase." : "Pagamento registrado!", !semForma);
       carregarPagamentos();
     } catch (err) { msg("Erro: " + String(err.message || err).slice(0, 120), false); }
   }
@@ -1817,6 +1823,7 @@
   }
   tabButtons.forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.view); }); });
   railButtons.forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.view); }); });
+  if (location.hash === "#financeiro") { setView("perfil"); try { setPerfilTab("financeiro"); } catch (e) { /* aba ainda não carregou */ } }
 
   // Painel de Posts — período + sort + tipo (funcional, sobre os 50 posts reais coletados)
   var postsTable = document.getElementById('postsTable');

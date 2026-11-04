@@ -239,6 +239,7 @@
     <!-- ============ HOJE / MINHAS TAREFAS ============ -->
     <section class="view" id="view-hoje">
       <div class="section">
+        <div id="cobrancasWrap"></div>
         <div id="atrasadasWrap"></div>
       </div>
       <div class="section">
@@ -290,6 +291,10 @@
             <div class="meta-field">
               <label class="meta-label">Mês de referência</label>
               <input class="meta-input" id="pagMesRef" placeholder="ex: 2026-09">
+            </div>
+            <div class="meta-field">
+              <label class="meta-label">Forma</label>
+              <select class="meta-input" id="pagForma"><option value="pix">Pix</option><option value="boleto">Boleto</option><option value="deposito">Depósito / dinheiro</option><option value="transferencia">Transferência (TED/DOC)</option><option value="cripto">Cripto</option><option value="cartao">Cartão</option><option value="outro">Outro</option></select>
             </div>
             <button class="meta-btn meta-btn-primary" onclick="registrarPagamento()">Registrar</button>
           </div>
@@ -546,6 +551,97 @@
   }
 
   let perfisCache = [];
+  let pagamentosCache = [];
+  let cobrancaAberta = null;
+  const FORMAS_PAG = [["pix", "Pix"], ["boleto", "Boleto"], ["deposito", "Depósito / dinheiro"], ["transferencia", "Transferência (TED/DOC)"], ["cripto", "Cripto"], ["cartao", "Cartão"], ["outro", "Outro"]];
+  const nomeForma = (f) => (FORMAS_PAG.find(x => x[0] === f) || [null, f || "—"])[1];
+  const nomeCliente = (slug) => (CLIENTES_COM_PAINEL[slug] && CLIENTES_COM_PAINEL[slug].nome) || slug;
+
+  async function inserirPagamento(payload) {
+    const url = `${SUPABASE_URL}/rest/v1/pagamentos_historico`;
+    const post = (corpo) => fetch(url, { method: "POST", headers: headers({ Prefer: "return=minimal" }), body: JSON.stringify(corpo) });
+    let r = await post(payload);
+    if (r.ok) return { semForma: false };
+    const t = await r.text();
+    if (payload.forma_pagamento && /forma_pagamento|PGRST204|42703|column/i.test(t)) {
+      const resto = Object.assign({}, payload); delete resto.forma_pagamento;
+      r = await post(resto);
+      if (!r.ok) throw new Error(await r.text());
+      return { semForma: true };
+    }
+    throw new Error(t);
+  }
+
+  // ---------- Cobranças na tela inicial: NF a gerar, pagamento a confirmar ----------
+  function renderCobrancas() {
+    const el = document.getElementById("cobrancasWrap");
+    if (!el) return;
+    const lista = [];
+    perfisCache.forEach(p => {
+      if (!p.contrato_vencimento || !p.contrato_valor) return;
+      const dias = diasAteFin(p.contrato_vencimento);
+      if (dias === null || dias > 7) return;
+      const mes = p.contrato_vencimento.slice(0, 7);
+      const rows = pagamentosCache.filter(x => x.cliente === p.cliente && x.mes_referencia === mes);
+      if (rows.some(x => x.status === "pago")) return;
+      lista.push({ p, dias, mes, nf: rows.some(x => x.status === "nf_emitida") });
+    });
+    if (!lista.length) { el.innerHTML = ""; return; }
+    lista.sort((a, b) => a.dias - b.dias);
+    const dm = (iso) => iso.split("-").reverse().join("/");
+    el.innerHTML = `<div class="card" style="border-color:oklch(48% 0.09 85);">
+      <h2><span class="alert-badge" style="background:oklch(30% 0.06 85); color:var(--orange);">💰 ${lista.length} cobrança${lista.length > 1 ? "s" : ""} perto do vencimento</span></h2>
+      <div id="cobrancasMsg" class="note" style="display:none;"></div>
+      ${lista.map(({ p, dias, mes, nf }) => {
+        const venc = dias < 0 ? "venceu há " + (-dias) + " dia(s)" : dias === 0 ? "vence hoje" : "vence em " + dias + " dia(s)";
+        const contato = [p.contato_financeiro_nome, p.contato_financeiro_contato].filter(Boolean).join(" · ");
+        const aberta = cobrancaAberta === p.cliente;
+        return `<div class="hoje-item" style="flex-wrap:wrap; gap:8px 12px; align-items:flex-start;">
+          <div style="flex:1; min-width:220px;">
+            <div style="font-weight:700;">${escapeHtml(nomeCliente(p.cliente))} <span class="mono" style="font-weight:600; color:var(--muted-2);">${fmtBRL(p.contrato_valor)}</span></div>
+            <div style="font-size:12px; color:${dias < 0 ? "var(--red)" : "var(--muted-2)"};">${venc} · ${dm(p.contrato_vencimento)}${contato ? " · " + escapeHtml(contato) : ""}</div>
+            <div style="margin-top:4px;">${nf ? '<span class="pill ok">NF emitida · aguardando pagamento</span>' : '<span class="alert-badge">Gerar nota fiscal</span>'}</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${nf ? "" : `<button class="meta-btn meta-btn-ghost" onclick="marcarNF('${p.cliente}','${mes}')">NF emitida ✓</button>`}
+            <button class="meta-btn meta-btn-primary" onclick="abrirPagamento('${p.cliente}')">Confirmar pagamento</button>
+            <a class="meta-btn meta-btn-ghost" href="/dashboard-cliente.html?cliente=${p.cliente}#financeiro" style="text-decoration:none;">Dados da NF</a>
+          </div>
+          ${aberta ? `<div style="width:100%; display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end; padding-top:8px;">
+            <label class="meta-label" style="margin:0;">Forma<select class="meta-input" id="cobForma">${FORMAS_PAG.map(f => '<option value="' + f[0] + '">' + f[1] + "</option>").join("")}</select></label>
+            <label class="meta-label" style="margin:0;">Data<input class="meta-input" id="cobData" type="date" value="${hojeIso()}"></label>
+            <button class="meta-btn meta-btn-primary" onclick="confirmarPagamento('${p.cliente}','${mes}')">Confirmar</button>
+            <button class="meta-btn meta-btn-ghost" onclick="abrirPagamento(null)">Cancelar</button>
+          </div>` : ""}
+        </div>`;
+      }).join("")}
+    </div>`;
+  }
+  function msgCobranca(t, ok) {
+    const b = document.getElementById("cobrancasMsg");
+    if (!b) return;
+    b.textContent = t; b.style.display = "block"; b.style.color = ok ? "var(--green)" : "var(--red)";
+  }
+  function abrirPagamento(slug) { cobrancaAberta = slug; renderCobrancas(); }
+  async function marcarNF(slug, mes) {
+    const p = perfisCache.find(x => x.cliente === slug); if (!p) return;
+    try {
+      await inserirPagamento({ cliente: slug, valor: Number(p.contrato_valor) || 0, data_pagamento: hojeIso(), mes_referencia: mes, status: "nf_emitida" });
+      await carregarFinanceiro();
+      msgCobranca("NF de " + nomeCliente(slug) + " marcada como emitida.", true);
+    } catch (err) { msgCobranca("Erro: " + String(err.message || err).slice(0, 140), false); }
+  }
+  async function confirmarPagamento(slug, mes) {
+    const p = perfisCache.find(x => x.cliente === slug); if (!p) return;
+    const forma = document.getElementById("cobForma").value, data = document.getElementById("cobData").value || hojeIso();
+    try {
+      const r = await inserirPagamento({ cliente: slug, valor: Number(p.contrato_valor) || 0, data_pagamento: data, mes_referencia: mes, status: "pago", forma_pagamento: forma });
+      cobrancaAberta = null;
+      await carregarFinanceiro();
+      renderCobrancas();
+      msgCobranca(r.semForma ? "Pagamento registrado, mas a forma (" + nomeForma(forma) + ") não foi salva: rode supabase/pagamentos-forma.sql no Supabase." : "Pagamento de " + nomeCliente(slug) + " confirmado (" + nomeForma(forma) + ").", !r.semForma);
+    } catch (err) { msgCobranca("Erro: " + String(err.message || err).slice(0, 140), false); }
+  }
 
   async function carregarFinanceiro() {
     try {
@@ -558,9 +654,12 @@
       perfisCache = await perfisResp.json();
       const pagamentos = await pagResp.json();
 
-      renderFinKpis(pagamentos);
+      pagamentosCache = pagamentos;
+      const soPagos = pagamentos.filter(p => p.status === "pago");
+      renderFinKpis(soPagos);
       renderFinClientes();
-      renderFluxoCaixa(pagamentos);
+      renderCobrancas();
+      renderFluxoCaixa(soPagos);
       renderHistoricoPagamentos(pagamentos);
       popularSelectCliente();
     } catch (err) {
@@ -639,14 +738,15 @@
       wrap.innerHTML = '<div class="note">Nenhum pagamento registrado ainda.</div>';
       return;
     }
-    let html = '<table class="tbl"><thead><tr><th>Cliente</th><th>Valor</th><th>Data</th><th>Mês ref.</th><th>Status</th></tr></thead><tbody>';
+    let html = '<table class="tbl"><thead><tr><th>Cliente</th><th>Valor</th><th>Data</th><th>Mês ref.</th><th>Forma</th><th>Status</th></tr></thead><tbody>';
     pagamentos.forEach(p => {
       html += `<tr>
         <td>${p.cliente}</td>
         <td class="mono">${fmtBRL(p.valor)}</td>
         <td class="mono">${p.data_pagamento}</td>
         <td class="mono">${p.mes_referencia || '—'}</td>
-        <td><span class="pill ${p.status === 'pago' ? 'ok' : 'muted'}">${p.status}</span></td>
+        <td>${p.forma_pagamento ? nomeForma(p.forma_pagamento) : '—'}</td>
+        <td><span class="pill ${p.status === 'pago' ? 'ok' : 'muted'}">${p.status === 'nf_emitida' ? 'NF emitida' : p.status}</span></td>
       </tr>`;
     });
     html += '</tbody></table>';
@@ -680,17 +780,15 @@
       data_pagamento: document.getElementById("pagData").value,
       mes_referencia: document.getElementById("pagMesRef").value.trim() || null,
       status: "pago",
+      forma_pagamento: document.getElementById("pagForma").value,
     };
     if (!payload.cliente || !payload.valor || !payload.data_pagamento) {
       showPagMsg("Preencha cliente, valor e data.", false);
       return;
     }
     try {
-      const resp = await fetch(`${SUPABASE_URL}/rest/v1/pagamentos_historico`, {
-        method: "POST", headers: headers({ Prefer: "return=minimal" }), body: JSON.stringify(payload),
-      });
-      if (!resp.ok) throw new Error(await resp.text());
-      showPagMsg("Pagamento registrado!", true);
+      const rr = await inserirPagamento(payload);
+      showPagMsg(rr.semForma ? "Registrado, mas a forma não foi salva: rode supabase/pagamentos-forma.sql no Supabase." : "Pagamento registrado!", !rr.semForma);
       document.getElementById("pagValor").value = "";
       document.getElementById("pagData").value = "";
       document.getElementById("pagMesRef").value = "";
