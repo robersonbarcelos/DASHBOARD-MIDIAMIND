@@ -173,6 +173,14 @@
   .list-row .rm:hover{color:var(--red);}
 
   /* ---- Entregáveis ---- */
+  .cob{border:1px solid var(--line, #2a2f3a); border-radius:12px; padding:14px 16px; margin-bottom:18px; display:flex; flex-direction:column; gap:10px;}
+  .cob-h{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  .cob-h b{font-size:14px;}
+  .cob-row{display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:10px; border-top:1px solid var(--line, #2a2f3a);}
+  .cob-l{font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--muted-2);}
+  .cob-v{font-size:14px; font-weight:600; margin-top:2px;}
+  .cob-pre{margin:4px 0 0; white-space:pre-wrap; word-break:break-word; font:12.5px/1.6 ui-monospace, Menlo, Consolas, monospace;}
+  .cob-b{padding:6px 12px; font-size:12px; flex:none;}
   .ent-sec{font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--muted-2); margin:22px 0 10px;}
   .ent-sec:first-child{margin-top:4px;}
   .ent-band{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin:26px 0 12px; padding-bottom:8px; border-bottom:2px solid var(--line, #2a2f3a);}
@@ -653,6 +661,7 @@
         <!-- CONTRATO -->
         <div class="card" id="perfilSub-contrato" style="display:none;">
           <h2>Contrato</h2>
+          <div id="cobrancaCard"></div>
           <div class="grid g2">
             <div class="meta-field">
               <label class="meta-label">Valor mensal (R$)</label>
@@ -1171,6 +1180,7 @@
       document.getElementById("pfFinanceiroNome").value = perfilCache?.contato_financeiro_nome || "";
       document.getElementById("pfFinanceiroContato").value = perfilCache?.contato_financeiro_contato || "";
       document.getElementById("pfDadosFaturamento").value = perfilCache?.dados_faturamento || "";
+      try { renderCobranca(); } catch (e) { /* card é só atalho */ }
       const pdfWrap = document.getElementById("pdfAtualWrap");
       pdfWrap.innerHTML = perfilCache?.contrato_pdf_url
         ? `<a href="${perfilCache.contrato_pdf_url}" target="_blank" rel="noopener" class="pill info">📄 ver contrato atual (PDF)</a>`
@@ -1183,6 +1193,51 @@
     } catch (err) {
       showPerfilMsg("Erro ao carregar perfil: " + String(err.message || err), false);
     }
+  }
+
+  // ---------- Cobrança / nota fiscal: tudo pronto para copiar e colar ----------
+  let cobrancaTextos = {};
+  function renderCobranca() {
+    const el = document.getElementById("cobrancaCard");
+    if (!el) return;
+    const p = perfilCache || {};
+    if (!p.contrato_valor && !p.contato_financeiro_contato && !p.dados_faturamento) {
+      el.innerHTML = '<div class="note" style="margin-top:0;">Sem dados de cobrança ainda. Preencha valor, contato do financeiro e dados para faturamento abaixo.</div>';
+      return;
+    }
+    const brl = p.contrato_valor != null ? "R$ " + Number(p.contrato_valor).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
+    const linhas = String(p.dados_faturamento || "").split("\n");
+    const regraIdx = linhas.findIndex((l) => /^cobran[cç]a\s*:/i.test(l.trim()));
+    const regra = regraIdx >= 0 ? linhas[regraIdx].replace(/^cobran[cç]a\s*:\s*/i, "").trim() : "";
+    const dados = linhas.filter((_, i) => i !== regraIdx).join("\n").trim();
+    const contato = [p.contato_financeiro_nome, p.contato_financeiro_contato].filter(Boolean).join(" · ");
+    const venc = p.contrato_vencimento ? p.contrato_vencimento.split("-").reverse().join("/") : "";
+    cobrancaTextos = {
+      contato: p.contato_financeiro_contato || "",
+      valor: brl,
+      regra,
+      dados,
+      tudo: [CLIENTE_SLUG_NOME() + " | cobrança", contato && "Contato: " + contato, brl && "Valor da NF: " + brl, regra && "Cobrança: " + regra, dados && "\n" + dados].filter(Boolean).join("\n"),
+    };
+    const linha = (rotulo, valor, chave) => valor ? '<div class="cob-row"><div><div class="cob-l">' + rotulo + '</div><div class="cob-v">' + escapeHtml(valor) + '</div></div><button class="meta-btn meta-btn-ghost cob-b" onclick="copiarCobranca(\'' + chave + '\', this)">Copiar</button></div>' : "";
+    el.innerHTML = '<div class="cob">' +
+      '<div class="cob-h"><b>Cobrança e nota fiscal</b><button class="meta-btn meta-btn-primary cob-b" onclick="copiarCobranca(\'tudo\', this)">Copiar tudo</button></div>' +
+      linha("Enviar a NF para", contato, "contato") +
+      linha("Valor da NF", brl, "valor") +
+      linha("Quando cobrar", regra, "regra") +
+      (venc ? '<div class="cob-row"><div><div class="cob-l">Próximo vencimento</div><div class="cob-v">' + venc + ' <span class="pill muted">' + escapeHtml(p.contrato_recorrencia || "mensal") + '</span></div></div></div>' : "") +
+      (dados ? '<div class="cob-row" style="align-items:flex-start;"><div style="min-width:0; flex:1;"><div class="cob-l">Dados do tomador</div><pre class="cob-pre">' + escapeHtml(dados) + '</pre></div><button class="meta-btn meta-btn-ghost cob-b" onclick="copiarCobranca(\'dados\', this)">Copiar</button></div>' : "") +
+      '</div>';
+  }
+  function CLIENTE_SLUG_NOME() { try { return (CAL_CLIENTES[CLIENTE_SLUG] || {}).nome || CLIENTE_SLUG; } catch (e) { return CLIENTE_SLUG; } }
+  async function copiarCobranca(chave, btn) {
+    const txt = cobrancaTextos[chave] || "";
+    const ok = () => { const t = btn.textContent; btn.textContent = "Copiado ✓"; setTimeout(() => { btn.textContent = t; }, 1400); };
+    try { await navigator.clipboard.writeText(txt); ok(); return; } catch (e) { /* tenta o método antigo */ }
+    const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); ok(); } catch (e) { btn.textContent = "Não copiou"; }
+    ta.remove();
   }
 
   function renderConcorrentes() {
