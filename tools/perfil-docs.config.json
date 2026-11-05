@@ -3,22 +3,292 @@
   "bnb-connect": {
     "pasta": "bnb-connect",
     "redigir": [
-      { "de": "Estrela", "para": "[ferramenta interna]" }
+      {
+        "de": "Estrela",
+        "para": "[ferramenta interna]"
+      }
     ],
     "docs": [
-      { "arquivo": "positioning-consolidado.md", "categoria": "Posicionamento", "titulo": "Posicionamento consolidado (narrativa oficial)" },
-      { "arquivo": "estrategia-funil-conteudo.md", "categoria": "Posicionamento", "titulo": "Estratégia de funil de conteúdo" },
-      { "arquivo": "site-vs-docs.md", "categoria": "Posicionamento", "titulo": "Site vs. documentos: números e modelo de negócio" },
-      { "arquivo": "analise-comparativa-brand-books.md", "categoria": "Posicionamento", "titulo": "Comparativo dos brand books V1 e V2" },
-      { "arquivo": "brand-spec.md", "categoria": "Identidade visual", "titulo": "Brand spec" },
-      { "arquivo": "visual-system.md", "categoria": "Identidade visual", "titulo": "Sistema visual" },
-      { "arquivo": "auditoria-identidade-visual.md", "categoria": "Identidade visual", "titulo": "Auditoria de identidade visual" },
-      { "arquivo": "content-system.md", "categoria": "Voz e produção", "titulo": "Sistema de conteúdo (6 editorias, CTAs, dados âncora)" },
-      { "arquivo": "production-rules.md", "categoria": "Voz e produção", "titulo": "Regras de produção e guia de voz" },
-      { "arquivo": "references/copies-aprovadas.md", "categoria": "Voz e produção", "titulo": "Copies aprovadas (banco de voz)" },
-      { "arquivo": "references/dados-ancora.md", "categoria": "Voz e produção", "titulo": "Dados âncora" },
-      { "arquivo": "linha-editorial-autoridade-glauce.md", "categoria": "Linhas editoriais", "titulo": "Linha editorial: Autoridade da Glauce" },
-      { "arquivo": "instagram-perfil-atual-e-recomendacao.md", "categoria": "Instagram", "titulo": "Perfil Instagram atual e recomendação de destaques" }
+      {
+        "arquivo": "positioning-consolidado.md",
+        "categoria": "Posicionamento",
+        "titulo": "Posicionamento consolidado (narrativa oficial)"
+      },
+      {
+        "arquivo": "estrategia-funil-conteudo.md",
+        "categoria": "Posicionamento",
+        "titulo": "Estratégia de funil de conteúdo"
+      },
+      {
+        "arquivo": "site-vs-docs.md",
+        "categoria": "Posicionamento",
+        "titulo": "Site vs. documentos: números e modelo de negócio"
+      },
+      {
+        "arquivo": "analise-comparativa-brand-books.md",
+        "categoria": "Posicionamento",
+        "titulo": "Comparativo dos brand books V1 e V2"
+      },
+      {
+        "arquivo": "brand-spec.md",
+        "categoria": "Identidade visual",
+        "titulo": "Brand spec"
+      },
+      {
+        "arquivo": "visual-system.md",
+        "categoria": "Identidade visual",
+        "titulo": "Sistema visual"
+      },
+      {
+        "arquivo": "auditoria-identidade-visual.md",
+        "categoria": "Identidade visual",
+        "titulo": "Auditoria de identidade visual"
+      },
+      {
+        "arquivo": "content-system.md",
+        "categoria": "Voz e produção",
+        "titulo": "Sistema de conteúdo (6 editorias, CTAs, dados âncora)"
+      },
+      {
+        "arquivo": "production-rules.md",
+        "categoria": "Voz e produção",
+        "titulo": "Regras de produção e guia de voz"
+      },
+      {
+        "arquivo": "references/copies-aprovadas.md",
+        "categoria": "Voz e produção",
+        "titulo": "Copies aprovadas (banco de voz)"
+      },
+      {
+        "arquivo": "references/dados-ancora.md",
+        "categoria": "Voz e produção",
+        "titulo": "Dados âncora"
+      },
+      {
+        "arquivo": "linha-editorial-autoridade-glauce.md",
+        "categoria": "Linhas editoriais",
+        "titulo": "Linha editorial: Autoridade da Glauce"
+      },
+      {
+        "arquivo": "instagram-perfil-atual-e-recomendacao.md",
+        "categoria": "Instagram",
+        "titulo": "Perfil Instagram atual e recomendação de destaques"
+      }
+    ]
+  },
+  "servitec": {
+    "pasta": "servitec",
+    "redigir": [
+      {
+        "de": "Estrela",
+        "para": "[ferramenta interna]"
+      }
+    ],
+    "docs": [
+      {
+        "arquivo": "familias-visuais.md",
+        "categoria": "Identidade visual",
+        "titulo": "Famílias visuais"
+      },
+      {
+        "arquivo": "brand-spec.md",
+        "categoria": "Identidade visual",
+        "titulo": "Brand spec"
+      },
+      {
+        "arquivo": "visual-system.md",
+        "categoria": "Identidade visual",
+        "titulo": "Sistema visual"
+      },
+      {
+        "arquivo": "content-system.md",
+        "categoria": "Voz e produção",
+        "titulo": "Sistema de conteúdo (editorias, grade, CTAs)"
+      },
+      {
+        "arquivo": "production-rules.md",
+        "categoria": "Voz e produção",
+        "titulo": "Regras de produção e guia de voz"
+      },
+      {
+        "arquivo": "references/copies-aprovadas.md",
+        "categoria": "Voz e produção",
+        "titulo": "Copies aprovadas (banco de voz)"
+      },
+      {
+        "arquivo": "references/dados-ancora.md",
+        "categoria": "Voz e produção",
+        "titulo": "Dados âncora"
+      }
+    ]
+  },
+  "motofacil": {
+    "pasta": "motofacil",
+    "redigir": [
+      {
+        "de": "que cabe no seu dia",
+        "para": "[expressão vetada]"
+      }
+    ],
+    "docs": [
+      {
+        "arquivo": "brand-spec.md",
+        "categoria": "Identidade visual",
+        "titulo": "Brand spec"
+      },
+      {
+        "arquivo": "visual-system.md",
+        "categoria": "Identidade visual",
+        "titulo": "Sistema visual"
+      },
+      {
+        "arquivo": "content-system.md",
+        "categoria": "Voz e produção",
+        "titulo": "Sistema de conteúdo (editorias, grade, CTAs)"
+      },
+      {
+        "arquivo": "production-rules.md",
+        "categoria": "Voz e produção",
+        "titulo": "Regras de produção e guia de voz"
+      },
+      {
+        "arquivo": "references/copies-aprovadas.md",
+        "categoria": "Voz e produção",
+        "titulo": "Copies aprovadas (banco de voz)"
+      },
+      {
+        "arquivo": "references/dados-ancora.md",
+        "categoria": "Voz e produção",
+        "titulo": "Dados âncora"
+      }
+    ]
+  },
+  "carol": {
+    "pasta": "Carol",
+    "redigir": [],
+    "docs": [
+      {
+        "arquivo": "guia-linhas-editoriais-carrossel.md",
+        "categoria": "Linhas editoriais",
+        "titulo": "Guia de linhas editoriais do carrossel"
+      },
+      {
+        "arquivo": "brand-spec.md",
+        "categoria": "Identidade visual",
+        "titulo": "Brand spec"
+      },
+      {
+        "arquivo": "visual-system.md",
+        "categoria": "Identidade visual",
+        "titulo": "Sistema visual"
+      },
+      {
+        "arquivo": "content-system.md",
+        "categoria": "Voz e produção",
+        "titulo": "Sistema de conteúdo (editorias, grade, CTAs)"
+      },
+      {
+        "arquivo": "production-rules.md",
+        "categoria": "Voz e produção",
+        "titulo": "Regras de produção e guia de voz"
+      },
+      {
+        "arquivo": "references/copies-aprovadas.md",
+        "categoria": "Voz e produção",
+        "titulo": "Copies aprovadas (banco de voz)"
+      },
+      {
+        "arquivo": "references/dados-ancora.md",
+        "categoria": "Voz e produção",
+        "titulo": "Dados âncora"
+      }
+    ]
+  },
+  "abs-moto-pecas": {
+    "pasta": "abs-moto-pecas",
+    "redigir": [],
+    "docs": [
+      {
+        "arquivo": "ABS_Memoria_Editorial.md",
+        "categoria": "Posicionamento",
+        "titulo": "Memória editorial (5 famílias)"
+      },
+      {
+        "arquivo": "brand-spec.md",
+        "categoria": "Identidade visual",
+        "titulo": "Brand spec"
+      },
+      {
+        "arquivo": "visual-system.md",
+        "categoria": "Identidade visual",
+        "titulo": "Sistema visual"
+      },
+      {
+        "arquivo": "content-system.md",
+        "categoria": "Voz e produção",
+        "titulo": "Sistema de conteúdo (editorias, grade, CTAs)"
+      },
+      {
+        "arquivo": "production-rules.md",
+        "categoria": "Voz e produção",
+        "titulo": "Regras de produção e guia de voz"
+      },
+      {
+        "arquivo": "references/copies-aprovadas.md",
+        "categoria": "Voz e produção",
+        "titulo": "Copies aprovadas (banco de voz)"
+      },
+      {
+        "arquivo": "references/dados-ancora.md",
+        "categoria": "Voz e produção",
+        "titulo": "Dados âncora"
+      }
+    ]
+  },
+  "intus-hub": {
+    "pasta": "intus-hub",
+    "redigir": [
+      {
+        "de": "Estrela",
+        "para": "[ferramenta interna]"
+      }
+    ],
+    "docs": [
+      {
+        "arquivo": "references/headlines-vencedoras.md",
+        "categoria": "Voz e produção",
+        "titulo": "Headlines vencedoras"
+      },
+      {
+        "arquivo": "brand-spec.md",
+        "categoria": "Identidade visual",
+        "titulo": "Brand spec"
+      },
+      {
+        "arquivo": "visual-system.md",
+        "categoria": "Identidade visual",
+        "titulo": "Sistema visual"
+      },
+      {
+        "arquivo": "content-system.md",
+        "categoria": "Voz e produção",
+        "titulo": "Sistema de conteúdo (editorias, grade, CTAs)"
+      },
+      {
+        "arquivo": "production-rules.md",
+        "categoria": "Voz e produção",
+        "titulo": "Regras de produção e guia de voz"
+      },
+      {
+        "arquivo": "references/copies-aprovadas.md",
+        "categoria": "Voz e produção",
+        "titulo": "Copies aprovadas (banco de voz)"
+      },
+      {
+        "arquivo": "references/dados-ancora.md",
+        "categoria": "Voz e produção",
+        "titulo": "Dados âncora"
+      }
     ]
   }
 }
