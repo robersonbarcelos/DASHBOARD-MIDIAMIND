@@ -290,5 +290,111 @@
         "titulo": "Dados âncora"
       }
     ]
+  },
+  "monaco-labelle": {
+    "pasta": "monaco-banheiros",
+    "redigir": [
+      {
+        "de": "Estrela",
+        "para": "[ferramenta interna]"
+      }
+    ],
+    "docs": [
+      {
+        "arquivo": "DOSSIE.md",
+        "categoria": "Posicionamento",
+        "titulo": "Dossiê de onboarding Mônaco + LABELLE"
+      },
+      {
+        "arquivo": "posicionamento-portfolio.md",
+        "categoria": "Posicionamento",
+        "titulo": "Posicionamento e portfólio (17 momentos de uso)"
+      },
+      {
+        "arquivo": "estrategia-funil-conteudo.md",
+        "categoria": "Posicionamento",
+        "titulo": "Estratégia de funil de conteúdo"
+      },
+      {
+        "arquivo": "ideias-linhas-editoriais.md",
+        "categoria": "Linhas editoriais",
+        "titulo": "Ideias de linhas editoriais e séries"
+      },
+      {
+        "arquivo": "monaco/brand-spec.md",
+        "categoria": "Mônaco: identidade",
+        "titulo": "Mônaco: brand spec"
+      },
+      {
+        "arquivo": "monaco/visual-system.md",
+        "categoria": "Mônaco: identidade",
+        "titulo": "Mônaco: sistema visual"
+      },
+      {
+        "arquivo": "monaco/content-system.md",
+        "categoria": "Mônaco: voz e produção",
+        "titulo": "Mônaco: sistema editorial"
+      },
+      {
+        "arquivo": "monaco/analise-concorrentes-e-linhas.md",
+        "categoria": "Mônaco: voz e produção",
+        "titulo": "Mônaco: concorrentes e linhas M1 a M5"
+      },
+      {
+        "arquivo": "monaco/production-rules.md",
+        "categoria": "Mônaco: voz e produção",
+        "titulo": "Mônaco: regras de produção"
+      },
+      {
+        "arquivo": "monaco/references/copies-aprovadas.md",
+        "categoria": "Mônaco: voz e produção",
+        "titulo": "Mônaco: copies aprovadas"
+      },
+      {
+        "arquivo": "monaco/references/dados-ancora.md",
+        "categoria": "Mônaco: voz e produção",
+        "titulo": "Mônaco: dados âncora"
+      },
+      {
+        "arquivo": "monaco/references/diferenciais-produto.md",
+        "categoria": "Mônaco: voz e produção",
+        "titulo": "Mônaco: diferenciais do produto"
+      },
+      {
+        "arquivo": "labelle/brand-spec.md",
+        "categoria": "LaBelle: identidade",
+        "titulo": "LaBelle: brand spec"
+      },
+      {
+        "arquivo": "labelle/visual-system.md",
+        "categoria": "LaBelle: identidade",
+        "titulo": "LaBelle: sistema visual"
+      },
+      {
+        "arquivo": "labelle/content-system.md",
+        "categoria": "LaBelle: voz e produção",
+        "titulo": "LaBelle: sistema editorial"
+      },
+      {
+        "arquivo": "labelle/production-rules.md",
+        "categoria": "LaBelle: voz e produção",
+        "titulo": "LaBelle: regras de produção"
+      },
+      {
+        "arquivo": "labelle/produto-e-site.md",
+        "categoria": "LaBelle: voz e produção",
+        "titulo": "LaBelle: produto e site"
+      },
+      {
+        "arquivo": "labelle/references/copies-aprovadas.md",
+        "categoria": "LaBelle: voz e produção",
+        "titulo": "LaBelle: copies aprovadas"
+      },
+      {
+        "arquivo": "labelle/references/dados-ancora.md",
+        "categoria": "LaBelle: voz e produção",
+        "titulo": "LaBelle: dados âncora"
+      }
+    ]
   }
 }
