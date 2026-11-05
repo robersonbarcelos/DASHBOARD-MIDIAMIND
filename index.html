@@ -187,6 +187,25 @@
   .hoje-item.atrasado{background:oklch(22% 0.04 25);}
   .hoje-item.atrasado .dt{color:var(--red); font-weight:700;}
   .alert-badge{display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:20px; background:oklch(30% 0.07 25); color:var(--red);}
+
+  .fp-bar{display:flex; height:14px; border-radius:99px; overflow:hidden; background:var(--line, rgba(128,128,128,.2));}
+  .fp-bar > i{display:block; height:100%;}
+  .fp-tot{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin:12px 0;}
+  .fp-tot > div{border:1px solid var(--line, rgba(128,128,128,.25)); border-radius:10px; padding:10px 12px;}
+  .fp-tot .v{font-size:20px; font-weight:800;}
+  .fp-tot .l{font-size:11px; color:var(--muted-2); text-transform:uppercase; letter-spacing:.06em; font-weight:700;}
+  .fp-row{display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:10px 0; border-top:1px solid var(--line, rgba(128,128,128,.2));}
+  .fp-row .nm{flex:1; min-width:170px; font-weight:700;}
+  .fp-row .sub{font-size:12px; color:var(--muted-2); font-weight:400;}
+  .fp-st{font-size:11px; font-weight:800; padding:3px 9px; border-radius:99px; letter-spacing:.04em; text-transform:uppercase;}
+  .fp-st.pago{background:oklch(32% 0.08 155); color:var(--green);}
+  .fp-st.aberto{background:oklch(32% 0.06 85); color:var(--orange);}
+  .fp-st.atrasado{background:oklch(30% 0.09 25); color:var(--red);}
+  .fp-st.sem{background:rgba(128,128,128,.2); color:var(--muted-2);}
+  .fp-nav{display:flex; align-items:center; gap:8px;}
+  .fp-hist{display:flex; align-items:flex-end; gap:8px; height:70px; margin-top:6px;}
+  .fp-hist > div{flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:3px; height:100%; font-size:10px; color:var(--muted-2);}
+  .fp-hist .col{width:100%; max-width:46px; background:var(--green); border-radius:4px 4px 0 0; min-height:2px;}
 </style>
 </head>
 <body>
@@ -262,6 +281,9 @@
 
     <!-- ============ FINANCEIRO ============ -->
     <section class="view" id="view-financeiro">
+      <div class="section">
+        <div class="card" id="painelMesWrap"><div class="note">Carregando...</div></div>
+      </div>
       <div class="section">
         <div class="grid g3" id="finKpisWrap"><div class="note">Carregando...</div></div>
       </div>
@@ -704,6 +726,100 @@
     } catch (err) { msgCobranca("Erro: " + String(err.message || err).slice(0, 140), false); }
   }
 
+  // ---------- Painel do mês: em aberto, atrasado, pago, com botão rápido "Recebi" ----------
+  let painelMes = hojeIso().slice(0, 7);
+  let recebiAberto = null;
+  const MESES_PT = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  const mesLabel = (m) => MESES_PT[Number(m.slice(5, 7)) - 1] + " de " + m.slice(0, 4);
+  const mesCurto = (m) => MESES_PT[Number(m.slice(5, 7)) - 1].slice(0, 3);
+  function somaMes(m, d) { const dt = new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1 + d, 1); return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0"); }
+  function linhasMes(m) {
+    const hoje = hojeIso(), atual = hoje.slice(0, 7);
+    const ultimo = new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0).getDate();
+    return perfisCache.filter(p => Number(p.contrato_valor) > 0 && p.contrato_vencimento).map(p => {
+      const dd = String(Math.min(Number(p.contrato_vencimento.slice(8, 10)), ultimo)).padStart(2, "0");
+      const venc = m + "-" + dd;
+      const pagos = pagamentosCache.filter(x => x.cliente === p.cliente && x.mes_referencia === m && x.status === "pago");
+      const recebido = pagos.reduce((s, x) => s + (Number(x.valor) || 0), 0);
+      let st = "aberto";
+      if (pagos.length) st = "pago";
+      else if (m < atual) st = "sem";
+      else if (m === atual && venc < hoje) st = "atrasado";
+      return { p, venc, previsto: Number(p.contrato_valor), recebido, pago: pagos[0], st };
+    });
+  }
+  function renderPainelMes() {
+    const el = document.getElementById("painelMesWrap");
+    if (!el) return;
+    const m = painelMes, dm = (iso) => iso.split("-").reverse().join("/");
+    const L = linhasMes(m);
+    const soma = (st, k) => L.filter(x => x.st === st).reduce((s, x) => s + x[k], 0);
+    const recebido = L.reduce((s, x) => s + x.recebido, 0);
+    const previsto = L.reduce((s, x) => s + x.previsto, 0);
+    const aberto = soma("aberto", "previsto"), atrasado = soma("atrasado", "previsto"), sem = soma("sem", "previsto");
+    const pct = (v) => previsto ? Math.max(0, Math.min(100, v / previsto * 100)) : 0;
+    const ordem = { atrasado: 0, aberto: 1, sem: 2, pago: 3 };
+    L.sort((a, b) => ordem[a.st] - ordem[b.st] || a.venc.localeCompare(b.venc));
+    const meses = [-5, -4, -3, -2, -1, 0].map(d => somaMes(m, d));
+    const totMes = meses.map(mm => pagamentosCache.filter(x => x.mes_referencia === mm && x.status === "pago").reduce((s, x) => s + (Number(x.valor) || 0), 0));
+    const maxH = Math.max(1, ...totMes, previsto);
+    const rotulo = { pago: "Pago", aberto: "Em aberto", atrasado: "Atrasado", sem: "Sem registro" };
+    el.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <h2 style="margin:0;">💰 Faturamento de ${mesLabel(m)}</h2>
+        <div class="fp-nav">
+          <button class="meta-btn meta-btn-ghost" onclick="mudarPainelMes(-1)">‹</button>
+          <button class="meta-btn meta-btn-ghost" onclick="mudarPainelMes(0)">Hoje</button>
+          <button class="meta-btn meta-btn-ghost" onclick="mudarPainelMes(1)">›</button>
+        </div>
+      </div>
+      <div id="painelMsg" class="note" style="display:none;"></div>
+      <div class="fp-tot">
+        <div><div class="v mono" style="color:var(--green);">${fmtBRL(recebido)}</div><div class="l">Recebido</div></div>
+        <div><div class="v mono" style="color:var(--orange);">${fmtBRL(aberto)}</div><div class="l">Em aberto</div></div>
+        <div><div class="v mono" style="color:var(--red);">${fmtBRL(atrasado)}</div><div class="l">Atrasado</div></div>
+        <div><div class="v mono">${fmtBRL(previsto)}</div><div class="l">Previsto no mês</div></div>
+      </div>
+      <div class="fp-bar" title="Recebido, em aberto e atrasado sobre o previsto"><i style="width:${pct(recebido)}%; background:var(--green);"></i><i style="width:${pct(aberto)}%; background:var(--orange);"></i><i style="width:${pct(atrasado)}%; background:var(--red);"></i></div>
+      <div class="note" style="margin-top:6px;">${previsto ? Math.round(pct(recebido)) + "% do previsto já recebido" : "Nenhum contrato com valor e vencimento."}${sem ? " · " + fmtBRL(sem) + " de meses anteriores sem registro de pagamento" : ""}</div>
+      ${L.map(x => {
+        const pg = x.pago;
+        const aberta = recebiAberto === x.p.cliente;
+        const info = pg ? "recebeu " + fmtBRL(x.recebido) + " em " + dm(pg.data_pagamento) + " por " + nomeForma(pg.forma_pagamento) : "vence " + dm(x.venc);
+        return `<div class="fp-row">
+          <div class="nm">${escapeHtml(nomeCliente(x.p.cliente))} <span class="mono" style="font-weight:600; color:var(--muted-2);">${fmtBRL(x.previsto)}</span><div class="sub">${escapeHtml(info)}</div></div>
+          <span class="fp-st ${x.st}">${rotulo[x.st]}</span>
+          ${x.st === "pago" ? "" : `<button class="meta-btn meta-btn-primary" onclick="abrirRecebi('${x.p.cliente}')">Recebi</button>`}
+          ${aberta ? `<div style="width:100%; display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
+            <label class="meta-label" style="margin:0;">Forma<select class="meta-input" id="rcForma">${FORMAS_PAG.map(f => '<option value="' + f[0] + '"' + (f[0] === formaPreferida(x.p) ? " selected" : "") + ">" + f[1] + "</option>").join("")}</select></label>
+            <label class="meta-label" style="margin:0;">Data<input class="meta-input" id="rcData" type="date" value="${hojeIso()}"></label>
+            <label class="meta-label" style="margin:0;">Valor<input class="meta-input" id="rcValor" type="number" step="0.01" value="${x.previsto}" style="width:110px;"></label>
+            <button class="meta-btn meta-btn-primary" onclick="confirmarRecebi('${x.p.cliente}','${m}')">Confirmar</button>
+            <button class="meta-btn meta-btn-ghost" onclick="abrirRecebi(null)">Cancelar</button>
+          </div>` : ""}
+        </div>`;
+      }).join("")}
+      <div class="note" style="margin-top:14px;">Recebido nos últimos 6 meses</div>
+      <div class="fp-hist">${meses.map((mm, i) => `<div title="${mesLabel(mm)}: ${fmtBRL(totMes[i])}"><span class="mono">${totMes[i] ? Math.round(totMes[i] / 100) / 10 + "k" : ""}</span><div class="col" style="height:${Math.round(totMes[i] / maxH * 48)}px; ${mm === m ? "" : "opacity:.55;"}"></div><span>${mesCurto(mm)}</span></div>`).join("")}</div>`;
+  }
+  function mudarPainelMes(d) { painelMes = d === 0 ? hojeIso().slice(0, 7) : somaMes(painelMes, d); recebiAberto = null; renderPainelMes(); }
+  function abrirRecebi(slug) { recebiAberto = slug; renderPainelMes(); }
+  async function confirmarRecebi(slug, mes) {
+    const p = perfisCache.find(x => x.cliente === slug); if (!p) return;
+    const forma = document.getElementById("rcForma").value, data = document.getElementById("rcData").value || hojeIso();
+    const valor = Number(document.getElementById("rcValor").value) || Number(p.contrato_valor) || 0;
+    try {
+      const r = await inserirPagamento({ cliente: slug, valor, data_pagamento: data, mes_referencia: mes, status: "pago", forma_pagamento: forma });
+      recebiAberto = null;
+      await carregarFinanceiro();
+      const b = document.getElementById("painelMsg");
+      if (b) { b.textContent = r.semForma ? "Pagamento registrado, mas a forma não foi salva: rode supabase/pagamentos-forma.sql." : nomeCliente(slug) + ": " + fmtBRL(valor) + " recebido (" + nomeForma(forma) + ")."; b.style.display = "block"; b.style.color = r.semForma ? "var(--red)" : "var(--green)"; }
+    } catch (err) {
+      const b = document.getElementById("painelMsg");
+      if (b) { b.textContent = "Erro: " + String(err.message || err).slice(0, 140); b.style.display = "block"; b.style.color = "var(--red)"; }
+    }
+  }
+
   async function carregarFinanceiro() {
     try {
       const [perfisResp, pagResp] = await Promise.all([
@@ -720,6 +836,7 @@
       renderFinKpis(soPagos);
       renderFinClientes();
       renderCobrancas();
+      renderPainelMes();
       renderFluxoCaixa(soPagos);
       renderHistoricoPagamentos(pagamentos);
       popularSelectCliente();
@@ -728,12 +845,18 @@
     }
   }
 
+  // pago no mês do vencimento cadastrado (contrato_vencimento) ou no mês corrente
+  function pagoNoMes(p) {
+    const meses = [hojeIso().slice(0, 7)];
+    if (p.contrato_vencimento) meses.push(p.contrato_vencimento.slice(0, 7));
+    return pagamentosCache.some(x => x.cliente === p.cliente && x.status === "pago" && meses.includes(x.mes_referencia) && x.mes_referencia === (p.contrato_vencimento || "").slice(0, 7));
+  }
   function renderFinKpis(pagamentos) {
     const valorMensal = perfisCache.reduce((sum, p) => sum + (Number(p.contrato_valor) || 0), 0);
     const totalRecebido = pagamentos.reduce((sum, p) => sum + (Number(p.valor) || 0), 0);
     const vencendoEm30 = perfisCache.filter(p => {
       const d = diasAteFin(p.contrato_vencimento);
-      return d !== null && d >= 0 && d <= 30;
+      return d !== null && d >= 0 && d <= 30 && !pagoNoMes(p);
     }).length;
 
     document.getElementById("finKpisWrap").innerHTML = `
@@ -752,8 +875,10 @@
     let html = '<table class="tbl"><thead><tr><th>Cliente</th><th>Valor</th><th>Recorrência</th><th>Vencimento</th><th>Gestor</th><th>Financeiro</th><th>Contrato</th></tr></thead><tbody>';
     perfisCache.forEach(p => {
       const dias = diasAteFin(p.contrato_vencimento);
+      const jaPago = pagoNoMes(p);
       let venceCor = "";
-      if (dias !== null) {
+      if (jaPago) venceCor = "color:var(--green); font-weight:700;";
+      else if (dias !== null) {
         if (dias < 0) venceCor = "color:var(--red); font-weight:700;";
         else if (dias <= 5) venceCor = "color:var(--orange); font-weight:700;";
       }
@@ -762,7 +887,7 @@
         <td>${info ? p.cliente : p.cliente}</td>
         <td class="mono">${fmtBRL(p.contrato_valor)}</td>
         <td>${p.contrato_recorrencia || 'mensal'}</td>
-        <td class="mono" style="${venceCor}">${p.contrato_vencimento || '—'}${dias !== null ? ` (${dias}d)` : ''}</td>
+        <td class="mono" style="${venceCor}">${p.contrato_vencimento || '—'}${jaPago ? ' ✓ pago' : dias !== null ? ` (${dias}d)` : ''}</td>
         <td>${p.contato_gestor_nome || '—'}${p.contato_gestor_contato ? `<br><span class="mono" style="font-size:10.5px; color:var(--muted-2);">${p.contato_gestor_contato}</span>` : ''}</td>
         <td>${p.contato_financeiro_nome || '—'}${p.contato_financeiro_contato ? `<br><span class="mono" style="font-size:10.5px; color:var(--muted-2);">${p.contato_financeiro_contato}</span>` : ''}</td>
         <td>${p.contrato_pdf_url ? `<a href="${p.contrato_pdf_url}" target="_blank" rel="noopener">📄 ver PDF</a>` : '—'}</td>
