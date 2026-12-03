@@ -49,6 +49,13 @@ async function supaUpsert(supabaseUrl, supabaseKey, table, rows, onConflict, sof
   throw new Error(`Supabase (${table}): ${resp.status} ${text}`);
 }
 
+// Corta por caractere (nao por unidade UTF-16): o slice() simples partia emojis ao meio,
+// gerando texto invalido que o Postgres recusa e derrubava a gravacao de TODOS os posts.
+function cortaTexto(t, n) {
+  const s = Array.from(String(t || "")).slice(0, n).join("");
+  return typeof s.toWellFormed === "function" ? s.toWellFormed() : s;
+}
+
 function detectFormato(mediaType, mediaProductType) {
   if (mediaProductType === "REELS") return "reel";
   if (mediaType === "CAROUSEL_ALBUM") return "carrossel";
@@ -143,7 +150,7 @@ async function syncInstagram(cliente, token, supabaseUrl, supabaseKey, opts) {
         cliente: cliente.slug,
         post_id: m.id,
         permalink: m.permalink || null,
-        caption: (m.caption || "").slice(0, 300),
+        caption: cortaTexto(m.caption, 300),
         tipo: m.media_type || null,
         formato: detectFormato(m.media_type, m.media_product_type),
         data_publicacao: m.timestamp || null,
