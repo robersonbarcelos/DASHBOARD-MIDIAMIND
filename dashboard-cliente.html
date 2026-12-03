@@ -329,8 +329,8 @@
       <div class="section">
         <div class="grid g5" id="overviewKpis">
           <div class="card kpi"><div class="l">Seguidores IG</div><div class="v mono">—</div></div>
-          <div class="card kpi"><div class="l">Alcance 7d</div><div class="v mono">—</div></div>
-          <div class="card kpi"><div class="l">Interações 7d</div><div class="v mono">—</div></div>
+          <div class="card kpi"><div class="l">Alcance (1 dia)</div><div class="v mono">—</div></div>
+          <div class="card kpi"><div class="l">Contas engajadas (1 dia)</div><div class="v mono">—</div></div>
           <div class="card kpi"><div class="l">Meta Ads · gasto ontem</div><div class="v mono">—</div></div>
           <div class="card kpi"><div class="l">Posts sincronizados</div><div class="v mono">—</div></div>
         </div>
@@ -361,8 +361,8 @@
     <section class="view" id="view-instagram">
       <div class="section grid g5" id="igKpis">
         <div class="card kpi"><div class="l">Seguidores</div><div class="v mono">—</div></div>
-        <div class="card kpi"><div class="l">Alcance 7d</div><div class="v mono">—</div></div>
-        <div class="card kpi"><div class="l">Interações 7d</div><div class="v mono">—</div></div>
+        <div class="card kpi"><div class="l">Alcance (1 dia)</div><div class="v mono">—</div></div>
+        <div class="card kpi"><div class="l">Contas engajadas (1 dia)</div><div class="v mono">—</div></div>
         <div class="card kpi"><div class="l">Posts sincronizados</div><div class="v mono">—</div></div>
       </div>
 
@@ -1663,8 +1663,8 @@
   function renderOverview(igLatest, igHistorico, posts, adsLatest) {
     document.getElementById("overviewKpis").innerHTML = `
       <div class="card kpi"><div class="l">Seguidores IG</div><div class="v mono">${fmtNum(igLatest?.seguidores)}</div></div>
-      <div class="card kpi"><div class="l">Alcance 7d</div><div class="v mono">${fmtNum(igLatest?.alcance_7d)}</div></div>
-      <div class="card kpi"><div class="l">Interações 7d</div><div class="v mono">${fmtNum(igLatest?.interacoes_7d)}</div></div>
+      <div class="card kpi"><div class="l">Alcance (1 dia)</div><div class="v mono">${fmtNum(igLatest?.alcance_7d)}</div></div>
+      <div class="card kpi"><div class="l">Contas engajadas (1 dia)</div><div class="v mono">${fmtNum(igLatest?.interacoes_7d)}</div></div>
       <div class="card kpi"><div class="l">Meta Ads · gasto ontem</div><div class="v mono">${fmtBRLCliente(adsLatest?.spend)}</div></div>
       <div class="card kpi"><div class="l">Posts sincronizados</div><div class="v mono">${fmtNum(posts.length)}</div></div>
     `;
@@ -1715,7 +1715,7 @@
       topWrap.innerHTML = '<div class="note">Sem posts sincronizados ainda.</div>';
     } else {
       topWrap.innerHTML = top5.map((p, i) => `
-        <div class="rank-row"><div class="rank-badge${i === 0 ? ' top' : ''}">${i + 1}</div><div class="rank-title">${(p.caption || p.tipo || "Post").slice(0, 70)}</div><div class="rank-stats"><span>👁 <b>${fmtNum(p.alcance)}</b></span><span>💬 <b>${fmtNum(p.interacoes)}</b></span></div></div>
+        <div class="rank-row"><div class="rank-badge${i === 0 ? ' top' : ''}">${i + 1}</div><div class="rank-title">${(p.caption || p.tipo || "Post").slice(0, 70)}</div><div class="rank-stats"><span>👁 <b>${fmtNum(p.alcance)}</b></span><span title="Curtidas + comentários">❤️ <b>${fmtNum(p.interacoes)}</b></span></div></div>
       `).join("");
     }
   }
@@ -1723,8 +1723,8 @@
   function renderInstagramTab(igLatest, igHistorico, posts) {
     document.getElementById("igKpis").innerHTML = `
       <div class="card kpi"><div class="l">Seguidores</div><div class="v mono">${fmtNum(igLatest?.seguidores)}</div></div>
-      <div class="card kpi"><div class="l">Alcance 7d</div><div class="v mono">${fmtNum(igLatest?.alcance_7d)}</div></div>
-      <div class="card kpi"><div class="l">Interações 7d</div><div class="v mono">${fmtNum(igLatest?.interacoes_7d)}</div></div>
+      <div class="card kpi"><div class="l">Alcance (1 dia)</div><div class="v mono">${fmtNum(igLatest?.alcance_7d)}</div></div>
+      <div class="card kpi"><div class="l">Contas engajadas (1 dia)</div><div class="v mono">${fmtNum(igLatest?.interacoes_7d)}</div></div>
       <div class="card kpi"><div class="l">Posts sincronizados</div><div class="v mono">${fmtNum(posts.length)}</div></div>
     `;
 
@@ -1735,7 +1735,7 @@
         <div class="rank-medal ${medalClass(i)}">${i + 1}</div>
         <div class="rank-body">
           <div class="rank-headline"><span class="type-chip">${FMT_TYPE_ICON[p.formato] || ""}</span>${p.permalink ? `<a href="${p.permalink}" target="_blank" rel="noopener">${(p.caption || "Post").slice(0, 60)}</a>` : `<span>${(p.caption || "Post").slice(0, 60)}</span>`}</div>
-          <div class="rank-meta"><span>👁 <b>${fmtNum(p.alcance)}</b></span><span>💬 <b>${fmtNum(p.interacoes)}</b></span><span>📅 ${p.data_publicacao ? p.data_publicacao.slice(0, 10) : '—'}</span></div>
+          <div class="rank-meta"><span>👁 <b>${fmtNum(p.alcance)}</b></span><span title="Curtidas + comentários">❤️ <b>${fmtNum(p.interacoes)}</b></span><span>📅 ${p.data_publicacao ? p.data_publicacao.slice(0, 10) : '—'}</span></div>
         </div>
       </div>
     `).join("") : '<div class="note">Sem posts sincronizados ainda.</div>';
