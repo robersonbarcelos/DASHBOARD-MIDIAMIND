@@ -42,23 +42,26 @@ export function montarMensagem(cliente, d) {
   L.push(`Semana de ${ddmm(d.inicio)} a ${ddmm(d.fim)}`);
   L.push("");
 
-  // Instagram
-  L.push("<b>Instagram</b>");
-  if (d.seguidoresAtual != null) {
-    const dif = d.seguidoresAntes != null ? d.seguidoresAtual - d.seguidoresAntes : null;
-    L.push(`Seguidores: ${br(d.seguidoresAtual)}${dif != null ? ` (${dif >= 0 ? "+" : ""}${br(dif)} na semana)` : ""}`);
-  } else {
-    L.push("Seguidores: sem leitura");
-  }
-  if (d.posts.length) {
-    const alc = d.posts.reduce((s, p) => s + (p.alcance || 0), 0);
-    const inter = d.posts.reduce((s, p) => s + (p.interacoes || 0), 0);
-    L.push(`Posts publicados: ${d.posts.length} · Alcance dos posts: ${br(alc)} · Curtidas + comentários: ${br(inter)}`);
-    const top = [...d.posts].sort((a, b) => (b.alcance || 0) - (a.alcance || 0))[0];
-    const titulo = (top.caption || top.tipo || "Post").replace(/\s+/g, " ").slice(0, 70);
-    L.push(`Melhor post: "${esc(titulo)}" (alcance ${br(top.alcance)})`);
-  } else {
-    L.push("Posts publicados: 0");
+  // Instagram (só se o cliente tem Instagram conectado)
+  if (cliente.instagram_id) {
+    L.push("<b>Instagram</b>");
+    if (d.seguidoresAtual != null) {
+      const dif = d.seguidoresAntes != null ? d.seguidoresAtual - d.seguidoresAntes : null;
+      L.push(`Seguidores: ${br(d.seguidoresAtual)}${dif != null ? ` (${dif >= 0 ? "+" : ""}${br(dif)} na semana)` : ""}`);
+    } else {
+      L.push("Seguidores: sem leitura");
+    }
+    if (d.posts.length) {
+      const alc = d.posts.reduce((s, p) => s + (p.alcance || 0), 0);
+      const inter = d.posts.reduce((s, p) => s + (p.interacoes || 0), 0);
+      L.push(`Posts publicados: ${d.posts.length} · Alcance dos posts: ${br(alc)} · Curtidas + comentários: ${br(inter)}`);
+      const top = [...d.posts].sort((a, b) => (b.alcance || 0) - (a.alcance || 0))[0];
+      const titulo = (top.caption || top.tipo || "Post").replace(/\s+/g, " ").slice(0, 70);
+      L.push(`Melhor post: "${esc(titulo)}" (alcance ${br(top.alcance)})`);
+    } else {
+      L.push("Posts publicados: 0");
+    }
+
   }
 
   // Meta Ads
@@ -76,8 +79,8 @@ export function montarMensagem(cliente, d) {
 
   // Atenções
   const av = [];
-  if (!d.posts.length) av.push(d.ultimoPost ? `Nenhum post na semana (último em ${ddmm(d.ultimoPost)})` : "Nenhum post na semana");
-  if (d.atrasoIg != null && d.atrasoIg > 2) av.push(`Dados do Instagram desatualizados há ${d.atrasoIg} dias (última leitura ${ddmm(d.ultimaLeitura)})`);
+  if (cliente.instagram_id && !d.posts.length) av.push(d.ultimoPost ? `Nenhum post na semana (último em ${ddmm(d.ultimoPost)})` : "Nenhum post na semana");
+  if (cliente.instagram_id && d.atrasoIg != null && d.atrasoIg > 2) av.push(`Dados do Instagram desatualizados há ${d.atrasoIg} dias (última leitura ${ddmm(d.ultimaLeitura)})`);
   if (cliente.conta_anuncio && d.atrasoAds != null && d.atrasoAds > 3) av.push(`Dados de anúncios desatualizados há ${d.atrasoAds} dias`);
   if (av.length) {
     L.push("");
@@ -131,7 +134,7 @@ export default async function handler(req, res) {
     const clientes = await supaGet(SUPABASE_URL, SUPABASE_SECRET_KEY, `clientes?select=*&ativo=eq.true${filtro}&order=nome.asc`);
 
     const resultados = [];
-    for (const c of clientes) {
+    for (const c of clientes.filter((x) => x.instagram_id || x.conta_anuncio)) {   // sem nada conectado: não há o que resumir
       try {
         const dados = await coletar(c, SUPABASE_URL, SUPABASE_SECRET_KEY);
         const texto = montarMensagem(c, dados);
