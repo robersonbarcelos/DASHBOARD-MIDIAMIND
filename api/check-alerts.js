@@ -137,8 +137,10 @@ async function enviarTelegram(token, chatId, text) {
 }
 
 export default async function handler(req, res) {
-  const { META_ADS_TOKEN, SUPABASE_URL, SUPABASE_SECRET_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID } =
+  let { META_ADS_TOKEN, SUPABASE_URL, SUPABASE_SECRET_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID } =
     process.env;
+  // Remove espaços e quebras de linha que vêm junto ao colar o token (META_TOKEN_LIMPO)
+  META_ADS_TOKEN = String(META_ADS_TOKEN || "").replace(/\s+/g, "");
 
   if (!META_ADS_TOKEN || !SUPABASE_URL || !SUPABASE_SECRET_KEY) {
     res.status(500).json({

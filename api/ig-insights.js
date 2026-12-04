@@ -46,7 +46,9 @@ async function demografia(igId, token, breakdown) {
 }
 
 export default async function handler(req, res) {
-  const { META_ADS_TOKEN, SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env;
+  let { META_ADS_TOKEN, SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env;
+  // Remove espaços e quebras de linha que vêm junto ao colar o token (META_TOKEN_LIMPO)
+  META_ADS_TOKEN = String(META_ADS_TOKEN || "").replace(/\s+/g, "");
   const q = (req && req.query) || {};
   if (!META_ADS_TOKEN || !SUPABASE_URL || !SUPABASE_SECRET_KEY) { res.status(500).json({ ok: false, error: "Faltam variáveis de ambiente." }); return; }
   if (!q.cliente) { res.status(400).json({ ok: false, error: "Informe ?cliente=slug" }); return; }
