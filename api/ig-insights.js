@@ -14,7 +14,7 @@ const iso = (d) => new Date(d).toISOString().slice(0, 10);
 const ts = (s) => Math.floor(Date.parse(s + "T00:00:00Z") / 1000);
 
 async function g(path, token) {
-  const r = await fetch(`https://graph.facebook.com/v21.0/${path}${path.includes("?") ? "&" : "?"}access_token=${token}`);
+  const r = await fetch(`https://graph.facebook.com/v25.0/${path}${path.includes("?") ? "&" : "?"}access_token=${token}`);
   return r.json();
 }
 

@@ -163,7 +163,7 @@ export default async function handler(req, res) {
       }
 
       const fields = "spend,impressions,clicks,reach,actions,action_values";
-      const url = `https://graph.facebook.com/v21.0/${accountId}/insights?fields=${fields}&date_preset=last_7d&access_token=${META_ADS_TOKEN}`;
+      const url = `https://graph.facebook.com/v25.0/${accountId}/insights?fields=${fields}&date_preset=last_7d&access_token=${META_ADS_TOKEN}`;
       const insightsResp = await fetch(url);
       const insightsData = await insightsResp.json();
 

@@ -73,7 +73,7 @@ async function insightsDoPost(m, token) {
   let ultimoErro = null;
   for (const lista of listas) {
     try {
-      const r = await fetch(`https://graph.facebook.com/v21.0/${m.id}/insights?metric=${lista}&access_token=${token}`);
+      const r = await fetch(`https://graph.facebook.com/v25.0/${m.id}/insights?metric=${lista}&access_token=${token}`);
       const d = await r.json();
       if (d.error) { ultimoErro = d.error.message; continue; }
       const get = (nome) => { const f = (d.data || []).find((x) => x.name === nome); return f && f.values && f.values[0] ? f.values[0].value : null; };
@@ -94,7 +94,7 @@ async function syncInstagram(cliente, token, supabaseUrl, supabaseKey, opts) {
 
   // Conta: seguidores + métricas de insights
   const contaResp = await fetch(
-    `https://graph.facebook.com/v21.0/${cliente.instagram_id}?fields=followers_count,media_count&access_token=${token}`
+    `https://graph.facebook.com/v25.0/${cliente.instagram_id}?fields=followers_count,media_count&access_token=${token}`
   );
   const conta = await contaResp.json();
   if (conta.error) return { ...resultado, instagram: `erro: ${conta.error.message}` };
@@ -103,7 +103,7 @@ async function syncInstagram(cliente, token, supabaseUrl, supabaseKey, opts) {
   // As colunas continuam chamando-se alcance_7d/interacoes_7d por compatibilidade;
   // o dashboard mostra o rótulo correto ("1 dia").
   const insightsResp = await fetch(
-    `https://graph.facebook.com/v21.0/${cliente.instagram_id}/insights?metric=reach,accounts_engaged&period=day&metric_type=total_value&access_token=${token}`
+    `https://graph.facebook.com/v25.0/${cliente.instagram_id}/insights?metric=reach,accounts_engaged&period=day&metric_type=total_value&access_token=${token}`
   );
   const insightsData = await insightsResp.json();
   const metricValor = (nome) => {
@@ -123,7 +123,7 @@ async function syncInstagram(cliente, token, supabaseUrl, supabaseKey, opts) {
   // Posts recentes (padrão 50; ?posts=200 no backfill), com paginação.
   const maxPosts = Math.min(opts.posts || 50, 300);
   const midias = [];
-  let url = `https://graph.facebook.com/v21.0/${cliente.instagram_id}/media?fields=id,permalink,caption,media_type,media_product_type,timestamp&limit=50&access_token=${token}`;
+  let url = `https://graph.facebook.com/v25.0/${cliente.instagram_id}/media?fields=id,permalink,caption,media_type,media_product_type,timestamp&limit=50&access_token=${token}`;
   while (url && midias.length < maxPosts) {
     const mediaResp = await fetch(url);
     const mediaData = await mediaResp.json();
@@ -201,7 +201,7 @@ async function syncAds(cliente, token, supabaseUrl, supabaseKey, opts) {
   const fields = "spend,impressions,clicks,reach,actions";
   const timeRange = encodeURIComponent(JSON.stringify({ since: desde, until: ate }));
   const dias = {};
-  let url = `https://graph.facebook.com/v21.0/${cliente.conta_anuncio}/insights?fields=${fields}&time_range=${timeRange}&time_increment=1&limit=500&access_token=${token}`;
+  let url = `https://graph.facebook.com/v25.0/${cliente.conta_anuncio}/insights?fields=${fields}&time_range=${timeRange}&time_increment=1&limit=500&access_token=${token}`;
   while (url) {
     const resp = await fetch(url);
     const data = await resp.json();

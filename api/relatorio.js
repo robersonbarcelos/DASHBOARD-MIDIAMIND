@@ -36,7 +36,7 @@ async function supa(url, key, path) {
 }
 
 async function graph(path, token) {
-  const r = await fetch(`https://graph.facebook.com/v21.0/${path}${path.includes("?") ? "&" : "?"}access_token=${token}`);
+  const r = await fetch(`https://graph.facebook.com/v25.0/${path}${path.includes("?") ? "&" : "?"}access_token=${token}`);
   return r.json();
 }
 
