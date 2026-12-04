@@ -272,8 +272,28 @@ export default async function handler(req, res) {
       resultados.push({ cliente: cliente.slug, ...ig, ...ads });
     }
 
-    const comErro = resultados.filter((r) => /erro/.test(`${r.instagram || ""} ${r.ads || ""}`)).length;
-    res.status(200).json({ ok: comErro === 0, clientes: resultados.length, com_erro: comErro, resultados });
+    const comErroLista = resultados.filter((r) => /erro/.test(`${r.instagram || ""} ${r.ads || ""}`));
+    const comErro = comErroLista.length;
+
+    // Avisa no Telegram quando algum cliente falhou (uma mensagem só, sem repetir por cliente).
+    let telegram = { sent: false };
+    const { TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID } = process.env;
+    if (comErro && TELEGRAM_BOT_TOKEN && TELEGRAM_CHAT_ID && !opts.backfill) {
+      const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const linhas = ["🔴 <b>Sincronização com erro</b>", ""];
+      for (const r of comErroLista) {
+        if (/erro/.test(r.instagram || "")) linhas.push(`• ${esc(r.cliente)} (Instagram): ${esc(String(r.instagram).slice(0, 160))}`);
+        if (/erro/.test(r.ads || "")) linhas.push(`• ${esc(r.cliente)} (Anúncios): ${esc(String(r.ads).slice(0, 160))}`);
+      }
+      try {
+        const tg = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: linhas.join("\n").slice(0, 4000), parse_mode: "HTML" }),
+        });
+        telegram = { sent: tg.ok };
+      } catch (e) { telegram = { sent: false, erro: String(e) }; }
+    }
+    res.status(200).json({ ok: comErro === 0, clientes: resultados.length, com_erro: comErro, telegram, resultados });
   } catch (err) {
     res.status(500).json({ ok: false, error: String(err && err.message ? err.message : err) });
   }
