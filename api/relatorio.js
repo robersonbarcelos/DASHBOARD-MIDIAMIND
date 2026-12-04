@@ -179,6 +179,8 @@ export default async function handler(req, res) {
         };
       }
     } catch (e) { avisos.push("Insights: " + String(e.message || e)); }
+    // Insights sem nenhum dado util (ex.: token vencido): nao desenhar gráficos de zeros.
+    if (ins && ins.viewsTotal == null && !ins.viewsPorTipo && !ins.genero && !ins.idade && !ins.cidades) ins = null;
 
     // --- observações do consultor (tabela opcional)
     let notas = null;

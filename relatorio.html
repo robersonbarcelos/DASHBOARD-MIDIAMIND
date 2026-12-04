@@ -148,7 +148,8 @@ function montar(D){
     <div class="box"><h3>Interações por tipo</h3><div id="hiTipo"></div><div class="sm" id="hiDet"></div></div></div>`:'';
   const pub=I&&(I.genero||I.idade||I.cidades)?`<h2>Perfil do público (seguidores)</h2><div class="row2e"><div class="box"><h3>Gênero e idade</h3><div id="gen"></div><div id="age"></div></div><div class="box"><h3>Onde moram</h3><div id="cid"></div></div></div>`:'';
 
-  $('app').innerHTML=`
+  const faltaMeta=(D.avisos||[]).length>0||!AA||!I;
+  $('app').innerHTML=(faltaMeta?`<div class="msg" style="margin:10px auto;padding:10px 14px;text-align:left;background:#FFF6CC;color:#0D0D0D;font-size:12px"><b>Dados parciais:</b> os números de <b>anúncios</b> e de <b>insights do Instagram</b> (visualizações, tipos de conteúdo e perfil do público) não puderam ser carregados agora. O restante do relatório está completo.</div>`:'')+`
   <section class="page" id="p1">
     <div class="top"><div><span class="logo">${esc(D.cliente)}</span><h1>Desempenho digital</h1></div><div class="per"><b>${D.periodo}</b>${D.intervalo}${D.parcial?' (mês em andamento)':''}<br>${esc(D.cliente)}${D.perfil?' · '+esc(D.perfil):''}</div></div>
     <h2>Resumo do mês</h2><div class="kpis">${kpisHtml}</div>
