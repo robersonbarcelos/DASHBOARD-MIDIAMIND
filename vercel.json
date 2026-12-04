@@ -12,5 +12,11 @@
       "path": "/api/check-vencimentos",
       "schedule": "0 13 * * *"
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/r/:cliente",
+      "destination": "/relatorio.html?cliente=:cliente"
+    }
   ]
 }
