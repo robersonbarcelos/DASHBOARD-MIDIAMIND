@@ -166,7 +166,7 @@ export default async function handler(req, res) {
     const pontos = [];
     if (noInicio) pontos.push(noInicio);
     const dentro = lista.filter((s) => s.d > J.de && s.d <= J.ate);
-    if (J.dias > 62) { const porMes = {}; for (const s of dentro) porMes[s.d.slice(0, 7)] = s; pontos.push(...Object.values(porMes)); }
+    if (J.dias > 62) { const porMes = {}; for (const s of dentro) porMes[s.d.slice(0, 7)] = s; pontos.push(...Object.values(porMes).filter((x) => !noFim || (Date.parse(noFim.d) - Date.parse(x.d)) / DAY >= 12)); }
     else if (dentro.length > 2) pontos.push(dentro[Math.floor(dentro.length / 2) - 1]);
     if (noFim) pontos.push(noFim);
     const vistos = new Set();
