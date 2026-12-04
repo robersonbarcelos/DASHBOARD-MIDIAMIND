@@ -187,7 +187,7 @@ export default async function handler(req, res) {
     res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
     res.status(200).json({
       ok: true, gerado: new Date().toISOString(), avisos,
-      cliente: cl.nome, slug: cl.slug, perfil: cl.instagram_username ? "@" + cl.instagram_username : null,
+      cliente: cl.nome, slug: cl.slug, perfil: cl.instagram_username ? "@" + String(cl.instagram_username).replace(/^@+/, "") : null,
       periodo: `${MESES[J.m - 1][0].toUpperCase()}${MESES[J.m - 1].slice(1)} de ${J.ano}`, mes: J.mes, parcial: J.parcial,
       intervalo: `${ddmm(J.primeiro)} a ${ddmm(J.fim)}/${J.ano}`, mesAnteriorRotulo: MES_ABR[(J.m + 10) % 12],
       seguidores, seguidoresInicioMes: inicioSnap ? inicioSnap.seguidores : null, seguidoresFimMes: fimSnap ? fimSnap.seguidores : null,
