@@ -135,7 +135,7 @@ export default async function handler(req, res) {
     if (cl.conta_anuncio && META_ADS_TOKEN) {
       const tr = encodeURIComponent(JSON.stringify({ since: J.primeiro, until: J.fim }));
       const d = await graph(`${cl.conta_anuncio}/insights?level=campaign&fields=campaign_name,spend,impressions,reach,clicks,actions&time_range=${tr}&limit=100`, META_ADS_TOKEN);
-      if (d.error) avisos.push("Anúncios: " + d.error.message);
+      if (d.error) avisos.push("Anúncios: " + d.error.message + " [token no servidor: " + META_ADS_TOKEN.length + " caracteres]");
       else {
         anuncios = (d.data || []).filter((r) => parseFloat(r.spend || 0) > 0).map((r) => {
           const x = resultado(r); const g = parseFloat(r.spend);
