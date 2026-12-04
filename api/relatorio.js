@@ -1,11 +1,13 @@
-// Vercel Serverless Function — monta os dados do relatório mensal de UM cliente.
+// Vercel Serverless Function — monta os dados do relatório de UM cliente, para qualquer período.
 // A página /relatorio.html (link curto /r/<cliente>) consome este JSON.
 //
-//   GET /api/relatorio?cliente=servitec&mes=2026-11
-//   (sem "mes" = último mês fechado)
+//   GET /api/relatorio?cliente=servitec&de=2026-07-23&ate=2026-12-03   (período livre)
+//   GET /api/relatorio?cliente=servitec&mes=2026-11                     (atalho: um mês)
+//   (sem nada = último mês fechado)
 //
-// Fontes: Supabase (clientes, analytics_posts, analytics_ig_snapshot, analytics_ads_summary),
-// Meta Graph API (anúncios por campanha) e /api/ig-insights (visualizações, tipos e público).
+// Todos os números valem para o período escolhido. Visualizações, interações e alcance do Instagram
+// vêm em blocos de até 30 dias (limite da Meta) e são somados. O perfil do público (gênero, idade,
+// cidades) é sempre o dos seguidores de hoje: a Meta não guarda histórico dele.
 // Cada bloco que falhar volta como null + um aviso em "avisos"; o resto do relatório continua.
 // Variáveis: META_ADS_TOKEN, SUPABASE_URL, SUPABASE_SECRET_KEY
 
@@ -15,18 +17,36 @@ const iso = (d) => new Date(d).toISOString().slice(0, 10);
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const MES_ABR = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 const ddmm = (s) => `${s.slice(8, 10)}/${s.slice(5, 7)}`;
+const ddmmaa = (s) => `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}`;
+const ehData = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x || "") && !isNaN(Date.parse(x));
 
-function janelaDoMes(mes) {
+function janelaDoPeriodo(q) {
   const hojeBRT = iso(Date.now() - BRT);
   const ontem = iso(Date.now() - BRT - DAY);
-  let ref = mes && /^\d{4}-\d{2}$/.test(mes) ? mes : null;
-  if (!ref) { const d = new Date(Date.parse(hojeBRT.slice(0, 7) + "-01T00:00:00Z") - DAY); ref = iso(d).slice(0, 7); }
-  const [a, m] = ref.split("-").map(Number);
-  const primeiro = `${ref}-01`;
-  const ultimo = iso(Date.UTC(a, m, 0));
-  const fim = ultimo > ontem ? ontem : ultimo; // mês em andamento: até ontem
-  const ant = new Date(Date.UTC(a, m - 2, 1));
-  return { mes: ref, ano: a, m, primeiro, ultimo, fim, parcial: fim < ultimo, antes: iso(ant).slice(0, 7), hoje: hojeBRT };
+  let de, ate;
+  if (ehData(q.de) && ehData(q.ate)) { de = q.de; ate = q.ate; }
+  else {
+    let ref = q.mes && /^\d{4}-\d{2}$/.test(q.mes) ? q.mes : null;
+    if (!ref) { const d = new Date(Date.parse(hojeBRT.slice(0, 7) + "-01T00:00:00Z") - DAY); ref = iso(d).slice(0, 7); }
+    const [a, m] = ref.split("-").map(Number);
+    de = `${ref}-01`; ate = iso(Date.UTC(a, m, 0));
+  }
+  if (ate > ontem) ate = ontem;               // período em andamento: até ontem
+  if (de > ate) de = ate;
+  const dias = Math.round((Date.parse(ate) - Date.parse(de)) / DAY) + 1;
+  const [ya, ym] = de.split("-").map(Number);
+  const ultimoDoMes = iso(Date.UTC(ya, ym, 0));
+  const calendario = de.endsWith("-01") && (ate === ultimoDoMes || (ate === ontem && ate.slice(0, 7) === de.slice(0, 7)));
+  let antDe, antAte, antRot, antNome, antEm;
+  if (calendario) {
+    const p = new Date(Date.UTC(ya, ym - 2, 1));
+    antDe = iso(p); antAte = iso(Date.UTC(p.getUTCFullYear(), p.getUTCMonth() + 1, 0));
+    antRot = MES_ABR[p.getUTCMonth()]; antNome = MESES[p.getUTCMonth()]; antEm = "em " + antNome;
+  } else {
+    antAte = iso(Date.parse(de) - DAY); antDe = iso(Date.parse(antAte) - (dias - 1) * DAY);
+    antRot = "Anterior"; antNome = "período anterior"; antEm = "no período anterior";
+  }
+  return { de, ate, dias, calendario, parcial: calendario && ate < ultimoDoMes, antDe, antAte, antRot, antNome, antEm, mes: de.slice(0, 7), ano: ya, m: ym, hoje: hojeBRT };
 }
 
 async function supa(url, key, path) {
@@ -57,27 +77,32 @@ function resultado(row) {
   return { res: 0, rotulo: "resultados", obj: "Outro" };
 }
 
-function agruparPorMes(posts, ano, ateMes) {
-  const mapa = {};
-  for (const p of posts) {
-    const k = p.data_publicacao.slice(0, 7);
-    if (!k.startsWith(String(ano))) continue;
-    (mapa[k] = mapa[k] || { n: 0, alc: 0, int: 0 });
-    mapa[k].n++; mapa[k].alc += p.alcance || 0; mapa[k].int += p.interacoes || 0;
-  }
+// Posts do período agrupados: por mês (período longo) ou por semana (período curto)
+function agrupar(posts, de, ate, dias) {
   const out = [];
-  for (let m = 1; m <= ateMes; m++) {
-    const k = `${ano}-${String(m).padStart(2, "0")}`;
-    out.push({ m: MES_ABR[m - 1], k, n: (mapa[k] || {}).n || 0, alc: (mapa[k] || {}).alc || 0, int: (mapa[k] || {}).int || 0 });
+  if (dias > 62) {
+    let [a, m] = de.split("-").map(Number);
+    const [af, mf] = ate.split("-").map(Number);
+    while (a < af || (a === af && m <= mf)) {
+      const k = `${a}-${String(m).padStart(2, "0")}`;
+      out.push({ m: MES_ABR[m - 1], k, n: 0, alc: 0, int: 0 });
+      m++; if (m > 12) { m = 1; a++; }
+    }
+    for (const p of posts) { const x = out.find((o) => o.k === p.data_publicacao.slice(0, 7)); if (x) { x.n++; x.alc += p.alcance || 0; x.int += p.interacoes || 0; } }
+  } else {
+    for (let d = Date.parse(de); d <= Date.parse(ate); d += 7 * DAY) {
+      out.push({ m: ddmm(iso(d)), k: iso(d), ini: iso(d), fim: iso(Math.min(d + 6 * DAY, Date.parse(ate))), n: 0, alc: 0, int: 0 });
+    }
+    for (const p of posts) { const dd = p.data_publicacao.slice(0, 10); const x = out.find((o) => dd >= o.ini && dd <= o.fim); if (x) { x.n++; x.alc += p.alcance || 0; x.int += p.interacoes || 0; } }
   }
-  while (out.length > 1 && out[0].n === 0) out.shift(); // não mostra meses antes do cliente existir
   return out;
 }
 
-function porFormato(posts, mes) {
+const somaPosts = (l) => l.reduce((t, p) => ({ n: t.n + 1, alc: t.alc + (p.alcance || 0), int: t.int + (p.interacoes || 0) }), { n: 0, alc: 0, int: 0 });
+
+function porFormato(posts) {
   const o = {};
   for (const p of posts) {
-    if (!p.data_publicacao.startsWith(mes)) continue;
     const f = p.formato || "estatico";
     (o[f] = o[f] || { n: 0, alc: 0, int: 0 });
     o[f].n++; o[f].alc += p.alcance || 0; o[f].int += p.interacoes || 0;
@@ -85,9 +110,28 @@ function porFormato(posts, mes) {
   return o;
 }
 
+async function anunciosDoPeriodo(conta, token, de, ate, avisos, rotulo, bruto) {
+  const tr = encodeURIComponent(JSON.stringify({ since: de, until: ate }));
+  const d = await graph(`${conta}/insights?level=campaign&fields=campaign_name,spend,impressions,reach,clicks,actions&time_range=${tr}&limit=100`, token);
+  if (d.error) { avisos.push(`${rotulo}: ` + d.error.message + " [token no servidor: " + bruto + " caracteres, " + token.length + " apos limpeza]"); return null; }
+  return (d.data || []).filter((r) => parseFloat(r.spend || 0) > 0).map((r) => {
+    const x = resultado(r); const g = parseFloat(r.spend);
+    return { c: r.campaign_name, obj: x.obj, g, imp: parseInt(r.impressions || 0, 10), alc: parseInt(r.reach || 0, 10), res: x.res, rotulo: x.rotulo, custo: x.res ? g / x.res : null };
+  }).sort((a, b) => b.g - a.g);
+}
+
+function totaisAds(l) {
+  return l ? {
+    gasto: l.reduce((s, x) => s + x.g, 0), imp: l.reduce((s, x) => s + x.imp, 0),
+    conversas: l.filter((x) => x.rotulo === "conversas").reduce((s, x) => s + x.res, 0),
+    visitas: l.filter((x) => x.rotulo === "visitas").reduce((s, x) => s + x.res, 0),
+  } : null;
+}
+
+const soma = (a, b) => { if (!a) return b; if (!b) return a; const r = { ...a }; for (const [k, v] of Object.entries(b)) r[k] = (r[k] || 0) + v; return r; };
+
 export default async function handler(req, res) {
   let { META_ADS_TOKEN, SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env;
-  // Remove espaços e quebras de linha que vêm junto ao colar o token (META_TOKEN_LIMPO)
   const META_TOKEN_BRUTO = String(META_ADS_TOKEN || "").length;
   META_ADS_TOKEN = String(META_ADS_TOKEN || "").replace(/[^A-Za-z0-9_|.-]/g, "");   // tira espaços, aspas, quebras e caracteres invisíveis
   const q = (req && req.query) || {};
@@ -99,85 +143,95 @@ export default async function handler(req, res) {
     const slug = encodeURIComponent(String(q.cliente));
     const cl = (await supa(SUPABASE_URL, SUPABASE_SECRET_KEY, `clientes?select=*&slug=eq.${slug}`))[0];
     if (!cl) { res.status(404).json({ ok: false, error: "Cliente não encontrado" }); return; }
-    const J = janelaDoMes(q.mes);
+    const J = janelaDoPeriodo(q);
+    const emPeriodo = (p, de, ate) => { const d = p.data_publicacao.slice(0, 10); return d >= de && d <= ate; };
 
     // --- dados do banco
-    const [snaps, posts, adsDia] = await Promise.all([
-      supa(SUPABASE_URL, SUPABASE_SECRET_KEY, `analytics_ig_snapshot?select=data,seguidores&cliente=eq.${slug}&order=data.asc&limit=1000`),
-      supa(SUPABASE_URL, SUPABASE_SECRET_KEY, `analytics_posts?select=caption,formato,data_publicacao,alcance,interacoes,permalink&cliente=eq.${slug}&data_publicacao=gte.${J.ano}-01-01&data_publicacao=lt.${iso(Date.parse(J.ultimo) + DAY)}&order=data_publicacao.desc&limit=2000`),
-      supa(SUPABASE_URL, SUPABASE_SECRET_KEY, `analytics_ads_summary?select=data,spend,impressions,clicks,messages&cliente=eq.${slug}&order=data.asc&limit=1000`),
+    const [snaps, postsTodos, adsDia] = await Promise.all([
+      supa(SUPABASE_URL, SUPABASE_SECRET_KEY, `analytics_ig_snapshot?select=data,seguidores&cliente=eq.${slug}&order=data.asc&limit=2000`),
+      supa(SUPABASE_URL, SUPABASE_SECRET_KEY, `analytics_posts?select=caption,formato,data_publicacao,alcance,interacoes,permalink&cliente=eq.${slug}&data_publicacao=gte.${J.antDe}&data_publicacao=lt.${iso(Date.parse(J.ate) + DAY)}&order=data_publicacao.desc&limit=3000`),
+      supa(SUPABASE_URL, SUPABASE_SECRET_KEY, `analytics_ads_summary?select=data,spend,impressions,clicks,messages&cliente=eq.${slug}&order=data.asc&limit=2000`),
     ]);
+    const posts = postsTodos.filter((p) => emPeriodo(p, J.de, J.ate));
+    const postsAnt = postsTodos.filter((p) => emPeriodo(p, J.antDe, J.antAte));
 
-    // --- seguidores: base opcional + pontos mensais
+    // --- seguidores: valor no começo e no fim do período + pontos do gráfico
     const baseV = cl.seguidores_base ?? (q.base ? parseInt(q.base, 10) : null);
     const baseD = cl.seguidores_base_data ?? q.basedata ?? null;
-    const ateFim = snaps.filter((s) => s.data <= J.fim);
-    const antesMes = snaps.filter((s) => s.data < J.primeiro);
-    const fimSnap = ateFim.at(-1) || null;
-    const inicioSnap = antesMes.at(-1) || snaps[0] || null;
+    const lista = snaps.map((s) => ({ d: s.data, v: s.seguidores }));
+    if (baseV && baseD && !lista.some((s) => s.d === baseD)) lista.push({ d: baseD, v: baseV });
+    lista.sort((a, b) => a.d.localeCompare(b.d));
+    const noFim = lista.filter((s) => s.d <= J.ate).at(-1) || null;
+    const noInicio = lista.filter((s) => s.d <= J.de).at(-1) || lista.find((s) => s.d >= J.de && s.d <= J.ate) || null;
     const pontos = [];
-    if (baseV && baseD) pontos.push({ d: baseD, v: baseV, r: "Base" });
-    if (snaps[0]) pontos.push({ d: snaps[0].data, v: snaps[0].seguidores, r: ddmm(snaps[0].data) });
-    const porMesFim = {};
-    for (const s of snaps) { const k = s.data.slice(0, 7); if (k < J.mes) porMesFim[k] = s; }
-    Object.values(porMesFim).forEach((s) => pontos.push({ d: s.data, v: s.seguidores, r: ddmm(s.data) }));
-    if (fimSnap) pontos.push({ d: fimSnap.data, v: fimSnap.seguidores, r: ddmm(fimSnap.data) });
-    const vistos = new Set(); const seguidores = pontos.sort((a, b) => a.d.localeCompare(b.d)).filter((p) => !vistos.has(p.d) && vistos.add(p.d));
+    if (noInicio) pontos.push(noInicio);
+    const dentro = lista.filter((s) => s.d > J.de && s.d <= J.ate);
+    if (J.dias > 62) { const porMes = {}; for (const s of dentro) porMes[s.d.slice(0, 7)] = s; pontos.push(...Object.values(porMes)); }
+    else if (dentro.length > 2) pontos.push(dentro[Math.floor(dentro.length / 2) - 1]);
+    if (noFim) pontos.push(noFim);
+    const vistos = new Set();
+    const seguidores = pontos.sort((a, b) => a.d.localeCompare(b.d)).filter((p) => !vistos.has(p.d) && vistos.add(p.d)).map((p) => ({ d: p.d, v: p.v, r: ddmm(p.d) }));
 
     // --- posts
-    const meses = agruparPorMes(posts, J.ano, J.m);
-    const formatos = { atual: porFormato(posts, J.mes), anterior: porFormato(posts, J.antes) };
-    const top5 = posts.filter((p) => p.data_publicacao.startsWith(J.mes)).sort((a, b) => (b.alcance || 0) - (a.alcance || 0)).slice(0, 5)
+    const meses = agrupar(posts, J.de, J.ate, J.dias);
+    const totais = { atual: somaPosts(posts), anterior: somaPosts(postsAnt) };
+    const formatos = { atual: porFormato(posts), anterior: porFormato(postsAnt) };
+    const top5 = [...posts].sort((a, b) => (b.alcance || 0) - (a.alcance || 0)).slice(0, 5)
       .map((p) => ({ d: ddmm(p.data_publicacao.slice(0, 10)), f: ({ reel: "Reel", carrossel: "Carrossel", estatico: "Estático", stories: "Story" })[p.formato] || p.formato,
         a: p.alcance || 0, i: p.interacoes || 0, t: (p.caption || "").replace(/\s+/g, " ").slice(0, 95), l: (p.permalink || "").replace("https://www.instagram.com/", "") }));
 
-    // --- anúncios: por campanha (Graph) + totais do mês anterior (banco)
-    let anuncios = null;
+    // --- anúncios: por campanha (Graph) no período e no período de comparação
+    let anuncios = null, adsAnterior = null;
     if (cl.conta_anuncio && META_ADS_TOKEN) {
-      const tr = encodeURIComponent(JSON.stringify({ since: J.primeiro, until: J.fim }));
-      const d = await graph(`${cl.conta_anuncio}/insights?level=campaign&fields=campaign_name,spend,impressions,reach,clicks,actions&time_range=${tr}&limit=100`, META_ADS_TOKEN);
-      if (d.error) avisos.push("Anúncios: " + d.error.message + " [token no servidor: " + META_TOKEN_BRUTO + " caracteres, " + META_ADS_TOKEN.length + " apos limpeza]");
-      else {
-        anuncios = (d.data || []).filter((r) => parseFloat(r.spend || 0) > 0).map((r) => {
-          const x = resultado(r); const g = parseFloat(r.spend);
-          return { c: r.campaign_name, obj: x.obj, g, imp: parseInt(r.impressions || 0, 10), alc: parseInt(r.reach || 0, 10), res: x.res, rotulo: x.rotulo, custo: x.res ? g / x.res : null };
-        }).sort((a, b) => b.g - a.g);
-      }
+      const [atu, ant] = await Promise.all([
+        anunciosDoPeriodo(cl.conta_anuncio, META_ADS_TOKEN, J.de, J.ate, avisos, "Anúncios", META_TOKEN_BRUTO),
+        anunciosDoPeriodo(cl.conta_anuncio, META_ADS_TOKEN, J.antDe, J.antAte, [], "Anúncios (comparação)", META_TOKEN_BRUTO),
+      ]);
+      anuncios = atu; adsAnterior = totaisAds(ant);
     }
-    const somaMes = (mes) => { const l = adsDia.filter((x) => x.data.startsWith(mes) && x.data <= J.fim); return { gasto: l.reduce((s, x) => s + +x.spend, 0), conversas: l.reduce((s, x) => s + +x.messages, 0) }; };
-    const adsAtual = anuncios ? {
-      gasto: anuncios.reduce((s, x) => s + x.g, 0), imp: anuncios.reduce((s, x) => s + x.imp, 0),
-      conversas: anuncios.filter((x) => x.rotulo === "conversas").reduce((s, x) => s + x.res, 0),
-      visitas: anuncios.filter((x) => x.rotulo === "visitas").reduce((s, x) => s + x.res, 0),
-    } : null;
-    const ultimos = adsDia.filter((x) => x.data <= J.fim).slice(-4);
+    const adsAtual = totaisAds(anuncios);
+    const ultimos = adsDia.filter((x) => x.data <= J.ate).slice(-4);
     const semAnuncioFim = ultimos.length === 4 && ultimos.every((x) => +x.spend === 0);
 
-    // --- insights do Instagram (chama a rota irmã, que já trata cada métrica)
+    // --- insights do Instagram: blocos de até 30 dias, somados
     let ins = null;
     try {
       const proto = (req.headers["x-forwarded-proto"] || "https").split(",")[0];
       const host = req.headers["x-forwarded-host"] || req.headers.host;
-      const desde = iso(Date.parse(J.fim) - 29 * DAY);
-      const ir = await fetch(`${proto}://${host}/api/ig-insights?cliente=${slug}&desde=${desde}&ate=${J.fim}`);
-      const di = await ir.json();
-      if (!di.ok) avisos.push("Insights: " + (di.error || "indisponível"));
-      else {
-        const v = di.viewsPorTipo && di.viewsPorTipo.ok ? di.viewsPorTipo.por : null;
-        const it = di.interacoesPorTipo && di.interacoesPorTipo.ok ? di.interacoesPorTipo.por : null;
+      const passo = J.dias > 35 ? 7 : 1;
+      const blocos = [];
+      for (let d = Date.parse(J.de); d <= Date.parse(J.ate); d += 30 * DAY) blocos.push({ de: iso(d), ate: iso(Math.min(d + 29 * DAY, Date.parse(J.ate))) });
+      const respostas = await Promise.all(blocos.map(async (b) => {
+        try { const r = await fetch(`${proto}://${host}/api/ig-insights?cliente=${slug}&desde=${b.de}&ate=${b.ate}&passo=${passo}`); return { b, d: await r.json() }; }
+        catch (e) { return { b, d: { ok: false, error: String(e.message || e) } }; }
+      }));
+      const bons = respostas.filter((r) => r.d && r.d.ok);
+      respostas.filter((r) => !(r.d && r.d.ok)).forEach((r) => avisos.push(`Insights ${ddmm(r.b.de)} a ${ddmm(r.b.ate)}: ` + ((r.d && r.d.error) || "indisponível")));
+      if (bons.length) {
+        const ok = (x) => x && x.ok;
+        let viewsTotal = null, alcance = null, viewsPorTipo = null, interPorTipo = null, viewsSeg = null, detalhe = {};
+        const serie = [];
+        for (const { d } of bons) {
+          if (ok(d.views)) viewsTotal = (viewsTotal || 0) + d.views.total;
+          if (ok(d.alcance)) alcance = (alcance || 0) + d.alcance.total;
+          if (ok(d.viewsPorTipo)) viewsPorTipo = soma(viewsPorTipo, d.viewsPorTipo.por);
+          if (ok(d.interacoesPorTipo)) interPorTipo = soma(interPorTipo, d.interacoesPorTipo.por);
+          if (ok(d.viewsSeguidores)) viewsSeg = soma(viewsSeg, d.viewsSeguidores.por);
+          for (const [k, val] of Object.entries(d.detalhe || {})) if (ok(val)) detalhe[k] = (detalhe[k] || 0) + val.total;
+          (d.serieViews || []).forEach((x) => serie.push({ d: x.d, dias: x.dias || 1, v: x.v || 0 }));
+        }
         const NOME = { AD: "Anúncios", STORY: "Stories", POST: "Posts", CAROUSEL_CONTAINER: "Carrosséis", REEL: "Reels" };
         const juntaPosts = (o) => { if (!o) return null; const r = {}; for (const [k, val] of Object.entries(o)) { const n = k === "CAROUSEL_CONTAINER" || k === "POST" ? "Posts e carrosséis" : (NOME[k] || k); r[n] = (r[n] || 0) + val; } return Object.entries(r).sort((a, b) => b[1] - a[1]); };
-        const dem = di.publico || {};
+        const dem = (bons.at(-1).d.publico) || {};
         const idade = dem.idade && dem.idade.ok ? Object.entries(dem.idade.por).sort((a, b) => a[0].localeCompare(b[0], "pt", { numeric: true })) : null;
         const gen = dem.genero && dem.genero.ok ? { F: dem.genero.por.F || 0, M: dem.genero.por.M || 0, U: dem.genero.por.U || 0 } : null;
         const cidades = dem.cidade && dem.cidade.ok ? Object.entries(dem.cidade.por).map(([k, val]) => [k.split(",")[0].replace("Prêto", "Preto"), val]).sort((a, b) => b[1] - a[1]) : null;
         ins = {
-          janela: `${ddmm(di.janela.desde)} a ${ddmm(di.janela.ate)}`, inicio: di.janela.desde,
-          viewsTotal: di.views && di.views.ok ? di.views.total : null, alcance: di.alcance && di.alcance.ok ? di.alcance.total : null,
-          viewsSeg: di.viewsSeguidores && di.viewsSeguidores.ok ? { seguidores: di.viewsSeguidores.por.FOLLOWER || 0, naoSeguidores: di.viewsSeguidores.por.NON_FOLLOWER || 0 } : null,
-          serie: (di.serieViews || []).map((x) => x.v || 0),
-          viewsPorTipo: juntaPosts(v), interPorTipo: juntaPosts(it),
-          interDetalhe: Object.fromEntries(Object.entries(di.detalhe || {}).map(([k, val]) => [k, val.ok ? val.total : null])),
+          janela: `${ddmm(J.de)} a ${ddmm(J.ate)}`, inicio: J.de, passo, blocos: blocos.length, blocosOk: bons.length,
+          viewsTotal, alcance, alcanceSoma: blocos.length > 1,
+          viewsSeg: viewsSeg ? { seguidores: viewsSeg.FOLLOWER || 0, naoSeguidores: viewsSeg.NON_FOLLOWER || 0 } : null,
+          serie, viewsPorTipo: juntaPosts(viewsPorTipo), interPorTipo: juntaPosts(interPorTipo),
+          interDetalhe: Object.keys(detalhe).length ? detalhe : {},
           genero: gen, idade, cidades,
         };
       }
@@ -185,20 +239,23 @@ export default async function handler(req, res) {
     // Insights sem nenhum dado util (ex.: token vencido): nao desenhar gráficos de zeros.
     if (ins && ins.viewsTotal == null && !ins.viewsPorTipo && !ins.genero && !ins.idade && !ins.cidades) ins = null;
 
-    // --- observações do consultor (tabela opcional)
+    // --- observações do consultor (tabela opcional; só para mês fechado)
     let notas = null;
-    try { const n = await supa(SUPABASE_URL, SUPABASE_SECRET_KEY, `relatorio_notas?select=texto&cliente=eq.${slug}&mes=eq.${J.mes}&limit=1`); notas = n[0] ? n[0].texto : null; } catch (e) { /* tabela ainda não existe */ }
+    if (J.calendario) { try { const n = await supa(SUPABASE_URL, SUPABASE_SECRET_KEY, `relatorio_notas?select=texto&cliente=eq.${slug}&mes=eq.${J.mes}&limit=1`); notas = n[0] ? n[0].texto : null; } catch (e) { /* tabela ainda não existe */ } }
 
+    const periodo = J.calendario ? `${MESES[J.m - 1][0].toUpperCase()}${MESES[J.m - 1].slice(1)} de ${J.ano}` : `${ddmmaa(J.de)} a ${ddmmaa(J.ate)}`;
     res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
     res.status(200).json({
       ok: true, gerado: new Date().toISOString(), avisos,
       cliente: cl.nome, slug: cl.slug, perfil: cl.instagram_username ? "@" + String(cl.instagram_username).replace(/^@+/, "") : null,
-      periodo: `${MESES[J.m - 1][0].toUpperCase()}${MESES[J.m - 1].slice(1)} de ${J.ano}`, mes: J.mes, parcial: J.parcial,
-      intervalo: `${ddmm(J.primeiro)} a ${ddmm(J.fim)}/${J.ano}`, mesAnteriorRotulo: MES_ABR[(J.m + 10) % 12],
-      seguidores, seguidoresInicioMes: inicioSnap ? inicioSnap.seguidores : null, seguidoresFimMes: fimSnap ? fimSnap.seguidores : null,
-      seguidoresFimMesData: fimSnap ? ddmm(fimSnap.data) : null,
-      meses, formatos, top5,
-      anuncios, adsAtual, adsAnterior: somaMes(J.antes), semAnuncioFim, ins, notas,
+      periodo, de: J.de, ate: J.ate, dias: J.dias, calendario: J.calendario, mes: J.mes, parcial: J.parcial,
+      intervalo: J.calendario ? `${ddmm(J.de)} a ${ddmm(J.ate)}/${J.ano}` : `${J.dias} dias`,
+      anteriorRotulo: J.antRot, anteriorNome: J.antNome, anteriorEm: J.antEm, anteriorDe: J.antDe, anteriorAte: J.antAte,
+      seguidores, seguidoresInicio: noInicio ? noInicio.v : null, seguidoresInicioData: noInicio ? noInicio.d : null,
+      inicioAcompanhamento: lista[0] ? lista[0].d : null,
+      seguidoresFim: noFim ? noFim.v : null, seguidoresFimData: noFim ? ddmm(noFim.d) : null,
+      meses, mesesTipo: J.dias > 62 ? "mes" : "semana", totais, formatos, top5,
+      anuncios, adsAtual, adsAnterior, semAnuncioFim, ins, notas,
     });
   } catch (err) {
     res.status(500).json({ ok: false, error: String(err && err.message ? err.message : err), avisos });

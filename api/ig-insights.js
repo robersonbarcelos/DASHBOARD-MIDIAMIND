@@ -4,7 +4,7 @@
 // seguidores, e o perfil do público (gênero, idade, cidade).
 //
 //   GET /api/ig-insights?cliente=servitec&desde=2026-11-03&ate=2026-12-02
-//   (janela de até 30 dias; sem datas = últimos 30 dias fechados)
+//   (janela de até 30 dias; sem datas = últimos 30 dias fechados; &passo=7 agrupa a série em semanas)
 //
 // Cada bloco volta com ok:true/false, então uma métrica que a Meta recusar não derruba as outras.
 // Variáveis: META_ADS_TOKEN, SUPABASE_URL, SUPABASE_SECRET_KEY
@@ -82,14 +82,17 @@ export default async function handler(req, res) {
     ]);
     const detalhe = await Promise.all(["likes", "comments", "shares", "saves", "reposts"].map(async (m) => [m, await total(id, t, m, since, until)]));
 
-    // série diária de visualizações (um dia por chamada, em lotes de 10)
+    // série de visualizações: 1 ponto por dia (passo=1) ou por bloco de N dias (passo=7 => semanal)
+    const passo = Math.min(Math.max(parseInt(q.passo, 10) || 1, 1), 15);
     const dias = [];
     for (let d = Date.parse(desde); d <= Date.parse(ate); d += DAY) dias.push(iso(d));
+    const blocos = [];
+    for (let i = 0; i < dias.length; i += passo) blocos.push({ d: dias[i], dias: Math.min(passo, dias.length - i), fim: dias[Math.min(i + passo, dias.length) - 1] });
     const serie = [];
-    for (let i = 0; i < dias.length; i += 10) {
-      const lote = dias.slice(i, i + 10);
-      const r = await Promise.all(lote.map((d) => total(id, t, "views", ts(d), ts(d) + 86400)));
-      lote.forEach((d, k) => serie.push({ d, v: r[k].ok ? r[k].total : null, erro: r[k].ok ? undefined : r[k].erro }));
+    for (let i = 0; i < blocos.length; i += 10) {
+      const lote = blocos.slice(i, i + 10);
+      const r = await Promise.all(lote.map((b) => total(id, t, "views", ts(b.d), ts(b.fim) + 86400)));
+      lote.forEach((b, k) => serie.push({ d: b.d, dias: b.dias, v: r[k].ok ? r[k].total : null, erro: r[k].ok ? undefined : r[k].erro }));
     }
 
     const [genero, idade, cidade] = await Promise.all(["gender", "age", "city"].map((b) => demografia(id, t, b)));

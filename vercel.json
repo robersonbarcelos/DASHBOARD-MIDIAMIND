@@ -18,5 +18,10 @@
       "source": "/r/:cliente",
       "destination": "/relatorio.html?cliente=:cliente"
     }
-  ]
+  ],
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 60
+    }
+  }
 }

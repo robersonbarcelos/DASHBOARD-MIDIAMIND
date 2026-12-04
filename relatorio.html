@@ -13,7 +13,7 @@ body{margin:0;background:var(--bg);font-family:var(--sans);color:var(--body);fon
 .bar-top{max-width:210mm;margin:10px auto 0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 4px}
 .bar-top select,.bar-top button{font:inherit;font-size:12px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--azul-deep);cursor:pointer}
 .bar-top button{background:var(--azul);color:#fff;border-color:var(--azul);font-weight:700}
-.bar-top .lbl{font-size:12px;color:var(--muted)}
+.bar-top .lbl{font-size:12px;color:var(--muted)}.bar-top{flex-wrap:wrap}.bar-top .ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.bar-top input[type=date]{font:inherit;font-size:12px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--azul-deep)}.bar-top button.sec{background:#fff;color:var(--azul);border-color:var(--azul)}
 .msg{max-width:210mm;margin:30px auto;background:#fff;border-radius:10px;padding:30px;text-align:center;color:var(--azul-deep);box-shadow:0 4px 24px rgba(0,31,91,.12)}
 .msg.erro{color:var(--bad)}
 .page{width:210mm;min-height:297mm;margin:12px auto;background:#fff;padding:11mm 12mm 10mm;position:relative;box-shadow:0 4px 24px rgba(0,31,91,.15);overflow:hidden}
@@ -61,7 +61,7 @@ svg text{font-family:Arial,Helvetica,sans-serif}
 </head>
 <body>
 <div class="bar-top" id="barra">
-  <div><span class="lbl">Mês: </span><select id="selMes"></select></div>
+  <div class="ctl"><span class="lbl">Período:</span><select id="selPer"></select><input type="date" id="dDe"><span class="lbl">até</span><input type="date" id="dAte"><button class="sec" id="btnAplicar">Aplicar</button></div>
   <button onclick="window.print()">Salvar em PDF</button>
 </div>
 <div class="msg" id="carregando">Carregando o relatório...</div>
@@ -79,33 +79,44 @@ const pct=(a,b)=>b?((a-b)/b*100):0;
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const seta=(p,inv)=>{const bom=inv?p<0:p>0;const c=Math.abs(p)<0.5?'nu':(bom?'up':'dn');const s=p>0?'▲':p<0?'▼':'■';return `<span class="d ${c}">${s} ${n0(Math.abs(p))}%</span>`};
 
-function opcoesMes(atual){
-  const hoje=new Date(Date.now()-3*3600000); const sel=$('selMes'); sel.innerHTML='';
+const ddmmJ=x=>x.slice(8,10)+'/'+x.slice(5,7);
+function irPara(de,ate){const u=new URL(location.href); u.searchParams.delete('mes'); u.searchParams.set('de',de); u.searchParams.set('ate',ate); if(!u.searchParams.get('cliente')&&cliente)u.searchParams.set('cliente',cliente); location.href=u.toString();}
+function opcoesPeriodo(D){
+  const hoje=new Date(Date.now()-3*3600000), ontem=new Date(Date.UTC(hoje.getUTCFullYear(),hoje.getUTCMonth(),hoje.getUTCDate()-1)), I=d=>d.toISOString().slice(0,10);
   const nomes=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-  for(let i=1;i<=7;i++){const d=new Date(Date.UTC(hoje.getUTCFullYear(),hoje.getUTCMonth()-i,1)); const v=d.toISOString().slice(0,7);
-    const o=document.createElement('option'); o.value=v; o.textContent=nomes[d.getUTCMonth()]+' de '+d.getUTCFullYear(); if(v===atual)o.selected=true; sel.appendChild(o);}
-  sel.onchange=()=>{const u=new URL(location.href); u.searchParams.set('mes',sel.value); if(!u.searchParams.get('cliente')&&cliente)u.searchParams.set('cliente',cliente); location.href=u.toString();};
+  const ops=[{k:'custom',t:'Personalizado',de:D.de,ate:D.ate}];
+  ops.push({k:'30',t:'Últimos 30 dias',de:I(new Date(ontem-29*86400000)),ate:I(ontem)});
+  ops.push({k:'90',t:'Últimos 90 dias',de:I(new Date(ontem-89*86400000)),ate:I(ontem)});
+  ops.push({k:'ano',t:'Este ano (desde janeiro)',de:hoje.getUTCFullYear()+'-01-01',ate:I(ontem)});
+  if(D.inicioAcompanhamento) ops.push({k:'ini',t:'Desde o início do acompanhamento ('+ddmmJ(D.inicioAcompanhamento)+')',de:D.inicioAcompanhamento,ate:I(ontem)});
+  for(let i=0;i<=7;i++){const d=new Date(Date.UTC(hoje.getUTCFullYear(),hoje.getUTCMonth()-i,1)); const fim=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)); ops.push({k:'m'+i,t:nomes[d.getUTCMonth()]+' de '+d.getUTCFullYear()+(i===0?' (em andamento)':''),de:I(d),ate:I(fim>ontem?ontem:fim)});}
+  const sel=$('selPer'); sel.innerHTML='';
+  let achou=false; ops.forEach((o,ix)=>{const op=document.createElement('option'); op.value=ix; op.textContent=o.t; if(ix>0&&o.de===D.de&&o.ate===D.ate&&!achou){op.selected=true;achou=true;} sel.appendChild(op);});
+  if(!achou) sel.options[0].selected=true;
+  $('dDe').value=D.de; $('dAte').value=D.ate; $('dDe').max=$('dAte').max=I(ontem);
+  sel.onchange=()=>{const o=ops[+sel.value]; if(o.k==='custom'){$('dDe').focus();return;} irPara(o.de,o.ate);};
+  $('btnAplicar').onclick=()=>{const de=$('dDe').value,ate=$('dAte').value; if(!de||!ate||de>ate){alert('Escolha as duas datas, com o início antes do fim.');return;} irPara(de,ate);};
 }
 
 async function carregar(){
   if(!cliente){ $('carregando').className='msg erro'; $('carregando').textContent='Link incompleto: falta o nome do cliente.'; return; }
-  const url='/api/relatorio?cliente='+encodeURIComponent(cliente)+(qs.get('mes')?'&mes='+qs.get('mes'):'')+(qs.get('base')?'&base='+qs.get('base')+'&basedata='+(qs.get('basedata')||''):'');
+  const url='/api/relatorio?cliente='+encodeURIComponent(cliente)+(qs.get('de')&&qs.get('ate')?'&de='+qs.get('de')+'&ate='+qs.get('ate'):(qs.get('mes')?'&mes='+qs.get('mes'):''))+(qs.get('base')?'&base='+qs.get('base')+'&basedata='+(qs.get('basedata')||''):'');
   let D;
   try{ const r=await fetch(url); D=await r.json(); if(!D.ok) throw new Error(D.error||'Falha ao carregar'); }
   catch(e){ $('carregando').className='msg erro'; $('carregando').textContent='Não foi possível carregar o relatório: '+e.message; return; }
-  $('carregando').remove(); opcoesMes(D.mes); document.title='Relatório '+D.cliente+' · '+D.periodo; montar(D);
+  $('carregando').remove(); opcoesPeriodo(D); document.title='Relatório '+D.cliente+' · '+D.periodo; montar(D);
 }
 
 function montar(D){
-  const m=D.meses, nov=m.at(-1), ant=m.length>1?m.at(-2):null, I=D.ins, AA=D.adsAtual, AN=D.adsAnterior, mesAnt=D.mesAnteriorRotulo;
+  const m=D.meses, nov=D.totais.atual, ant=(D.totais.anterior.n>0||D.totais.anterior.alc>0)?D.totais.anterior:null, I=D.ins, AA=D.adsAtual, AN=D.adsAnterior, mesAnt=D.anteriorRotulo, emAnt=D.anteriorEm;
   const top=(I&&I.viewsPorTipo)?I.viewsPorTipo[0]:null;
   const kp=[];
-  if(D.seguidoresFimMes!=null){const dS=D.seguidoresFimMes-(D.seguidoresInicioMes??D.seguidoresFimMes); kp.push({l:'Seguidores',v:n0(D.seguidoresFimMes),d:D.seguidoresInicioMes?`<span class="d ${dS>=0?'up':'dn'}">${dS>=0?'▲ +':'▼ '}${n0(dS)} (${dS>=0?'+':''}${n1(pct(D.seguidoresFimMes,D.seguidoresInicioMes))}%)</span> <span class="s">no mês</span>`:''});}
+  if(D.seguidoresFim!=null){const ini=D.seguidoresInicio, dS=D.seguidoresFim-(ini??D.seguidoresFim), sh=D.seguidoresInicioData&&D.seguidoresInicioData>D.de; kp.push({l:'Seguidores',v:n0(D.seguidoresFim),d:ini?`<span class="d ${dS>=0?'up':'dn'}">${dS>=0?'▲ +':'▼ '}${n0(dS)} (${dS>=0?'+':''}${n1(pct(D.seguidoresFim,ini))}%)</span> <span class="s">${sh?'desde '+ddmmJ(D.seguidoresInicioData):'no período'}</span>`:''});}
   kp.push({l:'Posts publicados',v:n0(nov.n),d:ant?seta(pct(nov.n,ant.n))+` <span class="s">vs ${mesAnt} (${ant.n})</span>`:''});
   kp.push({l:'Alcance dos posts (soma)',v:n0(nov.alc),d:ant?seta(pct(nov.alc,ant.alc))+` <span class="s">vs ${mesAnt} (${n0(ant.alc)})</span>`:''});
-  if(I&&I.viewsTotal!=null){const sh=top&&top[0]==='Anúncios'?`${n0(Math.round(top[1]/I.viewsTotal*100))}% vieram de anúncios · `:''; kp.push({l:'Visualizações (30 dias)',v:n0(I.viewsTotal),d:`<span class="s">${sh}${I.alcance!=null?n0(I.alcance)+' pessoas alcançadas':''}</span>`});}
+  if(I&&I.viewsTotal!=null){const sh=top&&top[0]==='Anúncios'?`${n0(Math.round(top[1]/I.viewsTotal*100))}% vieram de anúncios · `:''; kp.push({l:'Visualizações',v:n0(I.viewsTotal),d:`<span class="s">${sh}${I.alcance!=null?n0(I.alcance)+(I.alcanceSoma?' (soma do alcance de cada 30 dias)':' pessoas alcançadas'):''}</span>`});}
   else kp.push({l:'Interações (curtidas + comentários)',v:n0(nov.int),d:ant?seta(pct(nov.int,ant.int))+` <span class="s">vs ${mesAnt} (${ant.int})</span>`:''});
-  if(AA){kp.push({l:'Investido em anúncios (Meta)',v:brl(AA.gasto),d:AN&&AN.gasto>0?seta(pct(AA.gasto,AN.gasto),true)+` <span class="s">vs ${mesAnt} (${brl(AN.gasto)})</span>`:''});
+  if(AA&&(AA.gasto>0||(AN&&AN.gasto>0))){kp.push({l:'Investido em anúncios (Meta)',v:brl(AA.gasto),d:AN&&AN.gasto>0?seta(pct(AA.gasto,AN.gasto),true)+` <span class="s">vs ${mesAnt} (${brl(AN.gasto)})</span>`:''});
     kp.push({l:'Conversas iniciadas pelos anúncios',v:n0(AA.conversas),d:AN&&AN.conversas>0?seta(pct(AA.conversas,AN.conversas))+` <span class="s">vs ${mesAnt} (${n0(AN.conversas)})</span>`:''});}
   const kpisHtml=kp.map(k=>`<div class="kpi"><div class="l">${k.l}</div><div class="v">${k.v}</div><div>${k.d||''}</div></div>`).join('');
 
@@ -113,13 +124,13 @@ function montar(D){
   const ap=[], passos=[];
   if(ant&&ant.n>0&&nov.n>0){const mN=Math.round(nov.alc/nov.n), mA=Math.round(ant.alc/ant.n), dn=pct(nov.n,ant.n), dm=pct(mN,mA);
     let t,x;
-    if(dn>10&&dm<-10){t='Mais posts, menos alcance por post';x=`Publicamos ${n0(dn)}% mais que em ${mesAnt}, mas o alcance médio caiu de ${mA} para ${mN} por post.`;}
-    else if(dn>10&&dm>=-10){t='Mais posts, alcance mantido';x=`Publicamos ${n0(dn)}% mais que em ${mesAnt} e o alcance médio ficou em ${mN} por post (era ${mA}).`;}
-    else if(dn<-10){t='Menos posts no mês';x=`Foram ${nov.n} posts contra ${ant.n} em ${mesAnt}. O alcance médio foi de ${mN} por post (era ${mA}).`;}
-    else {t='Ritmo parecido';x=`Foram ${nov.n} posts (${ant.n} em ${mesAnt}) e o alcance médio foi de ${mN} por post (era ${mA}).`;}
+    if(dn>10&&dm<-10){t='Mais posts, menos alcance por post';x=`Publicamos ${n0(dn)}% mais que ${emAnt}, mas o alcance médio caiu de ${mA} para ${mN} por post.`;}
+    else if(dn>10&&dm>=-10){t='Mais posts, alcance mantido';x=`Publicamos ${n0(dn)}% mais que ${emAnt} e o alcance médio ficou em ${mN} por post (era ${mA}).`;}
+    else if(dn<-10){t='Menos posts no período';x=`Foram ${nov.n} posts contra ${ant.n} ${emAnt}. O alcance médio foi de ${mN} por post (era ${mA}).`;}
+    else {t='Ritmo parecido';x=`Foram ${nov.n} posts (${ant.n} ${emAnt}) e o alcance médio foi de ${mN} por post (era ${mA}).`;}
     ap.push({n:`${nov.n} posts`,t,x});}
-  if(I&&I.viewsTotal&&top&&top[0]==='Anúncios'){const sh=Math.round(top[1]/I.viewsTotal*100); const fim=I.serie.slice(-4), mf=Math.round(fim.reduce((a,b)=>a+b,0)/Math.max(fim.length,1));
-    ap.push({n:`${sh}% anúncios`,t:sh>=60?'O alcance depende do anúncio':'Anúncios e orgânico equilibrados',x:`${n0(top[1])} das ${n0(I.viewsTotal)} visualizações vieram de anúncios.`+(D.semAnuncioFim?` Nos últimos 4 dias, sem anúncio rodando, a média caiu para ${n0(mf)} visualizações por dia.`:'')});}
+  if(I&&I.viewsTotal&&top&&top[0]==='Anúncios'){const sh=Math.round(top[1]/I.viewsTotal*100); const fim=I.passo===1?I.serie.slice(-4).map(z=>z.v):[], mf=Math.round(fim.reduce((a,b)=>a+b,0)/Math.max(fim.length,1));
+    ap.push({n:`${sh}% anúncios`,t:sh>=60?'O alcance depende do anúncio':'Anúncios e orgânico equilibrados',x:`${n0(top[1])} das ${n0(I.viewsTotal)} visualizações vieram de anúncios.`+(D.semAnuncioFim&&fim.length?` Nos últimos 4 dias, sem anúncio rodando, a média caiu para ${n0(mf)} visualizações por dia.`:'')});}
   if(I&&I.interDetalhe&&I.interDetalhe.likes!=null){const L=I.interDetalhe, c=I.cidades&&I.cidades.length?I.cidades:null, tA=I.idade?I.idade.reduce((s,d)=>s+d[1],0):0;
     let ctx=''; if(c&&tA){ctx=` O público é local (${n0(Math.round(c[0][1]/tA*100))}% em ${esc(c[0][0])})`; if(I.genero){const gk=I.genero.F+I.genero.M; ctx+=`, ${n0(Math.round(I.genero.M/gk*100))}% homens`;} const ia=I.idade.reduce((a,b)=>b[1]>a[1]?b:a); ctx+=` e a maior faixa tem ${ia[0]} anos.`;}
     ap.push({n:`${n0(L.comments||0)} comentários`,t:(L.comments||0)*20<(L.likes||0)?'Curte, mas não conversa':'Público que participa',x:`${n0(L.likes||0)} curtidas e ${n0(L.comments||0)} comentários no período.${ctx}`});}
@@ -129,7 +140,7 @@ function montar(D){
   const conv=(D.anuncios||[]).filter(x=>x.rotulo==='conversas'&&x.res>0).sort((a,b)=>a.custo-b.custo)[0];
   if(conv) passos.push(`Manter o anúncio <b>"${esc(conv.c)}"</b> ativo: gerou ${n0(conv.res)} conversas a ${brl(conv.custo)} cada.`);
   if(I&&I.interDetalhe&&(I.interDetalhe.comments||0)*20<(I.interDetalhe.likes||0)) passos.push('Incluir <b>pergunta ou chamada para comentar</b> nos posts, para transformar curtida em conversa.');
-  if(!passos.length) passos.push('Manter a regularidade de publicação e acompanhar o alcance por formato no próximo mês.');
+  if(!passos.length) passos.push('Manter a regularidade de publicação e acompanhar o alcance por formato no próximo período.');
 
   const fmtRows=['reel','carrossel','estatico'].filter(f=>(D.formatos.atual[f]&&D.formatos.atual[f].n)||(D.formatos.anterior[f]&&D.formatos.anterior[f].n)).map(f=>{const a=D.formatos.atual[f]||{n:0,alc:0,int:0},b=D.formatos.anterior[f]||{n:0,alc:0,int:0};
     const med=x=>x.n?n0(x.alc/x.n):'-', ipp=x=>x.n?n1(x.int/x.n):'-';
@@ -137,36 +148,36 @@ function montar(D){
 
   const tAds=D.anuncios&&D.anuncios.length?`<h2>Anúncios na Meta (Instagram e Facebook)</h2><table><tr><th>Campanha</th><th>Objetivo</th><th class="r">Investido</th><th class="r">Impressões</th><th class="r">Alcance</th><th class="r">Resultado</th><th class="r">Custo por resultado</th></tr>`+
     D.anuncios.map(x=>`<tr><td>${esc(x.c)}</td><td>${x.obj}</td><td class="r">${brl(x.g)}</td><td class="r">${n0(x.imp)}</td><td class="r">${n0(x.alc)}</td><td class="r"><b>${n0(x.res)}</b> ${x.rotulo}</td><td class="r">${x.custo!=null?brl(x.custo):'-'}</td></tr>`).join('')+
-    `<tr><td><b>Total do mês</b></td><td></td><td class="r"><b>${brl(AA.gasto)}</b></td><td class="r"><b>${n0(AA.imp)}</b></td><td class="r">*</td><td class="r"><b>${n0(AA.conversas)}</b> conversas${AA.visitas?` · <b>${n0(AA.visitas)}</b> visitas`:''}</td><td class="r"></td></tr></table><div class="note">* O alcance não soma entre campanhas (as pessoas se repetem).${AA.conversas?` Nas campanhas de conversa, o custo médio foi de <b>${brl(D.anuncios.filter(x=>x.rotulo==='conversas').reduce((s,x)=>s+x.g,0)/AA.conversas)} por conversa</b>.`:''}</div>`:'';
+    `<tr><td><b>Total do período</b></td><td></td><td class="r"><b>${brl(AA.gasto)}</b></td><td class="r"><b>${n0(AA.imp)}</b></td><td class="r">*</td><td class="r"><b>${n0(AA.conversas)}</b> conversas${AA.visitas?` · <b>${n0(AA.visitas)}</b> visitas`:''}</td><td class="r"></td></tr></table><div class="note">* O alcance não soma entre campanhas (as pessoas se repetem).${AA.conversas?` Nas campanhas de conversa, o custo médio foi de <b>${brl(D.anuncios.filter(x=>x.rotulo==='conversas').reduce((s,x)=>s+x.g,0)/AA.conversas)} por conversa</b>.`:''}</div>`:'';
 
-  const top5=D.top5.length?`<h2>Top 5 posts do mês por alcance</h2><div class="top5">`+D.top5.map((p,i)=>`<div class="it"><div class="n ${i===0?'p':''}">${i+1}</div><div><div class="t">${esc(p.t)}</div><div class="m">${p.d} · ${p.f}${p.l?` · <a href="https://www.instagram.com/${p.l}" style="color:#003087">ver no Instagram</a>`:''}</div></div><div class="num"><b>${n0(p.a)}</b> alcance<br>${p.i} interações</div></div>`).join('')+`</div>`:'';
+  const top5=D.top5.length?`<h2>Top 5 posts do período por alcance</h2><div class="top5">`+D.top5.map((p,i)=>`<div class="it"><div class="n ${i===0?'p':''}">${i+1}</div><div><div class="t">${esc(p.t)}</div><div class="m">${p.d} · ${p.f}${p.l?` · <a href="https://www.instagram.com/${p.l}" style="color:#003087">ver no Instagram</a>`:''}</div></div><div class="num"><b>${n0(p.a)}</b> alcance<br>${p.i} interações</div></div>`).join('')+`</div>`:'';
 
   const insBlocks=I?`
-    ${I.serie&&I.serie.length>3?`<h2>Visualizações ao longo do período (Instagram)</h2><div class="box"><div id="gViews"></div><div class="sm" id="viewsTxt"></div></div>`:''}`:'';
+    ${I.serie&&I.serie.length>3?`<h2>Visualizações ao longo do período (Instagram${I.passo>1?', média diária por semana':''})</h2><div class="box"><div id="gViews"></div><div class="sm" id="viewsTxt"></div></div>`:''}`:'';
   const insP2=I&&(I.viewsPorTipo||I.interPorTipo)?`<h2>Visualizações e interações por tipo de conteúdo <span style="font-family:Arial;font-weight:400;text-transform:none;color:var(--muted)">(${I.janela})</span></h2>
     <div class="row2e"><div class="box"><h3>Visualizações por tipo</h3><div id="hvTipo"></div><div class="sm" id="hvSeg"></div></div>
     <div class="box"><h3>Interações por tipo</h3><div id="hiTipo"></div><div class="sm" id="hiDet"></div></div></div>`:'';
-  const pub=I&&(I.genero||I.idade||I.cidades)?`<h2>Perfil do público (seguidores)</h2><div class="row2e"><div class="box"><h3>Gênero e idade</h3><div id="gen"></div><div id="age"></div></div><div class="box"><h3>Onde moram</h3><div id="cid"></div></div></div>`:'';
+  const pub=I&&(I.genero||I.idade||I.cidades)?`<h2>Perfil do público (seguidores de hoje)</h2><div class="row2e"><div class="box"><h3>Gênero e idade</h3><div id="gen"></div><div id="age"></div></div><div class="box"><h3>Onde moram</h3><div id="cid"></div></div></div>`:'';
 
   const faltaMeta=(D.avisos||[]).length>0||!AA||!I;
   $('app').innerHTML=(faltaMeta?`<div class="msg" style="margin:10px auto;padding:10px 14px;text-align:left;background:#FFF6CC;color:#0D0D0D;font-size:12px"><b>Dados parciais:</b> os números de <b>anúncios</b> e de <b>insights do Instagram</b> (visualizações, tipos de conteúdo e perfil do público) não puderam ser carregados agora. O restante do relatório está completo.</div>`:'')+`
   <section class="page" id="p1">
     <div class="top"><div><span class="logo">${esc(D.cliente)}</span><h1>Desempenho digital</h1></div><div class="per"><b>${D.periodo}</b>${D.intervalo}${D.parcial?' (mês em andamento)':''}<br>${esc(D.cliente)}${D.perfil?' · '+esc(D.perfil):''}</div></div>
-    <h2>Resumo do mês</h2><div class="kpis">${kpisHtml}</div>
+    <h2>Resumo do período</h2><div class="kpis">${kpisHtml}</div>
     <div class="row2" style="margin-top:7px"><div class="box"><h3>Seguidores${D.seguidores.length>1?' ao longo do tempo':''}</h3><div id="gSeg"></div><div class="sm" id="segTxt"></div></div>
-      <div class="box"><h3>Posts publicados por mês</h3><div id="gPosts"></div><h3 style="margin-top:4px">Alcance médio por post</h3><div id="gMed"></div></div></div>
+      <div class="box"><h3>Posts publicados por ${D.mesesTipo==='mes'?'mês':'semana'}</h3><div id="gPosts"></div><h3 style="margin-top:4px">Alcance médio por post</h3><div id="gMed"></div></div></div>
     ${insBlocks}
     ${tAds}
-    ${fmtRows?`<h2>Posts por formato: ${D.periodo.split(' ')[0].toLowerCase()} x ${mesAnt.toLowerCase()}</h2><table><tr><th>Formato</th><th class="r">Posts</th><th class="r">Alcance médio por post</th><th class="r">Interações por post</th></tr>${fmtRows}</table>`:''}
+    ${fmtRows?`<h2>Posts por formato: ${D.calendario?D.periodo.split(' ')[0].toLowerCase():'período escolhido'} x ${D.anteriorNome}</h2><table><tr><th>Formato</th><th class="r">Posts</th><th class="r">Alcance médio por post</th><th class="r">Interações por post</th></tr>${fmtRows}</table>`:''}
     <div class="foot"><span>Fonte: API do Instagram e Gerenciador de Anúncios da Meta. Interações = curtidas + comentários nos posts.</span><span>Página 1 de 2</span></div>
   </section>
   <section class="page" id="p2">
     <div class="top"><div><span class="logo">${esc(D.cliente)}</span><h1>O que funcionou</h1></div><div class="per"><b>${D.periodo}</b>${esc(D.cliente)}${D.perfil?' · '+esc(D.perfil):''}</div></div>
     ${top5}${insP2}${pub}
-    <h2>O que aprendemos</h2><div class="ap">${ap.map(c=>`<div class="c"><div class="n">${c.n}</div><b>${c.t}</b>${c.x}</div>`).join('')||'<div class="sm">Dados insuficientes neste mês.</div>'}</div>
+    <h2>O que aprendemos</h2><div class="ap">${ap.map(c=>`<div class="c"><div class="n">${c.n}</div><b>${c.t}</b>${c.x}</div>`).join('')||'<div class="sm">Dados insuficientes neste período.</div>'}</div>
     <h2>Próximos passos</h2><ul>${passos.map(x=>`<li>${x}</li>`).join('')}</ul>
     ${D.notas?`<div class="note"><b>Observações:</b> ${esc(D.notas)}</div>`:''}
-    <div class="foot"><span>Posts dos últimos dias do mês ainda acumulam alcance.${I?` O painel de insights usa ${I.janela} (30 dias).`:''} Preparado por ${PREPARADO_POR}.</span><span>Página 2 de 2</span></div>
+    <div class="foot"><span>Posts dos últimos dias do período ainda acumulam alcance.${I?` Insights: ${I.janela}${I.blocos>1?` (${I.blocos} blocos de até 30 dias somados)`:''}.`:''} O perfil do público mostra os seguidores de hoje (a Meta não guarda histórico). Preparado por ${PREPARADO_POR}.</span><span>Página 2 de 2</span></div>
   </section>`;
   desenhar(D);
 }
@@ -191,17 +202,18 @@ function desenhar(D){
   barras('gPosts',m.map(x=>({m:x.m,v:x.n})),n0); barras('gMed',m.map(x=>({m:x.m,v:x.n?Math.round(x.alc/x.n):0})),n0);
   if(!I) return;
   // visualizações por dia
-  if($('gViews')){const v=I.serie,s0=Date.parse(I.inicio),W=690,H=112,pl=34,pr=8,pt=14,pb=18,max=Math.max(...v,1);
-    const X=i=>pl+i/(v.length-1)*(W-pl-pr),Y=x=>pt+(1-x/max)*(H-pt-pb);
+  if($('gViews')){const sr=I.serie, v=sr.map(x=>Math.round(x.v/x.dias)),W=690,H=112,pl=34,pr=8,pt=14,pb=18,max=Math.max(...v,1);
+    const X=i=>pl+i/Math.max(v.length-1,1)*(W-pl-pr),Y=x=>pt+(1-x/max)*(H-pt-pb);
     let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
     [0,.5,1].forEach(f=>{const val=max*f;s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(val)}" y2="${Y(val)}" stroke="#DCE2EF"/><text x="${pl-4}" y="${Y(val)+3}" text-anchor="end" font-size="8" fill="#6A7592">${n0(Math.round(val/100)*100)}</text>`});
     const pts=v.map((x,i)=>X(i)+','+Y(x)).join(' ');
     s+=`<polygon points="${pl},${H-pb} ${pts} ${W-pr},${H-pb}" fill="#003087" opacity=".12"/><polyline points="${pts}" fill="none" stroke="#003087" stroke-width="2" stroke-linejoin="round"/>`;
     const ip=v.indexOf(max); s+=`<circle cx="${X(ip)}" cy="${Y(max)}" r="3.4" fill="#FFD100" stroke="#003087" stroke-width="1.5"/><text x="${X(ip)<W/2?X(ip)+6:X(ip)-6}" y="${Y(max)+3}" text-anchor="${X(ip)<W/2?'start':'end'}" font-size="8.5" font-weight="700" fill="#001F5B">pico: ${n0(max)}</text>`;
-    [0,7,14,21,v.length-1].forEach(i=>{const d=new Date(s0+i*86400000);const t=String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0');s+=`<text x="${X(i)}" y="${H-5}" text-anchor="${i===0?'start':i===v.length-1?'end':'middle'}" font-size="7.5" fill="#6A7592">${t}</text>`});
+    const nl=Math.min(5,v.length), idx=[...new Set(Array.from({length:nl},(_,k)=>Math.round(k*(v.length-1)/Math.max(nl-1,1))))];
+    idx.forEach(i=>{const d=sr[i].d, t=d.slice(8,10)+'/'+d.slice(5,7);s+=`<text x="${X(i)}" y="${H-5}" text-anchor="${i===0?'start':i===v.length-1?'end':'middle'}" font-size="7.5" fill="#6A7592">${t}</text>`});
     $('gViews').innerHTML=s+'</svg>';
-    const fim=v.slice(-4),mf=Math.round(fim.reduce((a,b)=>a+b,0)/fim.length),med=Math.round(I.viewsTotal/v.length);
-    $('viewsTxt').innerHTML=`<b>${n0(I.viewsTotal)}</b> visualizações em ${v.length} dias (média de <b>${n0(med)} por dia</b>).`+(D.semAnuncioFim?` Nos 4 últimos dias, <b>sem anúncio rodando</b>, a média foi de <b>${n0(mf)} por dia</b>.`:'');}
+    const fim=I.passo===1?v.slice(-4):[],mf=fim.length?Math.round(fim.reduce((a,b)=>a+b,0)/fim.length):0,med=Math.round(I.viewsTotal/D.dias);
+    $('viewsTxt').innerHTML=`<b>${n0(I.viewsTotal)}</b> visualizações em ${D.dias} dias (média de <b>${n0(med)} por dia</b>).`+(D.semAnuncioFim&&fim.length?` Nos 4 últimos dias, <b>sem anúncio rodando</b>, a média foi de <b>${n0(mf)} por dia</b>.`:'');}
   const hb=(id,dados,fmtv,mx)=>{if(!$(id)||!dados)return;$(id).innerHTML=dados.map(d=>`<div class="hb"><span>${esc(d[0])}</span><div class="bar"><i class="${d[0]==='Anúncios'?'y':''}" style="width:${d[1]/mx*100}%"></i></div><span class="v">${fmtv(d)}</span></div>`).join('');};
   if(I.viewsPorTipo){const tv=I.viewsTotal||I.viewsPorTipo.reduce((s,d)=>s+d[1],0); hb('hvTipo',I.viewsPorTipo,d=>n0(d[1])+' ('+n0(Math.round(d[1]/tv*100))+'%)',Math.max(...I.viewsPorTipo.map(d=>d[1])));
     if(I.viewsSeg&&$('hvSeg')){const t=I.viewsSeg.seguidores+I.viewsSeg.naoSeguidores; $('hvSeg').innerHTML=`Quem viu: <b>${n0(Math.round(I.viewsSeg.seguidores/t*100))}% seguidores</b> (${n0(I.viewsSeg.seguidores)}) e <b>${n0(Math.round(I.viewsSeg.naoSeguidores/t*100))}% não seguidores</b> (${n0(I.viewsSeg.naoSeguidores)}).`;}}
