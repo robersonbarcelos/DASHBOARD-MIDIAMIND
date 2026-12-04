@@ -140,7 +140,8 @@ export default async function handler(req, res) {
   let { META_ADS_TOKEN, SUPABASE_URL, SUPABASE_SECRET_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID } =
     process.env;
   // Remove espaços e quebras de linha que vêm junto ao colar o token (META_TOKEN_LIMPO)
-  META_ADS_TOKEN = String(META_ADS_TOKEN || "").replace(/\s+/g, "");
+  const META_TOKEN_BRUTO = String(META_ADS_TOKEN || "").length;
+  META_ADS_TOKEN = String(META_ADS_TOKEN || "").replace(/[^A-Za-z0-9_|.-]/g, "");   // tira espaços, aspas, quebras e caracteres invisíveis
 
   if (!META_ADS_TOKEN || !SUPABASE_URL || !SUPABASE_SECRET_KEY) {
     res.status(500).json({
