@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entrar — MidiaMind</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+  :root{
+    color-scheme: dark;
+    --bg: oklch(17% 0.02 265);
+    --panel: oklch(21% 0.022 265);
+    --panel-2: oklch(24% 0.024 265);
+    --line: oklch(30% 0.02 265);
+    --ink: oklch(93% 0.01 265);
+    --muted: oklch(65% 0.02 265);
+    --muted-2: oklch(52% 0.02 265);
+    --blue: oklch(62% 0.17 258);
+    --green: oklch(68% 0.15 155);
+    --purple: oklch(60% 0.17 300);
+    --red: oklch(62% 0.19 25);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; min-height:100vh; background:var(--bg); color:var(--ink); font-family:'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; font-size:14px; line-height:1.5; display:flex; align-items:center; justify-content:center; padding:20px 16px;}
+  .wrap{width:100%; max-width:400px;}
+  .logo{width:44px; height:44px; border-radius:12px; background:var(--purple); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px; margin:0 auto 16px;}
+  h1{text-align:center; font-size:20px; font-weight:800; margin:0 0 4px;}
+  .sub{text-align:center; color:var(--muted); font-size:13px; margin:0 0 22px;}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:24px;}
+  label{display:block; font-size:11px; font-weight:700; color:var(--muted-2); margin-bottom:5px; text-transform:uppercase; letter-spacing:.03em;}
+  .field{margin-bottom:14px;}
+  input{width:100%; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:11px 12px; color:var(--ink); font-family:inherit; font-size:14px;}
+  input:focus{outline:none; border-color:var(--purple);}
+  .pass-wrap{position:relative;}
+  .pass-wrap input{padding-right:44px;}
+  .pass-toggle{position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--muted); cursor:pointer; font-size:12px; font-weight:700; padding:6px 8px;}
+  .pass-toggle:hover{color:var(--ink);}
+  button.submit{width:100%; font-family:inherit; font-size:14px; font-weight:700; border-radius:10px; padding:13px 18px; cursor:pointer; border:none; background:var(--purple); color:#fff; margin-top:4px;}
+  button.submit:hover{opacity:.9;}
+  button.submit:disabled{opacity:.6; cursor:wait;}
+  .msg{font-size:12.5px; padding:10px 12px; border-radius:8px; margin-bottom:14px; display:none;}
+  .msg.err{background:oklch(28% 0.08 25); color:var(--red); display:block;}
+  .msg.ok{background:oklch(28% 0.06 155); color:var(--green); display:block;}
+  .links{display:flex; justify-content:space-between; margin-top:14px; font-size:12.5px;}
+  .links a, .links button.linklike{color:var(--blue); text-decoration:none; background:none; border:none; cursor:pointer; font:inherit; padding:0;}
+  .links a:hover, .links button.linklike:hover{text-decoration:underline;}
+  .hidden{display:none;}
+  .note{font-size:11.5px; color:var(--muted); text-align:center; margin-top:18px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">M</div>
+  <h1>MidiaMind</h1>
+  <p class="sub">Central de Clientes — acesso restrito à agência</p>
+
+  <div class="card">
+    <div id="msgBox" class="msg"></div>
+
+    <!-- Login -->
+    <form id="formLogin">
+      <div class="field">
+        <label for="email">E-mail</label>
+        <input id="email" type="email" autocomplete="username" required placeholder="voce@midiamind.com.br">
+      </div>
+      <div class="field">
+        <label for="senha">Senha</label>
+        <div class="pass-wrap">
+          <input id="senha" type="password" autocomplete="current-password" required placeholder="Sua senha">
+          <button type="button" class="pass-toggle" id="toggleSenha">Mostrar</button>
+        </div>
+      </div>
+      <button type="submit" class="submit" id="btnEntrar">Entrar</button>
+      <div class="links">
+        <button type="button" class="linklike" id="linkEsqueci">Esqueci minha senha</button>
+        <a href="/">Voltar ao site</a>
+      </div>
+    </form>
+
+    <!-- Recuperação de senha -->
+    <form id="formRecuperar" class="hidden">
+      <div class="field">
+        <label for="emailRec">E-mail</label>
+        <input id="emailRec" type="email" autocomplete="username" required placeholder="voce@midiamind.com.br">
+      </div>
+      <button type="submit" class="submit" id="btnRecuperar">Enviar link de recuperação</button>
+      <div class="links">
+        <button type="button" class="linklike" id="linkVoltarLogin">← Voltar ao login</button>
+      </div>
+    </form>
+
+    <!-- Nova senha (após clicar no link do e-mail) -->
+    <form id="formNovaSenha" class="hidden">
+      <p style="margin:0 0 14px; color:var(--muted); font-size:13px;">Defina uma nova senha para a sua conta.</p>
+      <div class="field">
+        <label for="novaSenha">Nova senha</label>
+        <div class="pass-wrap">
+          <input id="novaSenha" type="password" autocomplete="new-password" required minlength="6" placeholder="Mínimo de 6 caracteres">
+          <button type="button" class="pass-toggle" id="toggleNovaSenha">Mostrar</button>
+        </div>
+      </div>
+      <button type="submit" class="submit" id="btnNovaSenha">Salvar nova senha</button>
+    </form>
+  </div>
+
+  <p class="note">Se você não tem acesso, fale com o administrador do MidiaMind.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+  var SUPABASE_URL = "https://pgqpdjtandledmrgmych.supabase.co";
+  var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tFx7JYCHVE138hba9Qq4sQ_4RPnJLVv";
+
+  var supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  var params = new URLSearchParams(location.search);
+  var nextUrl = params.get("next") || "/";
+
+  var msgBox = document.getElementById("msgBox");
+  function showMsg(text, ok) {
+    msgBox.textContent = text;
+    msgBox.className = "msg " + (ok ? "ok" : "err");
+  }
+  function clearMsg() { msgBox.textContent = ""; msgBox.className = "msg"; }
+  function showForm(id) {
+    ["formLogin", "formRecuperar", "formNovaSenha"].forEach(function (f) {
+      document.getElementById(f).classList.toggle("hidden", f !== id);
+    });
+  }
+  function setLoading(btn, loading, labelLoading, labelNormal) {
+    btn.disabled = loading;
+    btn.textContent = loading ? labelLoading : labelNormal;
+  }
+
+  // Já logado? Vai direto para o destino.
+  supabaseClient.auth.getSession().then(function (res) {
+    var session = res && res.data && res.data.session;
+    if (!session) return;
+    // Recuperação de senha: o link do e-mail abre a sessão e pede nova senha.
+    if (params.get("recuperacao") === "1" || (location.hash && location.hash.indexOf("type=recovery") !== -1)) {
+      showForm("formNovaSenha");
+      return;
+    }
+    location.replace(nextUrl);
+  });
+
+  // Mostrar/esconder senha.
+  function bindToggle(btnId, inputId) {
+    var btn = document.getElementById(btnId);
+    var input = document.getElementById(inputId);
+    btn.addEventListener("click", function () {
+      var mostrar = input.type === "password";
+      input.type = mostrar ? "text" : "password";
+      btn.textContent = mostrar ? "Ocultar" : "Mostrar";
+      input.focus();
+    });
+  }
+  bindToggle("toggleSenha", "senha");
+  bindToggle("toggleNovaSenha", "novaSenha");
+
+  // Login.
+  document.getElementById("formLogin").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    clearMsg();
+    var btn = document.getElementById("btnEntrar");
+    setLoading(btn, true, "Entrando...", "Entrar");
+    var email = document.getElementById("email").value.trim();
+    var senha = document.getElementById("senha").value;
+    var res = await supabaseClient.auth.signInWithPassword({ email: email, password: senha });
+    setLoading(btn, false, "Entrando...", "Entrar");
+    if (res.error) {
+      showMsg("E-mail ou senha inválidos. Confira e tente de novo.", false);
+      return;
+    }
+    location.replace(nextUrl);
+  });
+
+  // Recuperação de senha.
+  document.getElementById("linkEsqueci").addEventListener("click", function () {
+    clearMsg();
+    document.getElementById("emailRec").value = document.getElementById("email").value;
+    showForm("formRecuperar");
+  });
+  document.getElementById("linkVoltarLogin").addEventListener("click", function () {
+    clearMsg();
+    showForm("formLogin");
+  });
+  document.getElementById("formRecuperar").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    clearMsg();
+    var btn = document.getElementById("btnRecuperar");
+    setLoading(btn, true, "Enviando...", "Enviar link de recuperação");
+    var email = document.getElementById("emailRec").value.trim();
+    var res = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: location.origin + "/login.html?recuperacao=1",
+    });
+    setLoading(btn, false, "Enviando...", "Enviar link de recuperação");
+    if (res.error) {
+      showMsg("Não foi possível enviar o e-mail. Confira o endereço e tente de novo.", false);
+      return;
+    }
+    showMsg("Enviamos um link de recuperação para " + email + ". Abra o e-mail e clique no link.", true);
+  });
+
+  // Nova senha (após o link de recuperação).
+  document.getElementById("formNovaSenha").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    clearMsg();
+    var btn = document.getElementById("btnNovaSenha");
+    setLoading(btn, true, "Salvando...", "Salvar nova senha");
+    var novaSenha = document.getElementById("novaSenha").value;
+    var res = await supabaseClient.auth.updateUser({ password: novaSenha });
+    setLoading(btn, false, "Salvando...", "Salvar nova senha");
+    if (res.error) {
+      showMsg("Não foi possível trocar a senha. O link pode ter expirado — peça outro.", false);
+      return;
+    }
+    showMsg("Senha atualizada! Entrando...", true);
+    setTimeout(function () { location.replace("/"); }, 800);
+  });
+</script>
+</body>
+</html>
