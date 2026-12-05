@@ -61,11 +61,11 @@
 </div>
 
 <script>
-  const SUPABASE_URL = "https://pgqpdjtandledmrgmych.supabase.co";
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tFx7JYCHVE138hba9Qq4sQ_4RPnJLVv";
-
+  // A página NÃO lê o banco direto: o RLS novo bloqueia a chave publicável.
+  // O item vem do servidor (/api/aprovar), que valida o token do link.
   const params = new URLSearchParams(location.search);
   const itemId = params.get("id");
+  const token = params.get("token");
 
   const STATUS_LABELS = {
     backlog: "Backlog", producao: "Produção", revisao_interna: "Revisão interna",
@@ -89,19 +89,23 @@
       return;
     }
     try {
-      const resp = await fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?id=eq.${itemId}&select=*`, {
-        headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + SUPABASE_PUBLISHABLE_KEY },
-      });
-      if (!resp.ok) throw new Error(await resp.text());
-      const rows = await resp.json();
-      const item = rows[0];
+      const url = "/api/aprovar?id=" + encodeURIComponent(itemId) + (token ? "&token=" + encodeURIComponent(token) : "");
+      const resp = await fetch(url);
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) throw new Error(data.error || "Falha ao carregar.");
+      const item = data.item;
       if (!item) {
         renderEstado("🔍", "Não encontrado", "Essa peça não existe mais ou o link está desatualizado.");
         return;
       }
       renderCard(item);
     } catch (err) {
-      renderEstado("⚠️", "Erro ao carregar", String(err.message || err));
+      const msg = String(err.message || err);
+      if (/expirado|inválido/i.test(msg)) {
+        renderEstado("⏰", "Link expirado ou inválido", msg + " Peça um novo link de aprovação.");
+      } else {
+        renderEstado("⚠️", "Erro ao carregar", msg);
+      }
     }
   }
 
@@ -153,7 +157,7 @@
       const resp = await fetch("/api/aprovar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: itemId, acao, motivo: motivo || null }),
+        body: JSON.stringify({ id: itemId, acao, motivo: motivo || null, token: token || null }),
       });
       const data = await resp.json();
       if (!resp.ok || !data.ok) throw new Error(data.error || "Falha ao enviar.");
@@ -163,7 +167,12 @@
         renderEstado("✏️", "Ajuste solicitado!", "A equipe foi avisada e vai te retornar com a nova versão em breve.");
       }
     } catch (err) {
-      msgBox.textContent = "Erro: " + String(err.message || err);
+      const msg = String(err.message || err);
+      if (/expirado|inválido/i.test(msg)) {
+        renderEstado("⏰", "Link expirado ou inválido", msg + " Peça um novo link de aprovação.");
+        return;
+      }
+      msgBox.textContent = "Erro: " + msg;
       document.querySelectorAll("button").forEach(b => b.disabled = false);
     }
   }
