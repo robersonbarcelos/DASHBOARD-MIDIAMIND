@@ -612,7 +612,22 @@
       if (x.dataset.x === "fechar") box.remove();
       else if (x.dataset.x === "editar") editar(i.id);
       else if (x.dataset.x === "copiar") { navigator.clipboard.writeText(i.textoBase).then(() => toast("Texto copiado"), () => toast("Não consegui copiar", true)); }
-      else if (x.dataset.x === "aprov") { navigator.clipboard.writeText(`${location.origin}/aprovar.html?id=${i.id}`).then(() => toast("Link copiado. Mande para o cliente."), () => toast("Não consegui copiar", true)); }
+      else if (x.dataset.x === "aprov") {
+        x.disabled = true;
+        (async () => {
+          try {
+            const h = S.opts.headers();
+            const r = await fetch("/api/gerar-link-aprovacao", { method: "POST", headers: Object.assign({}, h, { "Content-Type": "application/json" }), body: JSON.stringify({ id: i.id }) });
+            const d = await r.json();
+            if (!r.ok || !d.ok) throw new Error(d.error || "Falha ao gerar o link");
+            await navigator.clipboard.writeText(d.url);
+            toast("Link copiado (válido por 7 dias). Mande para o cliente.");
+          } catch (err) {
+            toast("Não consegui gerar o link: " + String(err.message || err).slice(0, 90), true);
+          }
+          if (x.isConnected) x.disabled = false;
+        })();
+      }
     });
   }
 

@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>document.documentElement.style.visibility="hidden";setTimeout(function(){if(!window.__midiaGuardOk){document.documentElement.style.visibility="";}},5000);</script>
 <title>Metas — Indicador → Meta → Alerta</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
@@ -76,6 +77,7 @@
       <p>Cadastre aqui os alvos de KPI; o robô confere todo dia às 10h e avisa no Telegram</p>
     </div>
     <a class="backlink" href="/dashboard-servitec.html">← voltar pro dashboard</a>
+    <button class="btn-ghost" style="margin-left:10px;" onclick="if(window.MidiaAuth)window.MidiaAuth.signOut();">Sair</button>
   </header>
 
   <div class="card">
@@ -134,6 +136,8 @@
   </div>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="/auth-guard.js"></script>
 <script>
 const SUPABASE_URL = "https://pgqpdjtandledmrgmych.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tFx7JYCHVE138hba9Qq4sQ_4RPnJLVv";
@@ -146,7 +150,7 @@ const KPI_LABELS = {
 function headers(extra) {
   return Object.assign({
     apikey: SUPABASE_PUBLISHABLE_KEY,
-    Authorization: "Bearer " + SUPABASE_PUBLISHABLE_KEY,
+    Authorization: "Bearer " + (window.MidiaAuth ? window.MidiaAuth.getToken() : SUPABASE_PUBLISHABLE_KEY),
     "Content-Type": "application/json",
   }, extra || {});
 }
