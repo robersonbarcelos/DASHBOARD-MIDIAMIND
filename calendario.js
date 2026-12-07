@@ -897,6 +897,6 @@
       const ant = S.f.cliente, antFixo = S.opts.clienteFixo;
       S.opts.clienteFixo = antFixo || cliente; const r = gerarSlots(de, ate); S.opts.clienteFixo = antFixo; S.f.cliente = ant; return r;
     },
-    AREAS, FORMATOS, areaDe, areaInfo, categoriasDaArea, statusDe: stEf,
+    AREAS, FORMATOS, areaDe, areaInfo, categoriasDaArea, statusDe: stEf, rotuloEntregavel,
   };
 })();

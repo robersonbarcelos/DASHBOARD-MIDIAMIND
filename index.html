@@ -119,6 +119,10 @@
   .client-stats{display:flex; gap:18px; font-size:12px; flex-wrap:wrap; row-gap:10px;}
   .client-stats .v{font-size:19px; font-weight:800;}
   .client-stats .l{color:var(--muted-2); font-size:10.5px; margin-top:2px;}
+  .semana-linha{margin-top:14px;}
+  .semana-label{font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:8px;}
+  .semana-chips{display:flex; gap:8px; flex-wrap:wrap;}
+  .semana-alerta{margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); color:var(--red); font-size:13px; font-weight:600;}
 
   /* ---- formato/rede: ícones e cores compartilhados (Calendário + Kanban) ---- */
   .fmt-icon{width:16px; height:16px; border-radius:4px; display:inline-flex; align-items:center; justify-content:center; flex:none; color:#fff;}
@@ -435,12 +439,13 @@
     if (info) location.href = info.url;
   }
 
+  let calendarioPronto = false; // o mapa carrega antes do Calendario.init terminar; sem a guarda, a 1ª pintura calcularia a cobertura com S.itens vazio e mostraria 0/x errado
   async function carregarMapaClientes() {
     const wrap = document.getElementById("mapaWrap");
     try {
       const [itensResp, perfisResp] = await Promise.all([
         fetch(`${SUPABASE_URL}/rest/v1/itens_trabalho?select=cliente,status,data`, { headers: headers() }),
-        fetch(`${SUPABASE_URL}/rest/v1/perfil_cliente?select=cliente,contrato_valor,contrato_vencimento`, { headers: headers() }),
+        fetch(`${SUPABASE_URL}/rest/v1/perfil_cliente?select=cliente,contrato_valor,contrato_vencimento,entregaveis`, { headers: headers() }),
       ]);
       if (!itensResp.ok) throw new Error(await itensResp.text());
       const itens = await itensResp.json();
@@ -464,10 +469,31 @@
       Object.keys(porCliente).forEach(c => { if (!todos.includes(c)) todos.push(c); });
       Object.keys(perfilPorCliente).forEach(c => { if (!todos.includes(c)) todos.push(c); });
 
+      /* Linha da semana por cliente — mesma regra de casamento do calendário (Calendario.cobertura).
+         Só entregáveis semanais; cliente sem entregáveis semanais fica sem linha (sem meta inventada). */
+      const seg = new Date(); seg.setDate(seg.getDate() - ((seg.getDay() + 6) % 7)); seg.setHours(0, 0, 0, 0);
+      const dom = new Date(seg); dom.setDate(dom.getDate() + 6);
+      const semanaPorCliente = {};
+      if (calendarioPronto && window.Calendario) {
+        todos.forEach((c) => {
+          const slots = Calendario.cobertura(c, seg, dom).filter((s) => s.ent.freq === "semanal");
+          const g = {};
+          slots.forEach((s) => {
+            const k = s.ent.id;
+            (g[k] = g[k] || { ent: s.ent, total: 0, ok: 0, atras: 0 });
+            g[k].total++;
+            if (s.estado === "coberto") g[k].ok++;
+            if (s.estado === "atrasado") g[k].atras++;
+          });
+          semanaPorCliente[c] = Object.values(g);
+        });
+      }
+
       let html = "";
       todos.forEach((c, i) => {
         const d = porCliente[c] || { total: 0, feito: 0, emAndamento: 0, problema: 0, atrasadas: 0 };
         const perfil = perfilPorCliente[c];
+        const semana = semanaPorCliente[c];
         const info = CLIENTES_COM_PAINEL[c];
         const corBorda = (info && info.cor) || CORES_PADRAO[i % CORES_PADRAO.length];
         const saudeCor = d.problema > 0 || d.atrasadas > 0 ? "var(--red)" : (d.total === 0 ? "var(--muted-2)" : "var(--green)");
@@ -487,10 +513,16 @@
             <span class="client-dot" style="background:${saudeCor};"></span>
             <h2>${nome}</h2>
           </div>
+          ${semana && semana.length ? `
+          <div class="semana-linha">
+            <div class="semana-label mono">Esta semana</div>
+            <div class="semana-chips">${semana.map((g) => {
+              const cls = g.ok >= g.total ? "ok" : g.atras ? "atraso" : "parcial";
+              return `<span class="cal2-pc ${cls}">${escapeHtml(Calendario.rotuloEntregavel(g.ent))} <b>${g.ok}/${g.total}</b></span>`;
+            }).join("")}</div>
+          </div>` : ""}
+          ${(() => { const passadas = d.problema + d.atrasadas; return passadas > 0 ? `<div class="semana-alerta">⚠ ${passadas} ${passadas === 1 ? "item" : "itens"} com data passada</div>` : ""; })()}
           <div class="client-stats">
-            <div><div class="v mono">${d.total}</div><div class="l">tarefas</div></div>
-            <div><div class="v mono" style="color:var(--green);">${d.feito}</div><div class="l">feitas</div></div>
-            <div><div class="v mono" style="${d.atrasadas > 0 ? 'color:var(--red);' : ''}">${d.atrasadas}</div><div class="l">atrasadas</div></div>
             ${perfil && perfil.contrato_valor ? `<div><div class="v mono" style="font-size:15px;">${fmtBRL(perfil.contrato_valor)}</div><div class="l">contrato${vencInfo}</div></div>` : ''}
           </div>
           ${info ? '' : '<div class="note" style="margin-top:12px;">Sem painel de analytics ainda — só tarefas cadastradas.</div>'}
@@ -994,7 +1026,7 @@
     carregarFinanceiro();
     Calendario.init({
       root: "calRoot", supabaseUrl: SUPABASE_URL, headers: () => headers(), clienteFixo: null, clientes: CLIENTES_COM_PAINEL,
-      onChange: () => { carregarMapaClientes(); renderHoje(); },
+      onChange: () => { calendarioPronto = true; carregarMapaClientes(); renderHoje(); },
     });
   })();
 </script>
