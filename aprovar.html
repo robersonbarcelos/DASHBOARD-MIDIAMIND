@@ -24,7 +24,7 @@
   *{box-sizing:border-box;}
   body{margin:0; min-height:100vh; background:var(--bg); color:var(--ink); font-family:'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; font-size:14px; line-height:1.55; display:flex; align-items:flex-start; justify-content:center; padding:36px 16px;}
   .mono{font-family:'IBM Plex Mono', monospace;}
-  .wrap{max-width:440px; width:100%;}
+  .wrap{max-width:640px; width:100%;}
   .logo{width:38px; height:38px; border-radius:10px; background:var(--purple); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; margin-bottom:18px;}
   .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px;}
   .eyebrow{font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted-2); margin-bottom:6px;}
@@ -40,16 +40,36 @@
   .rede-dot.youtube{background:oklch(58% 0.21 25);}
   .btn-row{display:flex; flex-direction:column; gap:10px; margin-top:6px;}
   button{font-family:inherit; font-size:14px; font-weight:700; border-radius:10px; padding:13px 18px; cursor:pointer; border:none; width:100%;}
+  button:disabled{opacity:.55; cursor:default;}
   .btn-aprovar{background:var(--green); color:oklch(15% 0.02 155);}
   .btn-aprovar:hover{opacity:.9;}
   .btn-ajuste{background:var(--panel-2); color:var(--ink); border:1px solid var(--line);}
   .btn-ajuste:hover{border-color:var(--muted);}
-  textarea{width:100%; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:10px 12px; color:var(--ink); font-family:inherit; font-size:13.5px; resize:vertical; margin-top:10px; display:none;}
+  textarea{width:100%; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:10px 12px; color:var(--ink); font-family:inherit; font-size:13.5px; resize:vertical; margin-top:10px;}
   .note{font-size:11.5px; color:var(--muted); background:var(--panel-2); border:1px dashed var(--line); border-radius:8px; padding:9px 12px; margin-top:16px;}
   .estado{text-align:center; padding:30px 10px;}
   .estado .ic{font-size:34px; margin-bottom:10px;}
   .estado h2{font-size:16px; margin:0 0 6px;}
   .estado p{color:var(--muted); font-size:12.5px; margin:0;}
+  .descricao{font-size:13.5px; color:var(--muted); margin-bottom:6px;}
+  .secao-titulo{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted-2); margin:20px 0 10px;}
+  .contador{font-size:12.5px; font-weight:700; color:var(--muted); background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin-bottom:12px; text-align:center;}
+  .btn-todos{background:var(--panel-2); color:var(--ink); border:1px solid var(--line); margin-bottom:4px;}
+  .btn-todos:hover{border-color:var(--muted);}
+  .card-item{background:var(--panel-2); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px;}
+  .card-item.aprovado{border-color:var(--green);}
+  .card-item img{width:100%; border-radius:8px; display:block; margin-bottom:10px;}
+  .img-falha{display:none; font-size:12px; color:var(--muted); background:var(--panel); border:1px dashed var(--line); border-radius:8px; padding:16px 12px; text-align:center; margin-bottom:10px;}
+  .card-rotulo{font-size:13px; font-weight:800; margin-bottom:4px;}
+  .card-texto{font-size:12.5px; color:var(--muted); margin-bottom:10px;}
+  .btn-card{background:var(--panel); color:var(--ink); border:1px solid var(--line); padding:10px 14px; font-size:13px;}
+  .btn-card.aprovado{background:var(--green); color:oklch(15% 0.02 155); border-color:transparent;}
+  .mini-comentario{display:block; margin-top:10px; font-size:13px;}
+  .btn-enviar{background:var(--green); color:oklch(15% 0.02 155); margin-top:6px;}
+  .btn-enviar:hover{opacity:.9;}
+  .legenda-box{background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:12px; font-size:13px; color:var(--muted);}
+  .resumo-lista{text-align:left; font-size:12.5px; color:var(--muted); background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin:14px 0 0;}
+  .resumo-lista b{color:var(--ink);}
 </style>
 </head>
 <body>
@@ -74,13 +94,89 @@
     feito: "Feito", problema: "Problema",
   };
 
+  // Estado local da avaliação: um item por imagem, na mesma ordem de item.imagens.
+  let itemAtual = null;
+  let decisoes = []; // [{ aprovado: bool, comentario: string }]
+
+  function esc(texto) {
+    return String(texto == null ? "" : texto)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function quebras(texto) {
+    return esc(texto).replace(/\n/g, "<br>");
+  }
+
   function redeDotHtml(rede) {
     if (!rede) return "";
     return `<span class="rede-dot ${rede}"></span>`;
   }
 
+  // Rótulo do card a partir do nome do arquivo (mesma regra da API).
+  function nomeBaseArquivo(url) {
+    try {
+      const semQuery = String(url).split("?")[0];
+      const base = semQuery.split("/").pop() || "";
+      return decodeURIComponent(base).replace(/\.[a-z0-9]+$/i, "");
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function rotuloDoCard(url, indice) {
+    const base = nomeBaseArquivo(url).toLowerCase();
+    if (base === "capa01") return "Capa — opção 1";
+    if (base === "capa02") return "Capa — opção 2";
+    if (base === "01") return "Slide 1";
+    if (base === "02") return "Slide 2 — opção 1";
+    if (base === "02-01") return "Slide 2 — opção 2";
+    if (/^0[3-6]$/.test(base)) return "Slide " + Number(base);
+    // O arquivo real é "07_-_cta01" (com underscores); normaliza separadores.
+    const norm = base.replace(/[^a-z0-9]/g, "");
+    if (norm === "07cta01") return "Fechamento — opção 1";
+    if (norm === "07cta02") return "Fechamento — opção 2";
+    return "Card " + (indice + 1);
+  }
+
+  // Posição do texto do slide em `pontos` (capa -> 0, 01 -> 1, 02/02-01 -> 2, ...).
+  function indicePonto(url) {
+    const base = nomeBaseArquivo(url).toLowerCase();
+    if (base.indexOf("capa") === 0) return 0;
+    if (base === "01") return 1;
+    if (base === "02" || base === "02-01") return 2;
+    if (base === "03") return 3;
+    if (base === "04") return 4;
+    if (base === "05") return 5;
+    if (base === "06") return 6;
+    if (base.indexOf("07") === 0) return 7;
+    return -1;
+  }
+
   function renderEstado(icone, titulo, texto) {
     document.getElementById("cardWrap").innerHTML = `<div class="estado"><div class="ic">${icone}</div><h2>${titulo}</h2><p>${texto}</p></div>`;
+  }
+
+  function renderResumo(data) {
+    const total = data.total || 0;
+    const aprovados = data.aprovados || 0;
+    const comComentario = data.comComentario || [];
+    const todosAprovados = data.status === "aprovado";
+    const lista = comComentario.length > 0
+      ? `<div class="resumo-lista"><b>Cards com comentário:</b><br>` + comComentario.map((r) => "• " + esc(r)).join("<br>") + `</div>`
+      : `<div class="resumo-lista">Nenhum card com comentário.</div>`;
+    const proximo = todosAprovados
+      ? "Obrigado — a equipe foi avisada e vai seguir com o agendamento."
+      : "A equipe foi avisada e vai te retornar com a nova versão dos cards com comentário.";
+    document.getElementById("cardWrap").innerHTML = `
+      <div class="estado">
+        <div class="ic">${todosAprovados ? "✅" : "✏️"}</div>
+        <h2>${todosAprovados ? "Tudo aprovado!" : "Avaliação enviada!"}</h2>
+        <p>${aprovados}/${total} cards aprovados.</p>
+        ${lista}
+        <p style="margin-top:14px;">${proximo}</p>
+      </div>
+    `;
   }
 
   async function carregar() {
@@ -114,58 +210,129 @@
       renderEstado("✅", "Já aprovado", `"${item.titulo}" já está aprovado e agendado. Obrigado!`);
       return;
     }
-    if (item.status === "ajustes") {
-      renderEstado("✏️", "Ajuste já solicitado", `Sua solicitação de ajuste em "${item.titulo}" já foi registrada. A equipe vai te retornar com a nova versão.`);
-      return;
-    }
+    itemAtual = item;
+    const imagens = Array.isArray(item.imagens) ? item.imagens : [];
+    const pontos = Array.isArray(item.pontos) ? item.pontos : [];
+
+    // Pré-preenche com as decisões já salvas (reavaliação).
+    decisoes = imagens.map((url, i) => {
+      const salvo = (Array.isArray(item.aprovacao_cards) ? item.aprovacao_cards : []).find((c) => c && c.indice === i);
+      return {
+        aprovado: !!(salvo && salvo.aprovado),
+        comentario: (salvo && typeof salvo.comentario === "string") ? salvo.comentario : "",
+      };
+    });
+
+    const jaAvaliou = item.status === "ajustes";
+    const cardsHtml = imagens.map((url, i) => {
+      const rotulo = rotuloDoCard(url, i);
+      const p = indicePonto(url);
+      const textoSlide = (p >= 0 && pontos[p]) ? `<div class="card-texto">${quebras(pontos[p])}</div>` : "";
+      const d = decisoes[i];
+      return `
+        <div class="card-item${d.aprovado ? " aprovado" : ""}" id="card-${i}">
+          <img src="${esc(url)}" alt="${esc(rotulo)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <div class="img-falha">Imagem indisponível no momento.</div>
+          <div class="card-rotulo">${esc(rotulo)}</div>
+          ${textoSlide}
+          <button type="button" class="btn-card${d.aprovado ? " aprovado" : ""}" id="btn-card-${i}" onclick="alternarCard(${i})">${d.aprovado ? "Aprovado ✓" : "Aprovar este card"}</button>
+          <textarea class="mini-comentario" id="comentario-${i}" rows="2" placeholder="O que mudar neste card?">${esc(d.comentario)}</textarea>
+        </div>
+      `;
+    }).join("");
+
     document.getElementById("cardWrap").innerHTML = `
       <div class="eyebrow">Aprovação de conteúdo</div>
-      <h1>${item.titulo}</h1>
-      <div class="cliente">${item.cliente}</div>
+      <h1>${esc(item.titulo)}</h1>
+      <div class="cliente">${esc(item.cliente)}</div>
       <div class="meta-row">
-        ${item.rede ? `<span class="pill">${redeDotHtml(item.rede)} ${item.rede}</span>` : ""}
-        ${item.formato ? `<span class="pill">${item.formato}</span>` : ""}
-        ${item.data ? `<span class="pill mono">${item.data}</span>` : ""}
-        <span class="pill">${STATUS_LABELS[item.status] || item.status}</span>
+        ${item.rede ? `<span class="pill">${redeDotHtml(item.rede)} ${esc(item.rede)}</span>` : ""}
+        ${item.formato ? `<span class="pill">${esc(item.formato)}</span>` : ""}
+        ${item.data ? `<span class="pill mono">${esc(item.data)}</span>` : ""}
+        <span class="pill">${esc(STATUS_LABELS[item.status] || item.status)}</span>
       </div>
-      <div class="btn-row">
-        <button class="btn-aprovar" onclick="enviar('aprovar')">✅ Aprovar</button>
-        <button class="btn-ajuste" onclick="mostrarMotivo()">✏️ Pedir ajuste</button>
-      </div>
-      <textarea id="motivoBox" rows="3" placeholder="O que precisa mudar? (opcional)"></textarea>
-      <div id="msgBox" class="note" style="display:none;"></div>
+      ${item.descricao ? `<div class="descricao">${quebras(item.descricao)}</div>` : ""}
+      ${jaAvaliou ? `<div class="note">Você já enviou uma avaliação — pode revisar os cards abaixo e enviar de novo.</div>` : ""}
+      ${imagens.length > 0 ? `
+        <div class="secao-titulo">Cards — aprove todos ou um por um</div>
+        <button type="button" class="btn-todos" onclick="aprovarTodos()">✅ Aprovar todos</button>
+        <div class="contador" id="contador"></div>
+        ${cardsHtml}
+      ` : `
+        <div class="note">Este item não tem imagens para avaliar.</div>
+      `}
+      ${item.texto_base ? `
+        <div class="secao-titulo">Legenda</div>
+        <div class="legenda-box">${quebras(item.texto_base)}</div>
+      ` : ""}
+      ${imagens.length > 0 ? `
+        <div class="btn-row">
+          <button type="button" class="btn-enviar" id="btn-enviar" onclick="enviarAvaliacao()">Enviar avaliação</button>
+        </div>
+        <div id="msgBox" class="note" style="display:none;"></div>
+      ` : ""}
     `;
+    atualizarContador();
   }
 
-  function mostrarMotivo() {
-    const box = document.getElementById("motivoBox");
-    if (box.style.display === "block") {
-      enviar("ajuste");
-    } else {
-      box.style.display = "block";
-      box.focus();
+  function atualizarContador() {
+    const el = document.getElementById("contador");
+    if (!el || !itemAtual) return;
+    const total = decisoes.length;
+    const aprovados = decisoes.filter((d) => d.aprovado).length;
+    el.textContent = aprovados + "/" + total + " cards aprovados";
+  }
+
+  function alternarCard(i) {
+    decisoes[i].aprovado = !decisoes[i].aprovado;
+    const cardEl = document.getElementById("card-" + i);
+    const btnEl = document.getElementById("btn-card-" + i);
+    if (cardEl) cardEl.classList.toggle("aprovado", decisoes[i].aprovado);
+    if (btnEl) {
+      btnEl.classList.toggle("aprovado", decisoes[i].aprovado);
+      btnEl.textContent = decisoes[i].aprovado ? "Aprovado ✓" : "Aprovar este card";
     }
+    atualizarContador();
   }
 
-  async function enviar(acao) {
-    const motivo = document.getElementById("motivoBox") ? document.getElementById("motivoBox").value.trim() : "";
+  function aprovarTodos() {
+    decisoes.forEach((d, i) => {
+      d.aprovado = true;
+      const cardEl = document.getElementById("card-" + i);
+      const btnEl = document.getElementById("btn-card-" + i);
+      if (cardEl) cardEl.classList.add("aprovado");
+      if (btnEl) {
+        btnEl.classList.add("aprovado");
+        btnEl.textContent = "Aprovado ✓";
+      }
+    });
+    atualizarContador();
+  }
+
+  function lerComentarios() {
+    decisoes.forEach((d, i) => {
+      const box = document.getElementById("comentario-" + i);
+      if (box) d.comentario = box.value.trim();
+    });
+  }
+
+  async function enviarAvaliacao() {
+    lerComentarios();
     const msgBox = document.getElementById("msgBox");
+    const btnEnviar = document.getElementById("btn-enviar");
     msgBox.style.display = "block";
     msgBox.textContent = "Enviando...";
-    document.querySelectorAll("button").forEach(b => b.disabled = true);
+    document.querySelectorAll("button").forEach((b) => { b.disabled = true; });
     try {
+      const cards = decisoes.map((d, i) => ({ indice: i, aprovado: d.aprovado, comentario: d.comentario || "" }));
       const resp = await fetch("/api/aprovar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: itemId, acao, motivo: motivo || null, token: token || null }),
+        body: JSON.stringify({ id: itemId, acao: "avaliar", cards, token: token || null }),
       });
       const data = await resp.json();
       if (!resp.ok || !data.ok) throw new Error(data.error || "Falha ao enviar.");
-      if (acao === "aprovar") {
-        renderEstado("✅", "Aprovado!", "Obrigado — a equipe foi avisada e vai seguir com o agendamento.");
-      } else {
-        renderEstado("✏️", "Ajuste solicitado!", "A equipe foi avisada e vai te retornar com a nova versão em breve.");
-      }
+      renderResumo(data);
     } catch (err) {
       const msg = String(err.message || err);
       if (/expirado|inválido/i.test(msg)) {
@@ -173,7 +340,7 @@
         return;
       }
       msgBox.textContent = "Erro: " + msg;
-      document.querySelectorAll("button").forEach(b => b.disabled = false);
+      document.querySelectorAll("button").forEach((b) => { b.disabled = false; });
     }
   }
 
