@@ -211,7 +211,7 @@
       return;
     }
     itemAtual = item;
-    const imagens = Array.isArray(item.imagens) ? item.imagens : [];
+    const imagens = (Array.isArray(item.imagens) ? item.imagens : []).map((x) => typeof x === "string" ? x : (x && x.src) || "").filter(Boolean);
     const pontos = Array.isArray(item.pontos) ? item.pontos : [];
 
     // Pré-preenche com as decisões já salvas (reavaliação).
