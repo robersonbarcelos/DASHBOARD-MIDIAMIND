@@ -70,7 +70,7 @@
   const S = {
     opts: null, root: null, itens: [], perfis: {}, rotinas: [], excecoes: [], carregando: true, erro: null, dragId: null,
     rotinasOk: true, excecoesOk: true, slots: [],
-    f: { view: "mes", cor: "auto", plan: "off", cliente: "", off: { formato: [], linha: [], area: [] }, rede: "", tipo: "", status: "", q: "" },
+    f: { view: "semana", cor: "auto", plan: "sobrepor", cliente: "", off: { formato: [], linha: [], area: [] }, rede: "", tipo: "", status: "", q: "" },
     ref: new Date(),
   };
 
@@ -86,7 +86,16 @@
   const semAcento = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
   const lsKey = () => "cal3:" + (S.opts.clienteFixo || "todos");
   const salvarFiltros = () => { try { localStorage.setItem(lsKey(), JSON.stringify(S.f)); } catch (e) { /* sem storage */ } };
-  const carregarFiltros = () => { try { const v = JSON.parse(localStorage.getItem(lsKey()) || "null"); if (v) S.f = Object.assign(S.f, v, { off: Object.assign({ formato: [], linha: [], area: [] }, v.off) }); } catch (e) { /* ignora */ } };
+  const carregarFiltros = () => {
+    try { const v = JSON.parse(localStorage.getItem(lsKey()) || "null"); if (v) S.f = Object.assign(S.f, v, { off: Object.assign({ formato: [], linha: [], area: [] }, v.off) }); } catch (e) { /* ignora */ }
+    /* migração única para o novo padrão (Semanal + Sobrepor): roda 1 vez por navegador */
+    let migrado = "1";
+    try { migrado = localStorage.getItem("cal3:padrao-v2"); } catch (e) { /* sem storage */ }
+    if (!migrado) {
+      S.f.view = "semana"; S.f.plan = "sobrepor";
+      try { localStorage.setItem("cal3:padrao-v2", "1"); } catch (e) { /* sem storage */ }
+    }
+  };
   const statusInfo = (id) => STATUS.find((s) => s.id === id) || STATUS[0];
   const clienteInfo = (slug) => (S.opts.clientes && S.opts.clientes[slug]) || { nome: slug, cor: "var(--blue)" };
   const iniciais = (nome) => String(nome || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
@@ -349,7 +358,7 @@
     if (s.estado === "coberto") {
       return `<div class="cal2-ghost coberto" style="--a:${cor}" data-id="${s.item.id}" title="Coberto por: ${esc(s.item.titulo)}"><small>${cli}<span class="cal2-gl">${esc(rot)}</span><span class="cal2-sdot" style="background:${STATUS_COR[s.item.status]}">${s.item.status === "finalizado" ? "✓" : ""}</span></small><b>${esc(s.item.titulo)}</b></div>`;
     }
-    return `<div class="cal2-ghost ${s.estado}" style="--a:${cor}" draggable="true" data-slot="${idx}" title="${esc(s.ent.descricao)} · arraste para outro dia da mesma semana/mês"><small>${cli}<span class="cal2-gl">${esc(rot)}</span><span class="cal2-gs">${s.estado === "atrasado" ? "em atraso" : "em aberto"}</span></small>
+    return `<div class="cal2-ghost ${s.estado}" style="--a:${cor}" draggable="true" data-slot="${idx}" title="${esc(s.ent.descricao)} · arraste para outro dia da mesma semana/mês"><small>${cli}<span class="cal2-gl">${esc(rot)}</span><span class="cal2-gs">${s.estado === "atrasado" ? "Falta: 1 post · em atraso" : "Falta: 1 post"}</span></small>
       <span class="cal2-gb"><button data-planejar="${idx}">+ Planejar</button><button data-pular="${idx}" title="Não haverá este espaço neste período">Pular</button></span></div>`;
   }
 
@@ -360,7 +369,7 @@
   }
 
   function placar() {
-    if (S.f.plan === "off" || S.f.view === "kanban" || S.f.view === "lista" || S.f.view === "cobertura") return "";
+    if (S.f.view === "kanban" || S.f.view === "lista" || S.f.view === "cobertura") return "";
     const p = periodoVisivel(), pi = iso(p.ini), pf = iso(p.fim);
     const doPeriodo = S.slots.filter((s) => s.data >= pi && s.data <= pf);
     if (!doPeriodo.length) return `<div class="cal2-placar vazio">Nenhum entregável semanal ou mensal com quantidade cadastrado${clienteAtivo() ? " para este cliente" : ""}. Cadastre em Perfil › Entregáveis (informe área ou canal e a quantidade).</div>`;
@@ -477,7 +486,7 @@
     if (!S.root) return;
     const lista = visiveis();
     const p0 = S.f.view === "mes" || S.f.view === "semana" || S.f.view === "cobertura";
-    if (p0 && S.f.plan !== "off" && S.f.view !== "cobertura") {
+    if (p0 && S.f.view !== "cobertura") {
       const de = S.f.view === "mes" ? segunda(new Date(S.ref.getFullYear(), S.ref.getMonth(), 1)) : segunda(S.ref);
       const ate = S.f.view === "mes" ? somaDias(de, 41) : somaDias(de, 6);
       S.slots = gerarSlots(de, ate);
