@@ -106,7 +106,7 @@
     return {
       id: r.id, cliente: r.cliente, tipo: r.tipo || "post", titulo: r.titulo || "", resumo: r.descricao || "", objetivo: r.objetivo || "",
       pontos: Array.isArray(r.pontos) ? r.pontos : [], nota: r.nota || "", linkRef: r.link_ref || "", linkOriginal: r.link_original || "",
-      textoBase: r.texto_base || "", imagens: Array.isArray(r.imagens) ? r.imagens : [], formato: r.formato || "", rede: r.rede || "",
+      textoBase: r.texto_base || "", imagens: Array.isArray(r.imagens) ? r.imagens.map((x) => typeof x === "string" ? { src: x } : x) : [], formato: r.formato || "", rede: r.rede || "",
       area: r.area || "", linha: r.linha || "", status: stEf(r.status, r.data), st0: stBase(r.status), data: r.data || "", responsavel: r.responsavel || "",
       prioridade: r.prioridade || "media", origemId: r.origem_id || "",
     };
