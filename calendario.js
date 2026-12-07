@@ -88,12 +88,19 @@
   const salvarFiltros = () => { try { localStorage.setItem(lsKey(), JSON.stringify(S.f)); } catch (e) { /* sem storage */ } };
   const carregarFiltros = () => {
     try { const v = JSON.parse(localStorage.getItem(lsKey()) || "null"); if (v) S.f = Object.assign(S.f, v, { off: Object.assign({ formato: [], linha: [], area: [] }, v.off) }); } catch (e) { /* ignora */ }
-    /* migração única para o novo padrão (Semanal + Sobrepor): roda 1 vez por navegador */
+    /* migração única para o novo padrão (Semanal + Sobrepor): roda 1 vez por navegador.
+       v3 (fix 07/12/2026): a v2 só trocava o valor em memória e NÃO persistia — o valor antigo
+       salvo em cal3:todos voltava na carga seguinte e, com a flag v2 já marcada, nada mais
+       o corrigia (foi o que aconteceu no navegador do Roberson: abria em "Real"). Aqui o
+       novo padrão é salvo junto (salvarFiltros), e a flag nova (v3) faz a migração valer
+       também para quem já tinha a v2 marcada. Depois disso, a escolha do usuário no toggle
+       continua valendo — a migração só roda uma vez. */
     let migrado = "1";
-    try { migrado = localStorage.getItem("cal3:padrao-v2"); } catch (e) { /* sem storage */ }
+    try { migrado = localStorage.getItem("cal3:padrao-v3"); } catch (e) { /* sem storage */ }
     if (!migrado) {
       S.f.view = "semana"; S.f.plan = "sobrepor";
-      try { localStorage.setItem("cal3:padrao-v2", "1"); } catch (e) { /* sem storage */ }
+      salvarFiltros();
+      try { localStorage.setItem("cal3:padrao-v3", "1"); } catch (e) { /* sem storage */ }
     }
   };
   const statusInfo = (id) => STATUS.find((s) => s.id === id) || STATUS[0];
