@@ -69,7 +69,7 @@
   @media (max-width:760px){ .rail .spacer{display:none;} }
 
   main{padding:20px 24px 44px; min-width:0; max-width:1060px; margin:0 auto;}
-  @media (max-width:760px){ main{padding:14px 14px 76px;} }
+  @media (max-width:760px){ main{padding:14px 14px 76px; margin:0;} }
 
   .topline{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; flex-wrap:wrap;}
   .who{display:flex; align-items:center; gap:12px;}
@@ -152,6 +152,33 @@
   .semana-label{font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--ink); margin-bottom:8px;}
   .semana-chips{display:flex; gap:8px; flex-wrap:wrap;}
   .semana-alerta{margin-top:12px; padding-top:12px; border-top:1px solid var(--line); color:var(--ink); font-size:13px; font-weight:600;}
+
+  /* ---- Semana (nova home) ---- */
+  .semana-faixa{background:var(--panel); border:2px solid var(--line-strong); border-radius:8px; padding:18px 20px; box-shadow:var(--shadow); display:flex; align-items:center; justify-content:space-between; gap:8px 16px; flex-wrap:wrap;}
+  .semana-faixa h2{font-size:20px; font-weight:800; margin:0; text-transform:none; letter-spacing:0; color:var(--ink);}
+  .semana-faixa .resumo{font-size:13px; font-weight:600; text-align:right; color:var(--ink);}
+  .semana-faixa .resumo b{font-family:'IBM Plex Mono', monospace; font-variant-numeric:tabular-nums;}
+  .semana-h{font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--ink); margin:0 0 10px;}
+  .atencao-linha{background:var(--panel); border:2px solid var(--line-strong); border-radius:8px; padding:12px 14px; box-shadow:var(--shadow-sm); display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px;}
+  .atencao-linha .dot{width:10px; height:10px; border-radius:50%; flex:none;}
+  .atencao-linha .tx{flex:1; min-width:220px;}
+  .atencao-linha .tt{font-size:13px; font-weight:700; color:var(--ink);}
+  .atencao-linha .tx p{margin:2px 0 0; font-size:12px; color:var(--muted); line-height:1.5;}
+  .atencao-linha .acoes{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+  .semana-cliente{display:flex; align-items:center; gap:12px; flex-wrap:wrap; width:100%; text-align:left; background:var(--panel); border:2px solid var(--line-strong); border-radius:8px; padding:12px 14px; box-shadow:var(--shadow-sm); cursor:pointer; font:inherit; color:inherit; margin-bottom:10px;}
+  .semana-cliente:hover{transform:translateY(-2px); box-shadow:4px 4px 0 var(--line-strong);}
+  .semana-cliente .nm{font-size:13.5px; font-weight:800; min-width:150px; color:var(--ink);}
+  .semana-cliente .chips{flex:1; display:flex; gap:8px; flex-wrap:wrap; min-width:200px;}
+  .semana-cliente .sit{font-size:12px; font-weight:700; color:var(--muted);}
+  .semana-cliente .sit.ok{color:var(--ok);}
+  .semana-cliente .sit.falta{color:var(--bad);}
+  .semana-vazio{background:var(--panel); border:2px solid var(--line-strong); border-radius:8px; padding:16px; box-shadow:var(--shadow-sm); font-weight:700; color:var(--ink);}
+  @media (max-width:760px){
+    .semana-faixa .resumo{text-align:left;}
+    .semana-cliente .nm{min-width:0;}
+    .atencao-linha .tx{min-width:0; flex:1 1 100%;}
+    .atencao-linha .acoes{width:100%;}
+  }
 
   /* ---- formato/rede: ícones e cores compartilhados (Calendário + Kanban) ---- */
   .fmt-icon{width:16px; height:16px; border-radius:4px; display:inline-flex; align-items:center; justify-content:center; flex:none; color:#fff;}
@@ -245,9 +272,9 @@
 <div class="shell">
   <nav class="rail">
     <div class="logo">M</div>
-    <button class="active" data-view="mapa" title="Mapa de clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button>
+    <button class="active" data-view="semana" title="Semana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+    <button data-view="mapa" title="Mapa de clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button>
     <button data-view="calendario" title="Calendário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
-    <button data-view="hoje" title="Hoje / Minhas tarefas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></button>
     <button data-view="financeiro" title="Financeiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></button>
     <div class="spacer"></div>
     <a href="/roadmap.html" title="Roadmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg></a>
@@ -263,14 +290,19 @@
     </div>
 
     <div class="tabs">
-      <button class="tabbtn active" data-view="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>Mapa de clientes</button>
+      <button class="tabbtn active" data-view="semana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Semana</button>
+      <button class="tabbtn" data-view="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>Mapa de clientes</button>
       <button class="tabbtn" data-view="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendário</button>
-      <button class="tabbtn" data-view="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Hoje</button>
       <button class="tabbtn" data-view="financeiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Financeiro</button>
     </div>
 
+    <!-- ============ SEMANA (nova home) ============ -->
+    <section class="view active" id="view-semana">
+      <div id="semanaWrap"><div class="note">Carregando a semana...</div></div>
+    </section>
+
     <!-- ============ MAPA DE CLIENTES ============ -->
-    <section class="view active" id="view-mapa">
+    <section class="view" id="view-mapa">
       <div class="section" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <label class="meta-label" style="margin:0;">Ir direto pro painel</label>
         <select class="meta-input" id="irParaClienteSelect" style="max-width:240px;" onchange="irParaCliente()">
@@ -291,25 +323,6 @@
     <!-- ============ CALENDÁRIO (componente compartilhado: calendario.js) ============ -->
     <section class="view" id="view-calendario">
       <div id="calRoot"></div>
-    </section>
-
-    <!-- ============ HOJE / MINHAS TAREFAS ============ -->
-    <section class="view" id="view-hoje">
-      <div class="section">
-        <div id="cobrancasWrap"></div>
-        <div id="atrasadasWrap"></div>
-      </div>
-      <div class="section">
-        <div class="card">
-          <div class="hoje-pills">
-            <button class="active" id="hojeBtnHoje" onclick="setPeriodoHoje('hoje')">Hoje</button>
-            <button id="hojeBtnSemana" onclick="setPeriodoHoje('semana')">Esta semana</button>
-            <button id="hojeBtnMes" onclick="setPeriodoHoje('mes')">Este mês</button>
-          </div>
-          <div id="hojeWrap"><div class="note">Carregando...</div></div>
-          <div class="note">Mesma base do Calendário, só reagrupada por período. Tarefas sem data cadastrada não aparecem aqui — vá em Calendário → Lista pra vê-las.</div>
-        </div>
-      </div>
     </section>
 
     <!-- ============ FINANCEIRO ============ -->
@@ -569,6 +582,171 @@
     }
   }
 
+  // ---------- Semana (nova home) ----------
+  // Torre de controle: faixa da semana + atenção ordenada por urgência + semana por cliente.
+  // Reusa Calendario.cobertura() (mesma regra de casamento do calendário) e o bloco de
+  // cobranças que já existia em Hoje (listarCobrancas). Nenhuma tabela nova, nenhuma API nova.
+  function segundaDaSemana(d) { const s = new Date(d); s.setDate(s.getDate() - ((s.getDay() + 6) % 7)); s.setHours(0, 0, 0, 0); return s; }
+  function rotuloSemana(seg, dom) {
+    const ano = dom.getFullYear();
+    if (seg.getMonth() === dom.getMonth()) return `Semana de ${seg.getDate()} a ${dom.getDate()} de ${MESES_PT[dom.getMonth()]} de ${ano}`;
+    return `Semana de ${seg.getDate()} de ${MESES_PT[seg.getMonth()]} a ${dom.getDate()} de ${MESES_PT[dom.getMonth()]} de ${ano}`;
+  }
+  function gruposSemana(slug, seg, dom) {
+    const slots = Calendario.cobertura(slug, seg, dom).filter((s) => s.ent.freq === "semanal");
+    const g = {};
+    slots.forEach((s) => {
+      const k = s.ent.id;
+      (g[k] = g[k] || { ent: s.ent, total: 0, ok: 0, atras: 0, abertos: [] });
+      g[k].total++;
+      if (s.estado === "coberto") g[k].ok++;
+      if (s.estado === "atrasado") g[k].atras++;
+      if (s.estado !== "coberto") g[k].abertos.push(s);
+    });
+    return Object.values(g);
+  }
+  function irParaCalendarioCliente(slug, view) {
+    setView("calendario");
+    if (window.Calendario) Calendario.irParaCliente(slug, view || "semana");
+  }
+  function planejarSlotSemana(pid) { if (window.Calendario) Calendario.planejar(pid); }
+  function copiarLinkSemana(id) { if (window.Calendario) Calendario.copiarLinkAprovacao(id); }
+
+  function renderSemana() {
+    const wrap = document.getElementById("semanaWrap");
+    if (!wrap) return;
+    if (!calendarioPronto || !window.Calendario) { wrap.innerHTML = '<div class="note">Carregando a semana...</div>'; return; }
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    const seg = segundaDaSemana(hoje), dom = new Date(seg); dom.setDate(dom.getDate() + 6);
+    const iniIso = seg.toISOString().slice(0, 10), fimIso = dom.toISOString().slice(0, 10);
+    const hojeIsoStr = hoje.toISOString().slice(0, 10);
+
+    const todos = Object.keys(CLIENTES_COM_PAINEL);
+    Calendario.itens().forEach((it) => { if (it.cliente && !todos.includes(it.cliente)) todos.push(it.cliente); });
+    perfisCache.forEach((p) => { if (p.cliente && !todos.includes(p.cliente)) todos.push(p.cliente); });
+
+    /* cobertura da semana por cliente (só entregáveis semanais; sem meta inventada) */
+    let total = 0, cobertos = 0;
+    const porCliente = {};
+    todos.forEach((c) => {
+      const gs = gruposSemana(c, seg, dom);
+      porCliente[c] = gs;
+      gs.forEach((g) => { total += g.total; cobertos += g.ok; });
+    });
+    const faltam = total - cobertos;
+
+    /* --- atenção: espaços em aberto (1 linha por entregável, ordenada pelo espaço mais cedo) --- */
+    const linhasSlots = [];
+    todos.forEach((c) => {
+      (porCliente[c] || []).forEach((g) => {
+        if (!g.abertos.length) return;
+        const primeiro = g.abertos.slice().sort((a, b) => a.data.localeCompare(b.data))[0];
+        linhasSlots.push({
+          chave: primeiro.data + "|" + nomeCliente(c) + "|" + Calendario.rotuloEntregavel(g.ent),
+          dot: "var(--red)",
+          titulo: `${escapeHtml(nomeCliente(c))} · ${escapeHtml(Calendario.rotuloEntregavel(g.ent))}`,
+          texto: `Falta ${g.abertos.length} ${g.abertos.length === 1 ? "post" : "posts"} nesta semana`,
+          acao: `<button class="meta-btn meta-btn-primary" onclick="planejarSlotSemana('${primeiro.pid}')">+ Planejar</button>`,
+        });
+      });
+    });
+    linhasSlots.sort((a, b) => a.chave.localeCompare(b.chave));
+
+    /* --- atenção: aguardando aprovação do cliente ---
+       Regra: status aguardando_aprovacao, OU pronto para enviar ao cliente (planejado, com
+       imagens e texto-base, com data nesta semana). Item aprovado/finalizado não aparece. */
+    const linhasAprovacao = Calendario.itens().filter((it) => {
+      if (!it.data || it.data < iniIso || it.data > fimIso) return false;
+      if (it.status === "aguardando_aprovacao") return true;
+      return it.status === "planejado" && it.imagens.length > 0 && (it.textoBase || "").trim();
+    }).sort((a, b) => a.data.localeCompare(b.data)).map((it) => {
+      const aprovados = (it.aprovacaoCards || []).filter((x) => x.aprovado).length;
+      return {
+        dot: "var(--orange)",
+        titulo: `${escapeHtml(nomeCliente(it.cliente))} · ${escapeHtml(it.titulo)}`,
+        texto: `${aprovados}/${it.imagens.length} cards aprovados · ${it.data.slice(8, 10)}/${it.data.slice(5, 7)}`,
+        acao: `<button class="meta-btn meta-btn-ghost" onclick="copiarLinkSemana('${it.id}')">Copiar link</button>`,
+      };
+    });
+
+    /* --- atenção: itens atrasados (1 linha por cliente) --- */
+    const atrasados = {};
+    Calendario.itens().forEach((it) => {
+      if (it.data && it.data < hojeIsoStr && it.status !== "finalizado") {
+        (atrasados[it.cliente] = atrasados[it.cliente] || []).push(it);
+      }
+    });
+    const linhasAtraso = Object.keys(atrasados)
+      .sort((a, b) => atrasados[b].length - atrasados[a].length || nomeCliente(a).localeCompare(nomeCliente(b)))
+      .map((c) => {
+        const n = atrasados[c].length;
+        return {
+          dot: "var(--red)",
+          titulo: `${escapeHtml(nomeCliente(c))} · Itens atrasados`,
+          texto: `${n} ${n === 1 ? "item" : "itens"} com data passada — remarcar ou descartar.`,
+          acao: `<button class="meta-btn meta-btn-ghost" onclick="irParaCalendarioCliente('${c}','lista')">Ver no calendário</button>`,
+        };
+      });
+
+    /* --- atenção: cobranças (mesmo bloco de Hoje, como linhas) --- */
+    const linhasCobranca = listarCobrancas().map(({ p, dias, mes, nf, semNfMes }) => {
+      const venc = dias < 0 ? "venceu há " + (-dias) + " dia(s)" : dias === 0 ? "vence hoje" : "vence em " + dias + " dia(s)";
+      const dm2 = (iso) => iso.split("-").reverse().join("/");
+      const aberta = cobrancaAberta === p.cliente;
+      const semNF = semNotaFiscal(p);
+      const estadoNF = semNF ? "Sem nota fiscal · aguardando pagamento" : nf ? "NF emitida · aguardando pagamento" : semNfMes ? "Sem NF este mês · aguardando pagamento" : "Gerar nota fiscal" + (valorNF(p) ? " de " + valorNF(p) : "") + (nfOpcional(p) ? " (se houver)" : "");
+      return {
+        dot: dias < 0 ? "var(--red)" : "var(--orange)",
+        titulo: `💰 ${escapeHtml(nomeCliente(p.cliente))} · Cobrança ${dias < 0 ? "vencida" : "a vencer"}`,
+        texto: `${fmtBRL(p.contrato_valor)} · ${venc} · ${dm2(p.contrato_vencimento)} · ${estadoNF}`,
+        acao: `${nf || semNF || semNfMes ? "" : `<button class="meta-btn meta-btn-ghost" onclick="marcarNF('${p.cliente}','${mes}')">NF emitida ✓</button>`}${!nf && !semNF && !semNfMes && nfOpcional(p) ? `<button class="meta-btn meta-btn-ghost" onclick="marcarSemNF('${p.cliente}','${mes}')">Sem NF este mês</button>` : ""}<button class="meta-btn meta-btn-primary" onclick="abrirPagamento('${p.cliente}')">Confirmar pgto</button><a class="meta-btn meta-btn-ghost" href="/dashboard-cliente.html?cliente=${p.cliente}#financeiro" style="text-decoration:none;">${semNF ? "Financeiro" : "Dados da NF"}</a>`,
+        extra: aberta ? `<div style="width:100%; display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end; padding-top:8px;">
+            <label class="meta-label" style="margin:0;">Forma<select class="meta-input" id="cobForma">${FORMAS_PAG.map(f => '<option value="' + f[0] + '"' + (f[0] === formaPreferida(p) ? " selected" : "") + ">" + f[1] + "</option>").join("")}</select></label>
+            <label class="meta-label" style="margin:0;">Data<input class="meta-input" id="cobData" type="date" value="${hojeIsoStr}"></label>
+            <button class="meta-btn meta-btn-primary" onclick="confirmarPagamento('${p.cliente}','${mes}')">Confirmar</button>
+            <button class="meta-btn meta-btn-ghost" onclick="abrirPagamento(null)">Cancelar</button>
+          </div>` : "",
+      };
+    });
+
+    const atencao = [...linhasSlots, ...linhasAprovacao, ...linhasAtraso, ...linhasCobranca];
+
+    /* --- faixa da semana --- */
+    const faixa = total === 0
+      ? `<div class="section"><div class="semana-faixa"><div><h2>${rotuloSemana(seg, dom)}</h2></div><div class="resumo">Nenhum cliente tem meta semanal. Cadastre em Perfil › Entregáveis.</div></div></div>`
+      : `<div class="section"><div class="semana-faixa"><div><h2>${rotuloSemana(seg, dom)}</h2></div><div class="resumo">Entregáveis cobertos <b style="color:${faltam ? "var(--warn)" : "var(--ok)"}">${cobertos}/${total}</b> · faltam <b style="color:${faltam ? "var(--bad)" : "var(--ok)"}">${faltam}</b></div></div></div>`;
+
+    /* --- atenção --- */
+    const atencaoHtml = `<div class="section"><h2 class="semana-h">Precisa da sua atenção</h2>
+      ${atencao.length ? atencao.map((l) => `<div class="atencao-linha"><span class="dot" style="background:${l.dot};"></span><div class="tx"><div class="tt">${l.titulo}</div><p>${l.texto}</p></div><div class="acoes">${l.acao}</div>${l.extra || ""}</div>`).join("") : '<div class="semana-vazio">Tudo em dia esta semana ✓</div>'}
+      <div id="semanaMsg" class="note" style="display:none;"></div>
+    </div>`;
+
+    /* --- semana por cliente (ordenada por quem mais falta) --- */
+    const linhasCliente = todos.map((c) => {
+      const gs = porCliente[c] || [];
+      return { c, gs, abertos: gs.reduce((s, g) => s + (g.total - g.ok), 0) };
+    }).sort((a, b) => b.abertos - a.abertos || nomeCliente(a.c).localeCompare(nomeCliente(b.c)));
+    const clientesHtml = `<div class="section"><h2 class="semana-h">Semana por cliente</h2>
+      ${linhasCliente.map(({ c, gs, abertos }) => {
+        const chips = gs.map((g) => {
+          const cls = g.ok >= g.total ? "ok" : g.atras ? "atraso" : "parcial";
+          return `<span class="cal2-pc ${cls}">${escapeHtml(Calendario.rotuloEntregavel(g.ent))} <b>${g.ok}/${g.total}</b></span>`;
+        }).join("");
+        const situacao = gs.length
+          ? (abertos === 0 ? '<span class="sit ok">Em dia ✓</span>' : `<span class="sit falta">${abertos} em aberto</span>`)
+          : '<span class="sit">sem meta semanal cadastrada</span>';
+        return `<button class="semana-cliente" onclick="irParaCalendarioCliente('${c}','semana')">
+          <span class="nm">${escapeHtml(nomeCliente(c))}</span>
+          <span class="chips">${chips}</span>
+          ${situacao}
+        </button>`;
+      }).join("")}
+    </div>`;
+
+    wrap.innerHTML = faixa + atencaoHtml + clientesHtml;
+  }
+
   // ---------- Rótulos e ícones usados pela aba Hoje (o calendário em si está em calendario.js) ----------
   const STATUS_LABELS = {
     backlog: "Backlog", producao: "Produção", revisao_interna: "Revisão interna",
@@ -706,10 +884,10 @@
   const nfOpcional = (p) => /nf\s+opcional/i.test(String((p && p.dados_faturamento) || ""));
   const valorNF = (p) => { const m = /valor da nf[^:\n]*:\s*(R\$\s*[\d.,]+)/i.exec(String((p && p.dados_faturamento) || "")); return m ? m[1].replace(/\s+/g, " ") : ""; };
   const semNotaFiscal = (p) => /sem\s+nota\s+fiscal/i.test(String((p && p.dados_faturamento) || ""));
-  // ---------- Cobranças na tela inicial: NF a gerar, pagamento a confirmar ----------
-  function renderCobrancas() {
-    const el = document.getElementById("cobrancasWrap");
-    if (!el) return;
+  // ---------- Cobranças: NF a gerar, pagamento a confirmar (mesma regra da antiga aba Hoje) ----------
+  // Lista pura (sem HTML): quem vence em até 7 dias (ou já venceu) e não tem pagamento no mês.
+  // A Semana renderiza cada cobrança como uma linha de atenção; o resto do fluxo não muda.
+  function listarCobrancas() {
     const lista = [];
     perfisCache.forEach(p => {
       if (!p.contrato_vencimento || !p.contrato_valor) return;
@@ -720,59 +898,29 @@
       if (rows.some(x => x.status === "pago")) return;
       lista.push({ p, dias, mes, nf: rows.some(x => x.status === "nf_emitida"), semNfMes: rows.some(x => x.status === "sem_nf") });
     });
-    if (!lista.length) { el.innerHTML = ""; return; }
     lista.sort((a, b) => a.dias - b.dias);
-    const dm = (iso) => iso.split("-").reverse().join("/");
-    el.innerHTML = `<div class="card" style="border-color:var(--warn);">
-      <h2><span class="alert-badge">💰 ${lista.length} cobrança${lista.length > 1 ? "s" : ""} perto do vencimento</span></h2>
-      <div id="cobrancasMsg" class="note" style="display:none;"></div>
-      ${lista.map(({ p, dias, mes, nf, semNfMes }) => {
-        const venc = dias < 0 ? "venceu há " + (-dias) + " dia(s)" : dias === 0 ? "vence hoje" : "vence em " + dias + " dia(s)";
-        const contato = [p.contato_financeiro_nome, p.contato_financeiro_contato].filter(Boolean).join(" · ");
-        const aberta = cobrancaAberta === p.cliente;
-        const semNF = semNotaFiscal(p);
-        return `<div class="hoje-item" style="flex-wrap:wrap; gap:8px 12px; align-items:flex-start;">
-          <div style="flex:1; min-width:220px;">
-            <div style="font-weight:700;">${escapeHtml(nomeCliente(p.cliente))} <span class="mono" style="font-weight:600; color:var(--muted-2);">${fmtBRL(p.contrato_valor)}</span></div>
-            <div style="font-size:12px; color:${dias < 0 ? "var(--red)" : "var(--muted-2)"};">${venc} · ${dm(p.contrato_vencimento)}${contato ? " · " + escapeHtml(contato) : ""}</div>
-            <div style="margin-top:4px;">${semNF ? '<span class="pill muted">Sem nota fiscal · aguardando pagamento</span>' : nf ? '<span class="pill ok">NF emitida · aguardando pagamento</span>' : semNfMes ? '<span class="pill muted">Sem NF este mês · aguardando pagamento</span>' : '<span class="alert-badge">Gerar nota fiscal' + (valorNF(p) ? ' de ' + valorNF(p) : '') + (nfOpcional(p) ? ' (se houver)' : '') + '</span>'}</div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            ${nf || semNF || semNfMes ? "" : `<button class="meta-btn meta-btn-ghost" onclick="marcarNF('${p.cliente}','${mes}')">NF emitida ✓</button>`}
-            ${!nf && !semNF && !semNfMes && nfOpcional(p) ? `<button class="meta-btn meta-btn-ghost" onclick="marcarSemNF('${p.cliente}','${mes}')">Sem NF este mês</button>` : ""}
-            <button class="meta-btn meta-btn-primary" onclick="abrirPagamento('${p.cliente}')">Confirmar pagamento</button>
-            <a class="meta-btn meta-btn-ghost" href="/dashboard-cliente.html?cliente=${p.cliente}#financeiro" style="text-decoration:none;">${semNF ? "Financeiro" : "Dados da NF"}</a>
-          </div>
-          ${aberta ? `<div style="width:100%; display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end; padding-top:8px;">
-            <label class="meta-label" style="margin:0;">Forma<select class="meta-input" id="cobForma">${FORMAS_PAG.map(f => '<option value="' + f[0] + '"' + (f[0] === formaPreferida(p) ? " selected" : "") + ">" + f[1] + "</option>").join("")}</select></label>
-            <label class="meta-label" style="margin:0;">Data<input class="meta-input" id="cobData" type="date" value="${hojeIso()}"></label>
-            <button class="meta-btn meta-btn-primary" onclick="confirmarPagamento('${p.cliente}','${mes}')">Confirmar</button>
-            <button class="meta-btn meta-btn-ghost" onclick="abrirPagamento(null)">Cancelar</button>
-          </div>` : ""}
-        </div>`;
-      }).join("")}
-    </div>`;
+    return lista;
   }
-  function msgCobranca(t, ok) {
-    const b = document.getElementById("cobrancasMsg");
+  function msgSemana(t, ok) {
+    const b = document.getElementById("semanaMsg");
     if (!b) return;
     b.textContent = t; b.style.display = "block"; b.style.color = ok ? "var(--green)" : "var(--red)";
   }
-  function abrirPagamento(slug) { cobrancaAberta = slug; renderCobrancas(); }
+  function abrirPagamento(slug) { cobrancaAberta = slug; renderSemana(); }
   async function marcarNF(slug, mes) {
     const p = perfisCache.find(x => x.cliente === slug); if (!p) return;
     try {
       await inserirPagamento({ cliente: slug, valor: Number(p.contrato_valor) || 0, data_pagamento: hojeIso(), mes_referencia: mes, status: "nf_emitida" });
       await carregarFinanceiro();
-      msgCobranca("NF de " + nomeCliente(slug) + " marcada como emitida.", true);
-    } catch (err) { msgCobranca("Erro: " + String(err.message || err).slice(0, 140), false); }
+      msgSemana("NF de " + nomeCliente(slug) + " marcada como emitida.", true);
+    } catch (err) { msgSemana("Erro: " + String(err.message || err).slice(0, 140), false); }
   }
   async function marcarSemNF(slug, mes) {
     try {
       await inserirPagamento({ cliente: slug, valor: 0, data_pagamento: hojeIso(), mes_referencia: mes, status: "sem_nf" });
       await carregarFinanceiro();
-      msgCobranca("Marcado: " + nomeCliente(slug) + " sem NF neste mês.", true);
-    } catch (err) { msgCobranca("Erro: " + String(err.message || err).slice(0, 140), false); }
+      msgSemana("Marcado: " + nomeCliente(slug) + " sem NF neste mês.", true);
+    } catch (err) { msgSemana("Erro: " + String(err.message || err).slice(0, 140), false); }
   }
   async function confirmarPagamento(slug, mes) {
     const p = perfisCache.find(x => x.cliente === slug); if (!p) return;
@@ -781,9 +929,9 @@
       const r = await inserirPagamento({ cliente: slug, valor: Number(p.contrato_valor) || 0, data_pagamento: data, mes_referencia: mes, status: "pago", forma_pagamento: forma });
       cobrancaAberta = null;
       await carregarFinanceiro();
-      renderCobrancas();
-      msgCobranca(r.semForma ? "Pagamento registrado, mas a forma (" + nomeForma(forma) + ") não foi salva: rode supabase/pagamentos-forma.sql no Supabase." : "Pagamento de " + nomeCliente(slug) + " confirmado (" + nomeForma(forma) + ").", !r.semForma);
-    } catch (err) { msgCobranca("Erro: " + String(err.message || err).slice(0, 140), false); }
+      renderSemana();
+      msgSemana(r.semForma ? "Pagamento registrado, mas a forma (" + nomeForma(forma) + ") não foi salva: rode supabase/pagamentos-forma.sql no Supabase." : "Pagamento de " + nomeCliente(slug) + " confirmado (" + nomeForma(forma) + ").", !r.semForma);
+    } catch (err) { msgSemana("Erro: " + String(err.message || err).slice(0, 140), false); }
   }
 
   // ---------- Painel do mês: em aberto, atrasado, pago, com botão rápido "Recebi" ----------
@@ -895,7 +1043,7 @@
       const soPagos = pagamentos.filter(p => p.status === "pago");
       renderFinKpis(soPagos);
       renderFinClientes();
-      renderCobrancas();
+      renderSemana();
       renderPainelMes();
       renderFluxoCaixa(soPagos);
       renderHistoricoPagamentos(pagamentos);
@@ -1050,7 +1198,7 @@
     carregarFinanceiro();
     Calendario.init({
       root: "calRoot", supabaseUrl: SUPABASE_URL, headers: () => headers(), clienteFixo: null, clientes: CLIENTES_COM_PAINEL,
-      onChange: () => { calendarioPronto = true; carregarMapaClientes(); renderHoje(); },
+      onChange: () => { calendarioPronto = true; carregarMapaClientes(); renderSemana(); },
     });
   })();
 </script>
