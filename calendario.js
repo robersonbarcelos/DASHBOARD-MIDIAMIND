@@ -595,7 +595,7 @@
     const i = S.itens.find((x) => String(x.id) === String(id)); if (!i) return;
     const cor = corDoItem(i), st = statusInfo(i.status), cli = clienteInfo(i.cliente), ar = areaInfo(areaDe(i));
     const dt = i.data ? parse(i.data).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "Sem data";
-    const linkAprov = i.status === "aguardando_aprovacao" ? `<button class="cal2-b2" data-x="aprov">🔗 Copiar link de aprovação</button>` : "";
+    const linkAprov = ["planejado", "producao", "revisao_interna", "ajustes", "aguardando_aprovacao", "aprovacao_cliente", "atrasado"].includes(i.status) ? `<button class="cal2-b2" data-x="aprov">🔗 Copiar link de aprovação</button>` : "";
     const box = dlg(`<div class="cal2-box" style="--c:${cor}">
       <div class="cal2-tags"><span class="cal2-cli" style="background:${cli.cor}">${esc(iniciais(cli.nome))}</span><span>${esc(cli.nome)}</span><span class="cal2-tag" style="color:${ar.cor}">${esc(ar.nome)}${categoriaNome(i) ? " · " + esc(categoriaNome(i)) : ""}</span>${i.linha ? `<span class="cal2-tag" style="color:${corLinha(i)}">${esc(i.linha)}</span>` : ""}${i.formato && ehFormatoSocial(i.formato) ? badgeFormato(i.formato) : ""}<span class="cal2-pill" style="--c:${STATUS_COR[i.status]}">${esc(st.nome)}</span></div>
       <h3>${esc(i.titulo)}</h3>
