@@ -23,7 +23,7 @@
     { id: "finalizado", nome: "Finalizado" },
   ];
   const SIGLA = { planejado: "PLAN", atrasado: "ATRAS", aguardando_aprovacao: "AGUARD", aprovado: "APROV", finalizado: "FIM" };
-  const STATUS_COR = { planejado: "var(--blue)", atrasado: "var(--red)", aguardando_aprovacao: "var(--orange)", aprovado: "var(--purple)", finalizado: "var(--green)" };
+  const STATUS_COR = { planejado: "#17130c", atrasado: "#cf2e1f", aguardando_aprovacao: "#b45f06", aprovado: "#17130c", finalizado: "#1c7c43" };
   /* status antigos viram os 4 novos; "atrasado" é automático: planejado com data que já passou */
   const LEGADO = { backlog: "planejado", producao: "planejado", revisao_interna: "planejado", ajustes: "planejado", aprovacao_cliente: "aguardando_aprovacao", agendado: "aprovado", feito: "finalizado", problema: "planejado" };
   const stBase = (s) => { s = LEGADO[s] || s || "planejado"; return s === "atrasado" ? "planejado" : s; };
@@ -90,17 +90,19 @@
     try { const v = JSON.parse(localStorage.getItem(lsKey()) || "null"); if (v) S.f = Object.assign(S.f, v, { off: Object.assign({ formato: [], linha: [], area: [] }, v.off) }); } catch (e) { /* ignora */ }
     /* migração única para o novo padrão (Semanal + Sobrepor): roda 1 vez por navegador.
        v3 (fix 07/12/2026): a v2 só trocava o valor em memória e NÃO persistia — o valor antigo
-       salvo em cal3:todos voltava na carga seguinte e, com a flag v2 já marcada, nada mais
-       o corrigia (foi o que aconteceu no navegador do Roberson: abria em "Real"). Aqui o
-       novo padrão é salvo junto (salvarFiltros), e a flag nova (v3) faz a migração valer
-       também para quem já tinha a v2 marcada. Depois disso, a escolha do usuário no toggle
-       continua valendo — a migração só roda uma vez. */
+       salvo voltava na carga seguinte e, com a flag v2 já marcada, nada mais o corrigia.
+       v3.1 (restyle 07/12/2026): a flag era global, mas o estado salvo é por chave
+       (cal3:todos na Central, cal3:<slug> no painel do cliente) — a Central marcava a flag
+       e o painel nunca migrava, abrindo em "Só planejado". A flag passa a ser por chave.
+       Depois disso, a escolha do usuário no toggle continua valendo — a migração só roda
+       uma vez por chave. */
+    const flagMigracao = "cal3:padrao-v3:" + lsKey();
     let migrado = "1";
-    try { migrado = localStorage.getItem("cal3:padrao-v3"); } catch (e) { /* sem storage */ }
+    try { migrado = localStorage.getItem(flagMigracao); } catch (e) { /* sem storage */ }
     if (!migrado) {
       S.f.view = "semana"; S.f.plan = "sobrepor";
       salvarFiltros();
-      try { localStorage.setItem("cal3:padrao-v3", "1"); } catch (e) { /* sem storage */ }
+      try { localStorage.setItem(flagMigracao, "1"); } catch (e) { /* sem storage */ }
     }
   };
   const statusInfo = (id) => STATUS.find((s) => s.id === id) || STATUS[0];
@@ -133,16 +135,6 @@
     const nomes = [...new Set(S.itens.filter((i) => i.cliente === slug && i.linha).map((i) => i.linha))].sort((a, b) => a.localeCompare(b, "pt"));
     let idx = 0;
     return nomes.map((n) => ({ nome: n, cor: /^fixad/i.test(n) ? COR_FIXADOS : PALETA[idx++ % PALETA.length] }));
-  }
-  function corLinha(item) {
-    if (!item.linha) return areaInfo(areaDe(item)).cor;
-    const l = linhasDoCliente(item.cliente).find((x) => x.nome === item.linha);
-    return l ? l.cor : "var(--muted-2)";
-  }
-  function corDoItem(item) {
-    if (S.f.cor === "area") return areaInfo(areaDe(item)).cor;
-    const porCliente = S.f.cor === "cliente" || (S.f.cor === "auto" && multiCliente());
-    return porCliente ? clienteInfo(item.cliente).cor : corLinha(item);
   }
 
   /* ---------- dados ---------- */
@@ -340,32 +332,32 @@
     const k = fmtKey(f), nome = (FORMATOS.find((x) => x.id === f) || {}).nome || f || "";
     return `<span class="cal2-badge cal2-b-${k}" title="${esc(nome)}">${ICONES[k]}<em>${esc(nome)}</em></span>`;
   }
-  const badgeArea = (i) => { const a = areaInfo(areaDe(i)), c = categoriaNome(i); return `<span class="cal2-badge cal2-b-area" style="--a:${a.cor}" title="${esc(a.nome)}">${esc(areaDe(i) === "geral" ? "Tarefa" : a.nome.split(" ")[0])}${c ? " · " + esc(c) : ""}</span>`; };
+  const badgeArea = (i) => { const a = areaInfo(areaDe(i)), c = categoriaNome(i); return `<span class="cal2-badge cal2-b-area" title="${esc(a.nome)}">${esc(areaDe(i) === "geral" ? "Tarefa" : a.nome.split(" ")[0])}${c ? " · " + esc(c) : ""}</span>`; };
 
   function cartao(i, modo) {
-    const cor = corDoItem(i), st = statusInfo(i.status);
+    const st = statusInfo(i.status);
     const feito = i.status === "finalizado";
-    const cli = multiCliente() ? `<span class="cal2-cli" style="background:${clienteInfo(i.cliente).cor}" title="${esc(clienteInfo(i.cliente).nome)}">${esc(iniciais(clienteInfo(i.cliente).nome))}</span>` : "";
+    const cli = multiCliente() ? `<span class="cal2-cli" title="${esc(clienteInfo(i.cliente).nome)}">${esc(iniciais(clienteInfo(i.cliente).nome))}</span>` : "";
     if (areaDe(i) !== "social") {
-      return `<div class="cal2-post cal2-task${feito ? " feito" : ""}${i.status === "atrasado" ? " prob" : ""}" style="--c:${cor}" draggable="true" data-id="${i.id}" title="${esc(i.titulo)} · ${esc(st.nome)}">
+      return `<div class="cal2-post cal2-task${feito ? " feito" : ""}${i.status === "atrasado" ? " prob" : ""}" draggable="true" data-id="${i.id}" title="${esc(i.titulo)} · ${esc(st.nome)}">
         <small><span class="cal2-chk${feito ? " on" : ""}" data-chk="${i.id}" title="${feito ? "Reabrir" : "Marcar como feito"}">${feito ? "✓" : ""}</span>${badgeArea(i)}${cli}</small>
         <span class="cal2-t"><b>${esc(i.titulo)}</b>${modo === "compacto" ? "" : (i.resumo ? `<span class="cal2-r">${esc(i.resumo)}</span>` : "")}</span></div>`;
     }
     const flags = (i.linkOriginal ? '<span class="cal2-ic" title="Refação de post existente">↻</span>' : "") + (i.linkRef ? '<span class="cal2-ic" title="Tem link de referência">↗</span>' : "");
     const linhaTag = i.linha ? `<span class="cal2-ln">${esc(codigoLinha(i.linha))}</span>` : "";
     const extra = modo === "compacto" ? "" : (i.resumo ? `<span class="cal2-r">${esc(i.resumo)}</span>` : "");
-    return `<div class="cal2-post${i.status === "atrasado" ? " prob" : ""}" style="--c:${cor}" draggable="true" data-id="${i.id}" title="${esc(i.titulo)} · ${esc(st.nome)}">
+    return `<div class="cal2-post${i.status === "atrasado" ? " prob" : ""}" draggable="true" data-id="${i.id}" title="${esc(i.titulo)} · ${esc(st.nome)}">
       <small>${i.formato && ehFormatoSocial(i.formato) ? badgeFormato(i.formato) : badgeArea(i)}${linhaTag}<span class="cal2-sg" style="--c:${STATUS_COR[i.status]}" title="${esc(st.nome)}">${SIGLA[i.status] || ""}</span>${flags}${cli}</small>
       <span class="cal2-t"><b>${esc(i.titulo)}</b>${extra}</span></div>`;
   }
 
   function fantasma(s, idx) {
     const cor = areaInfo(s.ent.area).cor, rot = rotuloEntregavel(s.ent);
-    const cli = multiCliente() ? `<span class="cal2-cli" style="background:${clienteInfo(s.ent.cliente).cor}">${esc(iniciais(clienteInfo(s.ent.cliente).nome))}</span>` : "";
+    const cli = multiCliente() ? `<span class="cal2-cli">${esc(iniciais(clienteInfo(s.ent.cliente).nome))}</span>` : "";
     if (s.estado === "coberto") {
-      return `<div class="cal2-ghost coberto" style="--a:${cor}" data-id="${s.item.id}" title="Coberto por: ${esc(s.item.titulo)}"><small>${cli}<span class="cal2-gl">${esc(rot)}</span><span class="cal2-sdot" style="background:${STATUS_COR[s.item.status]}">${s.item.status === "finalizado" ? "✓" : ""}</span></small><b>${esc(s.item.titulo)}</b></div>`;
+      return `<div class="cal2-ghost coberto" data-id="${s.item.id}" title="Coberto por: ${esc(s.item.titulo)}"><small>${cli}<span class="cal2-gl">${esc(rot)}</span><span class="cal2-sdot" style="background:${STATUS_COR[s.item.status]}">${s.item.status === "finalizado" ? "✓" : ""}</span></small><b>${esc(s.item.titulo)}</b></div>`;
     }
-    return `<div class="cal2-ghost ${s.estado}" style="--a:${cor}" draggable="true" data-slot="${idx}" title="${esc(s.ent.descricao)} · arraste para outro dia da mesma semana/mês"><small>${cli}<span class="cal2-gl">${esc(rot)}</span><span class="cal2-gs">${s.estado === "atrasado" ? "Falta: 1 post · em atraso" : "Falta: 1 post"}</span></small>
+    return `<div class="cal2-ghost ${s.estado}" draggable="true" data-slot="${idx}" title="${esc(s.ent.descricao)} · arraste para outro dia da mesma semana/mês"><small>${cli}<span class="cal2-gl">${esc(rot)}</span><span class="cal2-gs">${s.estado === "atrasado" ? "Falta: 1 post · em atraso" : "Falta: 1 post"}</span></small>
       <span class="cal2-gb"><button data-planejar="${idx}">+ Planejar</button><button data-pular="${idx}" title="Não haverá este espaço neste período">Pular</button></span></div>`;
   }
 
@@ -384,7 +376,7 @@
     doPeriodo.forEach((s) => { const k = s.ent.id; (grupos[k] = grupos[k] || { ent: s.ent, total: 0, ok: 0, atras: 0 }); grupos[k].total++; if (s.estado === "coberto") grupos[k].ok++; if (s.estado === "atrasado") grupos[k].atras++; });
     const chips = Object.values(grupos).map((g) => {
       const cls = g.ok >= g.total ? "ok" : g.atras ? "atraso" : "parcial";
-      const cli = multiCliente() ? `<span class="cal2-cli" style="background:${clienteInfo(g.ent.cliente).cor}">${esc(iniciais(clienteInfo(g.ent.cliente).nome))}</span>` : "";
+      const cli = multiCliente() ? `<span class="cal2-cli">${esc(iniciais(clienteInfo(g.ent.cliente).nome))}</span>` : "";
       return `<span class="cal2-pc ${cls}">${cli}${esc(rotuloEntregavel(g.ent))} <b>${g.ok}/${g.total}</b></span>`;
     }).join("");
     const faltam = doPeriodo.filter((s) => s.estado !== "coberto").length;
@@ -409,7 +401,7 @@
       <select class="cal2-sel" data-f="status"><option value="">Todos os status</option><option value="_abertos"${S.f.status === "_abertos" ? " selected" : ""}>Em andamento (não concluídos)</option>${STATUS.map((s) => `<option value="${s.id}"${S.f.status === s.id ? " selected" : ""}>${s.nome}</option>`).join("")}</select>
       <input class="cal2-sel cal2-q" data-f="q" placeholder="Buscar título, linha, cliente..." value="${esc(S.f.q)}">
       ${filtrosAtivos() ? '<button class="cal2-link" data-act="limpar">Limpar filtros</button>' : ""}
-      <span class="cal2-rl" style="margin-left:auto;">Cor por</span><div class="cal2-seg"><button data-cor="auto" class="${S.f.cor === "auto" ? "on" : ""}">Auto</button>${S.opts.clienteFixo ? "" : `<button data-cor="cliente" class="${S.f.cor === "cliente" ? "on" : ""}">Cliente</button>`}<button data-cor="linha" class="${S.f.cor === "linha" ? "on" : ""}">Linha</button><button data-cor="area" class="${S.f.cor === "area" ? "on" : ""}">Área</button></div>
+
     </div>${chipsArea}${chipsFormato}${chipsLinha}`;
   }
 
@@ -468,7 +460,7 @@
     const ord = lista.slice().sort((a, b) => (a.data || "9").localeCompare(b.data || "9"));
     if (!ord.length) return '<div class="cal2-vazio-g">Nenhum item com esses filtros.</div>';
     const multi = multiCliente();
-    return `<div class="cal2-tw"><table class="cal2-tbl"><thead><tr><th>Data</th>${multi ? "<th>Cliente</th>" : ""}<th>Título</th><th>Área · Categoria</th><th>Linha</th><th>Canal</th><th>Status</th><th>Responsável</th></tr></thead><tbody>${ord.map((i) => `<tr data-id="${i.id}"><td class="mono">${dm(i.data)}</td>${multi ? `<td><span class="cal2-cli" style="background:${clienteInfo(i.cliente).cor}">${esc(iniciais(clienteInfo(i.cliente).nome))}</span> ${esc(clienteInfo(i.cliente).nome)}</td>` : ""}<td><b>${esc(i.titulo)}</b></td><td>${i.formato && ehFormatoSocial(i.formato) ? badgeFormato(i.formato) : badgeArea(i)}</td><td>${esc(i.linha || "—")}</td><td>${esc(REDE_NOME[i.rede] || "—")}</td><td><span class="cal2-pill" style="--c:${STATUS_COR[i.status]}">${esc(statusInfo(i.status).nome)}</span></td><td>${esc(i.responsavel || "—")}</td></tr>`).join("")}</tbody></table></div>`;
+    return `<div class="cal2-tw"><table class="cal2-tbl"><thead><tr><th>Data</th>${multi ? "<th>Cliente</th>" : ""}<th>Título</th><th>Área · Categoria</th><th>Linha</th><th>Canal</th><th>Status</th><th>Responsável</th></tr></thead><tbody>${ord.map((i) => `<tr data-id="${i.id}"><td class="mono">${dm(i.data)}</td>${multi ? `<td><span class="cal2-cli">${esc(iniciais(clienteInfo(i.cliente).nome))}</span> ${esc(clienteInfo(i.cliente).nome)}</td>` : ""}<td><b>${esc(i.titulo)}</b></td><td>${i.formato && ehFormatoSocial(i.formato) ? badgeFormato(i.formato) : badgeArea(i)}</td><td>${esc(i.linha || "—")}</td><td>${esc(REDE_NOME[i.rede] || "—")}</td><td><span class="cal2-pill" style="--c:${STATUS_COR[i.status]}">${esc(statusInfo(i.status).nome)}</span></td><td>${esc(i.responsavel || "—")}</td></tr>`).join("")}</tbody></table></div>`;
   }
 
   /* Cobertura: todos os clientes, esta semana e este mês */
@@ -485,7 +477,7 @@
     const grupo = (lista) => { const g = {}; lista.forEach((s) => { const k = s.ent.id; (g[k] = g[k] || { ent: s.ent, total: 0, ok: 0, atras: 0 }); g[k].total++; if (s.estado === "coberto") g[k].ok++; if (s.estado === "atrasado") g[k].atras++; }); return Object.values(g); };
     const chips = (lista) => grupo(lista).map((g) => `<span class="cal2-pc ${g.ok >= g.total ? "ok" : g.atras ? "atraso" : "parcial"}">${esc(rotuloEntregavel(g.ent))} <b>${g.ok}/${g.total}</b></span>`).join("") || '<span class="cal2-vazio">—</span>';
     const falta = (c) => semana.concat(mes).filter((s) => s.ent.cliente === c && s.estado !== "coberto").length;
-    const linhas = slugs.sort((a, b) => falta(b) - falta(a)).map((c) => `<tr><td><span class="cal2-cli" style="background:${clienteInfo(c).cor}">${esc(iniciais(clienteInfo(c).nome))}</span> <b>${esc(clienteInfo(c).nome)}</b></td><td>${chips(semana.filter((s) => s.ent.cliente === c))}</td><td>${chips(mes.filter((s) => s.ent.cliente === c))}</td><td>${falta(c) ? `<span class="cal2-gs">${falta(c)} em aberto</span>` : '<span class="cal2-okmsg">Em dia</span>'}</td><td><button class="cal2-b2" data-ver="${esc(c)}">Ver calendário</button></td></tr>`).join("");
+    const linhas = slugs.sort((a, b) => falta(b) - falta(a)).map((c) => `<tr><td><span class="cal2-cli">${esc(iniciais(clienteInfo(c).nome))}</span> <b>${esc(clienteInfo(c).nome)}</b></td><td>${chips(semana.filter((s) => s.ent.cliente === c))}</td><td>${chips(mes.filter((s) => s.ent.cliente === c))}</td><td>${falta(c) ? `<span class="cal2-gs">${falta(c)} em aberto</span>` : '<span class="cal2-okmsg">Em dia</span>'}</td><td><button class="cal2-b2" data-ver="${esc(c)}">Ver calendário</button></td></tr>`).join("");
     return `<div class="cal2-tw"><table class="cal2-tbl"><thead><tr><th>Cliente</th><th>Esta semana (${dm(iso(wIni))} a ${dm(iso(wFim))})</th><th>Este mês (${MESES[hoje.getMonth()]})</th><th>Situação</th><th></th></tr></thead><tbody>${linhas}</tbody></table></div>`;
   }
 
@@ -609,11 +601,11 @@
 
   function abrir(id) {
     const i = S.itens.find((x) => String(x.id) === String(id)); if (!i) return;
-    const cor = corDoItem(i), st = statusInfo(i.status), cli = clienteInfo(i.cliente), ar = areaInfo(areaDe(i));
+    const st = statusInfo(i.status), cli = clienteInfo(i.cliente), ar = areaInfo(areaDe(i));
     const dt = i.data ? parse(i.data).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "Sem data";
     const linkAprov = ["planejado", "producao", "revisao_interna", "ajustes", "aguardando_aprovacao", "aprovacao_cliente", "atrasado"].includes(i.status) ? `<button class="cal2-b2" data-x="aprov">🔗 Copiar link de aprovação</button>` : "";
-    const box = dlg(`<div class="cal2-box" style="--c:${cor}">
-      <div class="cal2-tags"><span class="cal2-cli" style="background:${cli.cor}">${esc(iniciais(cli.nome))}</span><span>${esc(cli.nome)}</span><span class="cal2-tag" style="color:${ar.cor}">${esc(ar.nome)}${categoriaNome(i) ? " · " + esc(categoriaNome(i)) : ""}</span>${i.linha ? `<span class="cal2-tag" style="color:${corLinha(i)}">${esc(i.linha)}</span>` : ""}${i.formato && ehFormatoSocial(i.formato) ? badgeFormato(i.formato) : ""}<span class="cal2-pill" style="--c:${STATUS_COR[i.status]}">${esc(st.nome)}</span></div>
+    const box = dlg(`<div class="cal2-box">
+      <div class="cal2-tags"><span class="cal2-cli">${esc(iniciais(cli.nome))}</span><span>${esc(cli.nome)}</span><span class="cal2-tag">${esc(ar.nome)}${categoriaNome(i) ? " · " + esc(categoriaNome(i)) : ""}</span>${i.linha ? `<span class="cal2-tag">${esc(i.linha)}</span>` : ""}${i.formato && ehFormatoSocial(i.formato) ? badgeFormato(i.formato) : ""}<span class="cal2-pill" style="--c:${STATUS_COR[i.status]}">${esc(st.nome)}</span></div>
       <h3>${esc(i.titulo)}</h3>
       ${i.resumo ? `<p class="cal2-res">${esc(i.resumo)}</p>` : ""}
       ${i.objetivo ? `<div class="cal2-sec"><small>Objetivo</small><p>${esc(i.objetivo)}</p></div>` : ""}
@@ -755,140 +747,136 @@
     if (document.getElementById("cal2-css")) return;
     const s = document.createElement("style"); s.id = "cal2-css";
     s.textContent = `
+:root{--c-bg:#ffffff;--c-bg2:#fffaf0;--c-cream:#faf2e2;--c-ink:#17130c;--c-muted:#6f675a;--c-faint:#a29885;--c-line:#17130c;--c-line-soft:#e9ddc6;--c-accent:#ff5c00;--c-accent-soft:#ffe9d6;--c-ok:#1c7c43;--c-ok-soft:#e2f2e6;--c-warn:#b45f06;--c-warn-soft:#fdeed3;--c-bad:#cf2e1f;--c-bad-soft:#fbe7e3;--c-sh:3px 3px 0 #17130c;--c-sh-sm:2px 2px 0 #17130c}
 .cal2 button{font-family:inherit;cursor:pointer}
 .cal2-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.cal2-seg{display:flex;gap:2px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:2px}
-.cal2-seg button{border:none;background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;padding:6px 12px;border-radius:6px}
-.cal2-seg button.on{background:var(--sel-bg);color:var(--sel-ink)}
+.cal2-seg{display:flex;gap:8px}
+.cal2-seg button{border:2px solid var(--c-line);background:var(--c-bg);color:var(--c-ink);font-size:11.5px;font-weight:700;padding:6px 12px;border-radius:8px}
+.cal2-seg button.on{background:var(--c-accent);color:var(--c-ink);box-shadow:var(--c-sh-sm)}
 .cal2-nav{display:flex;align-items:center;gap:6px}
-.cal2-nav button{height:30px;min-width:30px;padding:0 9px;border-radius:7px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);font-size:12px;font-weight:700}
-.cal2-nav button:hover{border-color:var(--muted)}
+.cal2-nav button{height:30px;min-width:30px;padding:0 9px;border-radius:8px;border:2px solid var(--c-line);background:var(--c-bg);color:var(--c-ink);font-size:12px;font-weight:700}
+.cal2-nav button:hover{box-shadow:var(--c-sh-sm)}
 .cal2-per{font-size:14px;font-weight:800;min-width:150px;text-align:center;text-transform:capitalize}
-.cal2-novo{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:700}
+.cal2-novo{background:var(--c-accent);color:var(--c-ink);border:2px solid var(--c-line);border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:700;box-shadow:var(--c-sh-sm)}
 .cal2-top .cal2-b2{margin-left:auto}
 .cal2-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:9px}
-.cal2-rl{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2);margin-right:2px}
-.cal2-sel{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:var(--ink);font-family:inherit;font-size:12px;max-width:190px}
+.cal2-rl{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--c-faint);margin-right:2px}
+.cal2-sel{background:var(--c-bg);border:2px solid var(--c-line);border-radius:8px;padding:7px 10px;color:var(--c-ink);font-family:inherit;font-size:12px;max-width:190px}
 .cal2-q{min-width:200px;max-width:260px}
-.cal2-sel:focus{outline:none;border-color:var(--focus)}
-.cal2-chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:20px}
+.cal2-sel:focus{outline:none;border-color:var(--c-ink)}
+.cal2-chip{display:inline-flex;align-items:center;gap:6px;background:var(--c-bg);border:2px solid var(--c-line);color:var(--c-ink);font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:8px}
 .cal2-chip svg{width:13px;height:13px}
 .cal2-chip.off{opacity:.38;text-decoration:line-through}
 .cal2-dot{width:9px;height:9px;border-radius:50%;flex:none}
-.cal2-link{background:none;border:none;color:var(--blue);font-size:12px;font-weight:700;text-decoration:underline}
-.cal2-placar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:12px}
-.cal2-placar.vazio{color:var(--muted);font-size:12px}
-.cal2-pc{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:20px;border:1px solid var(--line);background:var(--panel-2)}
-.cal2-pc b{font-family:'IBM Plex Mono',monospace}
-.cal2-pc.ok{border-color:var(--green);color:var(--green)}
-.cal2-pc.parcial{border-color:var(--orange);color:var(--orange)}
-.cal2-pc.atraso{border-color:var(--red);color:var(--red)}
-.cal2-okmsg{color:var(--green);font-size:12px;font-weight:700}
-.cal2-gs{color:var(--orange);font-size:11px;font-weight:700}
+.cal2-link{background:none;border:none;color:var(--c-ink);font-size:12px;font-weight:700;text-decoration:underline}
+.cal2-placar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--c-bg);border:2px solid var(--c-line);border-radius:8px;padding:9px 12px;margin-bottom:12px;box-shadow:var(--c-sh)}
+.cal2-placar.vazio{color:var(--c-muted);font-size:12px}
+.cal2-pc{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:8px;border:2px solid var(--c-line);background:var(--c-bg);color:var(--c-ink)}
+.cal2-pc b{font-family:'IBM Plex Mono',monospace;color:var(--c-ink)}
+.cal2-pc.ok b{color:var(--c-ok)}
+.cal2-pc.parcial b{color:var(--c-warn)}
+.cal2-pc.atraso b{color:var(--c-bad)}
+.cal2-okmsg{color:var(--c-ink);font-size:12px;font-weight:700}
+.cal2-gs{color:var(--c-ink);font-size:11px;font-weight:700}
 .cal2-placar .cal2-b2{margin-left:auto}
-.cal2-month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.cal2-dow{background:var(--panel-2);color:var(--muted-2);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;text-align:center;padding:7px 0}
-.cal2-cell{background:var(--panel);min-height:112px;padding:5px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.cal2-cell.out{background:var(--panel-2);opacity:.55}
-.cal2-cell.today{box-shadow:inset 0 0 0 2px var(--accent)}
-.cal2-dn{font-size:11px;font-weight:700;color:var(--muted-2)}
-.cal2-cell.today .cal2-dn{color:var(--accent)}
-.cal2-mais{background:none;border:none;color:var(--muted);font-size:10.5px;text-align:left;padding:0 2px;font-weight:700}
+.cal2-month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--c-line);border:2px solid var(--c-line);border-radius:8px;overflow:hidden}
+.cal2-dow{background:var(--c-bg2);color:var(--c-faint);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;text-align:center;padding:7px 0}
+.cal2-cell{background:var(--c-bg);min-height:112px;padding:5px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.cal2-cell.out{background:var(--c-bg2);opacity:.55}
+.cal2-cell.today{box-shadow:inset 0 0 0 2px var(--c-line)}
+.cal2-dn{font-size:11px;font-weight:700;color:var(--c-faint)}
+.cal2-cell.today .cal2-dn{color:var(--c-ink)}
+.cal2-mais{background:none;border:none;color:var(--c-muted);font-size:10.5px;text-align:left;padding:0 2px;font-weight:700}
 .cal2-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
-.cal2-wcol{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:240px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.cal2-wcol.today{border-color:var(--accent)}
-.cal2-wh{font-size:11px;font-weight:800;color:var(--muted-2);text-transform:uppercase;display:flex;justify-content:space-between;padding-bottom:6px;border-bottom:1px solid var(--line)}
-.cal2-wh b{color:var(--ink)}
-.cal2-post{position:relative;background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:7px;padding:6px 7px;cursor:grab;text-align:left;min-width:0;display:flex;flex-direction:column;gap:4px}
-.cal2-post:hover{border-color:var(--c)}
+.cal2-wcol{background:var(--c-bg);border:2px solid var(--c-line);border-radius:8px;padding:8px;min-height:240px;display:flex;flex-direction:column;gap:6px;min-width:0;box-shadow:var(--c-sh-sm)}
+.cal2-wcol.today{background:var(--c-bg2)}
+.cal2-wh{font-size:11px;font-weight:800;color:var(--c-faint);text-transform:uppercase;display:flex;justify-content:space-between;padding-bottom:6px;border-bottom:1px solid var(--c-line-soft)}
+.cal2-wh b{color:var(--c-ink)}
+.cal2-post{position:relative;background:var(--c-bg);border:2px solid var(--c-line);border-radius:8px;padding:6px 7px;cursor:grab;text-align:left;min-width:0;display:flex;flex-direction:column;gap:4px;box-shadow:var(--c-sh-sm)}
+.cal2-post:hover{transform:translateY(-1px)}
 .cal2-post.drag{opacity:.35}
-.cal2-post.prob{outline:1px solid var(--red)}
-.cal2-task.feito .cal2-t b{text-decoration:line-through;color:var(--muted-2)}
+.cal2-post.prob{outline:2px solid var(--c-bad)}
+.cal2-task.feito .cal2-t b{text-decoration:line-through;color:var(--c-faint)}
 .cal2-post small{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .cal2-t{display:flex;flex-direction:column;gap:2px;min-width:0}
-.cal2-t b{font-size:11.5px;line-height:1.3;font-weight:700;overflow-wrap:anywhere}
-.cal2-r{font-size:10.5px;color:var(--muted-2);line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.cal2-chk{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--muted-2);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex:none;cursor:pointer}
-.cal2-chk:hover{border-color:var(--green)}
-.cal2-chk.on{background:var(--green);border-color:var(--green)}
-.cal2-badge{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;padding:2px 6px;border-radius:5px;background:var(--panel);color:var(--muted)}
+.cal2-t b{font-size:11.5px;line-height:1.3;font-weight:700;overflow-wrap:anywhere;color:var(--c-ink)}
+.cal2-r{font-size:10.5px;color:var(--c-muted);line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cal2-chk{width:15px;height:15px;border-radius:4px;border:2px solid var(--c-faint);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex:none;cursor:pointer}
+.cal2-chk:hover{border-color:var(--c-ok)}
+.cal2-chk.on{background:var(--c-ok);border-color:var(--c-ok)}
+.cal2-badge{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;padding:2px 6px;border-radius:6px;background:var(--c-bg);color:var(--c-ink);border:2px solid var(--c-line)}
 .cal2-badge svg{width:11px;height:11px;flex:none}
 .cal2-badge em{font-style:normal}
-.cal2-b-area{color:var(--a);background:var(--panel)}
-.cal2-b-reel{background:oklch(30% 0.07 65);color:var(--orange)}
-.cal2-b-carrossel{background:oklch(28% 0.06 300);color:var(--purple)}
-.cal2-b-estatico{background:oklch(28% 0.05 258);color:var(--blue)}
-.cal2-b-stories{background:oklch(30% 0.08 350);color:oklch(75% 0.15 350)}
-.cal2-b-fixado{background:oklch(30% 0.06 155);color:var(--green)}
-.cal2-ln{font-size:9.5px;font-weight:800;color:var(--c)}
-.cal2-ic{font-size:11px;color:var(--muted)}
-.cal2-cli{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:18px;padding:0 4px;border-radius:5px;font-size:9px;font-weight:800;color:#fff;flex:none}
-.cal2-sg{font-size:9px;font-weight:800;letter-spacing:.04em;padding:1px 5px;border-radius:4px;border:1px solid var(--c);color:var(--c);line-height:1.3;flex:none}
+.cal2-b-area{color:var(--c-ink);background:var(--c-bg)}
+.cal2-b-reel,.cal2-b-carrossel,.cal2-b-estatico,.cal2-b-stories,.cal2-b-fixado{background:var(--c-bg);color:var(--c-ink)}
+.cal2-ln{font-size:9.5px;font-weight:800;color:var(--c-ink)}
+.cal2-ic{font-size:11px;color:var(--c-muted)}
+.cal2-cli{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:18px;padding:0 4px;border-radius:6px;font-size:9px;font-weight:800;color:var(--c-ink);background:var(--c-bg);border:2px solid var(--c-line);flex:none}
+.cal2-sg{font-size:9px;font-weight:800;letter-spacing:.04em;padding:1px 5px;border-radius:4px;border:2px solid var(--c-line);color:var(--c-ink);line-height:1.3;flex:none}
 .cal2-sdot{margin-left:auto;width:14px;height:14px;border-radius:50%;font-size:9px;line-height:14px;text-align:center;color:#fff;font-weight:800;flex:none}
-.cal2-ghost{border:1.5px dashed var(--a);border-radius:7px;padding:5px 7px;display:flex;flex-direction:column;gap:4px;background:var(--ghost-bg);min-width:0}
+.cal2-ghost{border:2px dashed var(--c-line);border-radius:8px;padding:5px 7px;display:flex;flex-direction:column;gap:4px;background:var(--c-bg);min-width:0}
 .cal2-ghost small{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.cal2-gl{font-size:10.5px;font-weight:700;color:var(--a)}
-.cal2-ghost.atrasado{border-color:var(--red)}
-.cal2-ghost.atrasado .cal2-gs{color:var(--red)}
+.cal2-gl{font-size:10.5px;font-weight:700;color:var(--c-ink)}
+.cal2-ghost.atrasado{border-color:var(--c-bad)}
 .cal2-ghost.coberto{border-style:solid;opacity:.9;cursor:pointer}
 .cal2-ghost.coberto b{font-size:11px;font-weight:600;overflow-wrap:anywhere}
 .cal2-gb{display:flex;gap:6px}
-.cal2-gb button{background:none;border:none;color:var(--muted);font-size:10.5px;font-weight:700;padding:0;text-decoration:underline}
-.cal2-gb button:first-child{color:var(--a);text-decoration:none}
-.cal2-sem{margin-top:14px;background:var(--panel);border:1px solid var(--line-suave);border-radius:10px;padding:10px}
-.cal2-sem-h{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-.cal2-sem-h span{text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted-2);margin-left:6px}
+.cal2-gb button{background:var(--c-bg);border:2px solid var(--c-line);color:var(--c-ink);font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:6px}
+.cal2-gb button:first-child{background:var(--c-accent);color:var(--c-ink)}
+.cal2-sem{margin-top:14px;background:var(--c-bg);border:2px solid var(--c-line);border-radius:8px;padding:10px;box-shadow:var(--c-sh)}
+.cal2-sem-h{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--c-muted)}
+.cal2-sem-h span{text-transform:none;letter-spacing:0;font-weight:500;color:var(--c-faint);margin-left:6px}
 .cal2-sem-b{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:7px;margin-top:9px}
 .cal2-kanban{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:10px;overflow-x:auto;padding-bottom:8px;align-items:start}
-.cal2-kcol{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:130px;display:flex;flex-direction:column;gap:7px}
+.cal2-kcol{background:var(--c-bg);border:2px solid var(--c-line);border-radius:8px;padding:10px;min-height:130px;display:flex;flex-direction:column;gap:7px;box-shadow:var(--c-sh-sm)}
 .cal2-kh{display:flex;justify-content:space-between;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;margin-bottom:3px}
 .cal2-kh i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}
-.cal2-kh span:last-child{color:var(--muted-2);font-family:'IBM Plex Mono',monospace}
-.drop{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent-soft) !important}
-.cal2-vazio{color:var(--muted-2);text-align:center;font-size:12px;padding:8px}
-.cal2-vazio-g{color:var(--muted);text-align:center;font-size:12.5px;padding:26px;background:var(--panel);border:1px solid var(--line-suave);border-radius:10px;margin-bottom:10px}
-.cal2-tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.cal2-kh span:last-child{color:var(--c-faint);font-family:'IBM Plex Mono',monospace}
+.drop{outline:2px solid var(--c-accent);outline-offset:-2px;background:var(--c-accent-soft) !important}
+.cal2-vazio{color:var(--c-faint);text-align:center;font-size:12px;padding:8px}
+.cal2-vazio-g{color:var(--c-muted);text-align:center;font-size:12.5px;padding:26px;background:var(--c-bg);border:2px solid var(--c-line);border-radius:8px;margin-bottom:10px}
+.cal2-tw{overflow-x:auto;border:2px solid var(--c-line);border-radius:8px}
 .cal2-tbl{width:100%;border-collapse:collapse;font-size:12px}
-.cal2-tbl th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel-2)}
-.cal2-tbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
-.cal2-tbl tbody tr[data-id]{cursor:pointer}.cal2-tbl tbody tr:hover td{background:var(--panel-2)}
+.cal2-tbl th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--c-ink);padding:8px 10px;border-bottom:2px solid var(--c-line);background:var(--c-bg2)}
+.cal2-tbl td{padding:9px 10px;border-bottom:1px solid var(--c-line-soft);vertical-align:middle}
+.cal2-tbl tbody tr[data-id]{cursor:pointer}.cal2-tbl tbody tr:hover td{background:var(--c-bg2)}
 .cal2-tbl td .cal2-pc{margin:2px 4px 2px 0}
-.cal2-pill{display:inline-flex;font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:20px;border:1px solid var(--c);color:var(--c)}
-.cal2-dica{font-size:11.5px;color:var(--muted);background:var(--panel-2);border:1px solid var(--line-suave);border-radius:8px;padding:9px 12px;margin-top:14px}
+.cal2-pill{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:8px;background:#fff;border:2px solid var(--c-line);color:var(--c-ink)}.cal2-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c,#17130c);flex:none}
+.cal2-dica{font-size:11.5px;color:var(--c-muted);background:var(--c-bg);border:2px solid var(--c-line);border-radius:8px;padding:9px 12px;margin-top:14px}
 .cal2-dlg{position:fixed;inset:0;background:rgba(23,19,12,.6);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow-y:auto}
-.cal2-box{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c,var(--accent));border-radius:14px;width:100%;max-width:640px;padding:22px}
-.cal2-box h3{margin:10px 0 6px;font-size:19px;line-height:1.25}
-.cal2-tags{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--muted)}
-.cal2-tag{font-weight:800}
-.cal2-res{margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.55}
+.cal2-box{background:var(--c-bg);border:2px solid var(--c-line);border-radius:8px;width:100%;max-width:640px;padding:22px;box-shadow:4px 4px 0 #17130c}
+.cal2-box h3{margin:10px 0 6px;font-size:19px;line-height:1.25;color:var(--c-ink)}
+.cal2-tags{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--c-muted)}
+.cal2-tag{font-weight:800;color:var(--c-ink)}
+.cal2-res{margin:0 0 12px;color:var(--c-muted);font-size:13px;line-height:1.55}
 .cal2-sec{margin:14px 0}
-.cal2-sec small,.cal2-box dt{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted-2)}
-.cal2-sec p{margin:4px 0 0;font-size:13px;line-height:1.55}
-.cal2-sec ul{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.6}
+.cal2-sec small,.cal2-box dt{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--c-faint)}
+.cal2-sec p{margin:4px 0 0;font-size:13px;line-height:1.55;color:var(--c-ink)}
+.cal2-sec ul{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.6;color:var(--c-ink)}
 .cal2-box dl{display:grid;grid-template-columns:110px 1fr;gap:7px 12px;margin:14px 0;font-size:13px}
 .cal2-box dd{margin:0}
 .cal2-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:7px}
-.cal2-gal a{display:flex;flex-direction:column;gap:3px;font-size:10px;color:var(--muted);text-decoration:none}
-.cal2-gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.cal2-gal a{display:flex;flex-direction:column;gap:3px;font-size:10px;color:var(--c-muted);text-decoration:none}
+.cal2-gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:2px solid var(--c-line)}
 .cal2-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:5px;font-size:12.5px}
-.cal2-base{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.cal2-base{margin-top:14px;border:2px solid var(--c-line);border-radius:8px;padding:10px 12px}
 .cal2-base summary{cursor:pointer;font-weight:700;font-size:12.5px}
-.cal2-base div{margin:10px 0;font-size:12.5px;line-height:1.65;color:var(--muted);max-height:300px;overflow:auto}
-.cal2-lst{display:flex;flex-direction:column;gap:6px;font-size:12.5px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;max-height:260px;overflow:auto}
+.cal2-base div{margin:10px 0;font-size:12.5px;line-height:1.65;color:var(--c-muted);max-height:300px;overflow:auto}
+.cal2-lst{display:flex;flex-direction:column;gap:6px;font-size:12.5px;background:var(--c-bg);border:2px solid var(--c-line);border-radius:8px;padding:10px 12px;max-height:260px;overflow:auto}
 .cal2-dias{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}
-.cal2-dia{display:flex !important;flex-direction:row !important;align-items:center;gap:5px !important;font-size:12px !important;text-transform:none !important;letter-spacing:0 !important;font-weight:600 !important;color:var(--ink) !important}
+.cal2-dia{display:flex !important;flex-direction:row !important;align-items:center;gap:5px !important;font-size:12px !important;text-transform:none !important;letter-spacing:0 !important;font-weight:600 !important;color:var(--c-ink) !important}
 .cal2-dia input{width:auto !important}
 .cal2-btns{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:18px;flex-wrap:wrap}
-.cal2-b2{background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 15px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer}
-.cal2-b2.pri{background:var(--accent);border-color:var(--accent);color:#fff}
-.cal2-msg{margin-right:auto;font-size:12px;color:var(--red)}
+.cal2-b2{background:var(--c-bg);color:var(--c-ink);border:2px solid var(--c-line);border-radius:8px;padding:8px 15px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer}
+.cal2-b2.pri{background:var(--c-accent);border-color:var(--c-line);color:var(--c-ink);box-shadow:var(--c-sh-sm)}
+.cal2-msg{margin-right:auto;font-size:12px;color:var(--c-bad)}
 .cal2-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.cal2-g2 label{display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted-2)}
+.cal2-g2 label{display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--c-faint)}
 .cal2-g2 .full{grid-column:1/-1}
-.cal2-g2 input,.cal2-g2 select,.cal2-g2 textarea{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ink);font-family:inherit;font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;width:100%}
+.cal2-g2 input,.cal2-g2 select,.cal2-g2 textarea{background:var(--c-bg);border:2px solid var(--c-line);border-radius:8px;padding:8px 10px;color:var(--c-ink);font-family:inherit;font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;width:100%}
 .cal2-g2 textarea{resize:vertical;line-height:1.5}
-.cal2-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--panel-2);border:1px solid var(--green);color:var(--ink);padding:10px 16px;border-radius:9px;font-size:12.5px;font-weight:600;z-index:120}
-.cal2-toast.erro{border-color:var(--red)}
+.cal2-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--c-bg);border:2px solid var(--c-line);border-radius:8px;padding:10px 16px;font-size:12.5px;font-weight:600;z-index:120;box-shadow:var(--c-sh-sm)}
+.cal2-toast.erro{border-color:var(--c-bad)}
 @media (max-width:900px){.cal2-week{grid-template-columns:1fr}.cal2-cell{min-height:70px}.cal2-g2{grid-template-columns:1fr}.cal2-r{display:none}}
 `;
     document.head.appendChild(s);
