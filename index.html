@@ -182,20 +182,6 @@
     .atencao-linha .acoes{width:100%;}
   }
 
-  /* ---- formato/rede: ícones e cores compartilhados (Calendário + Kanban) ---- */
-  .fmt-icon{width:16px; height:16px; border-radius:4px; display:inline-flex; align-items:center; justify-content:center; flex:none; color:#fff;}
-  .fmt-icon svg{width:10px; height:10px;}
-  .fmt-icon.reel{background:var(--ink);}
-  .fmt-icon.estatico{background:var(--ink);}
-  .fmt-icon.carrossel{background:var(--ink);}
-  .fmt-icon.stories{background:var(--ink);}
-  .rede-dot{width:9px; height:9px; border-radius:50%; flex:none; display:inline-block;}
-  .rede-dot.instagram{background:linear-gradient(135deg, oklch(65% 0.2 350), oklch(60% 0.18 300));}
-  .rede-dot.facebook{background:oklch(58% 0.16 258);}
-  .rede-dot.tiktok{background:oklch(90% 0 0);}
-  .rede-dot.linkedin{background:oklch(52% 0.13 250);}
-  .rede-dot.youtube{background:oklch(58% 0.21 25);}
-
   /* ---- Calendário ---- */
   .cal-toolbar{display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap;}
   .cal-view-toggle{display:flex; gap:2px; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:2px;}
@@ -237,19 +223,6 @@
   .kcard-head{display:flex; align-items:center; gap:6px; margin-bottom:6px;}
   .kcard-title{font-size:12px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0;}
   .kcard-meta{display:flex; align-items:center; gap:8px; font-size:10.5px; color:var(--muted-2);}
-
-  /* ---- Hoje / Minhas tarefas ---- */
-  .hoje-pills{display:flex; gap:8px; width:fit-content; margin-bottom:16px;}
-  .hoje-pills button{border:2px solid var(--line-strong); background:#fff; color:var(--ink); font-size:11.5px; font-weight:700; padding:6px 14px; border-radius:8px; cursor:pointer; font-family:inherit;}
-  .hoje-pills button.active{background:var(--accent); color:#17130c; box-shadow:var(--shadow-sm);}
-  .hoje-item{display:flex; align-items:center; gap:10px; padding:10px 12px; border-bottom:1px solid var(--line);}
-  .hoje-item:last-child{border-bottom:none;}
-  .hoje-item .tt{flex:1; min-width:0; font-size:12.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  .hoje-item .cli{font-size:11px; color:var(--muted-2);}
-  .hoje-item .dt{font-size:11px; color:var(--muted-2); font-family:'IBM Plex Mono',monospace;}
-  .hoje-item.atrasado{background:transparent;}
-  .hoje-item.atrasado .dt{color:var(--red); font-weight:700;}
-  .alert-badge{display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:8px; background:#fff; border:2px solid var(--line-strong); color:var(--ink);}
 
   .fp-bar{display:flex; height:14px; border-radius:99px; overflow:hidden; background:var(--line, rgba(128,128,128,.2));}
   .fp-bar > i{display:block; height:100%;}
@@ -820,98 +793,8 @@
     wrap.innerHTML = `<div class="section"><h2 class="semana-h">Aprovações</h2>${corpo}</div>`;
   }
 
-  // ---------- Rótulos e ícones usados pela aba Hoje (o calendário em si está em calendario.js) ----------
-  const STATUS_LABELS = {
-    backlog: "Backlog", producao: "Produção", revisao_interna: "Revisão interna",
-    ajustes: "Ajustes", aprovacao_cliente: "Aprovação cliente", agendado: "Agendado",
-    feito: "Feito", problema: "Problema",
-    planejado: "Planejado", atrasado: "Atrasado", aguardando_aprovacao: "Aguardando aprovação", aprovado: "Aprovado", finalizado: "Finalizado",
-  };
-  const STATUS_PILL = {
-    backlog: "muted", producao: "ok", revisao_interna: "ok", ajustes: "muted",
-    aprovacao_cliente: "ok", agendado: "ok", feito: "ok", problema: "muted",
-    planejado: "muted", atrasado: "muted", aguardando_aprovacao: "ok", aprovado: "ok", finalizado: "ok",
-  };
-
-  // ---------- Ícones de formato / cores de rede ----------
-  const FMT_ICON = {
-    reel: '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>',
-    estatico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
-    carrossel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="2" y="6" width="14" height="14" rx="2"/><path d="M8 6V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/></svg>',
-    stories: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>',
-  };
-  function fmtIconHtml(formato) {
-    if (!formato || !FMT_ICON[formato]) return "";
-    return `<span class="fmt-icon ${formato}">${FMT_ICON[formato]}</span>`;
-  }
-  function redeDotHtml(rede) {
-    if (!rede) return "";
-    return `<span class="rede-dot ${rede}" title="${rede}"></span>`;
-  }
-
-  // ---------- Hoje / Minhas tarefas ----------
-  let periodoHoje = "hoje";
+  // ---------- Data de hoje (usado pelo Financeiro) ----------
   function hojeIso() { return new Date().toISOString().slice(0, 10); }
-
-  function setPeriodoHoje(p) {
-    periodoHoje = p;
-    document.getElementById("hojeBtnHoje").classList.toggle("active", p === "hoje");
-    document.getElementById("hojeBtnSemana").classList.toggle("active", p === "semana");
-    document.getElementById("hojeBtnMes").classList.toggle("active", p === "mes");
-    renderHoje();
-  }
-
-  function hojeItemHtml(it, atrasado) {
-    return `<div class="hoje-item${atrasado ? ' atrasado' : ''}" onclick="setView('calendario'); Calendario.abrir('${it.id}')">
-      ${redeDotHtml(it.rede)}${fmtIconHtml(it.formato)}
-      <span class="tt">${it.titulo}</span>
-      <span class="cli">${it.cliente}</span>
-      <span class="pill ${STATUS_PILL[it.status] || 'muted'}">${STATUS_LABELS[it.status] || it.status}</span>
-      <span class="dt mono">${it.data}</span>
-    </div>`;
-  }
-
-  function renderHoje() {
-    const wrap = document.getElementById("hojeWrap");
-    const atrasadasWrap = document.getElementById("atrasadasWrap");
-    const calItensCache = Calendario.itens().filter(it => it.data);
-    const hoje = hojeIso();
-    const naoConcluidas = it => it.status !== "finalizado";
-
-    // Atrasadas: data passada e não concluída — aparece sempre, independente do período escolhido
-    const atrasadas = calItensCache.filter(it => it.data < hoje && naoConcluidas(it));
-    if (atrasadas.length) {
-      atrasadasWrap.innerHTML = `<div class="card" style="border-color:var(--bad);">
-        <h2><span class="alert-badge">⚠ ${atrasadas.length} atrasada${atrasadas.length > 1 ? 's' : ''}</span></h2>
-        ${atrasadas.map(it => hojeItemHtml(it, true)).join("")}
-      </div>`;
-    } else {
-      atrasadasWrap.innerHTML = "";
-    }
-
-    // Janela do período selecionado
-    const agora = new Date(); agora.setHours(0, 0, 0, 0);
-    let limiteIni = new Date(agora), limiteFim = new Date(agora);
-    if (periodoHoje === "semana") {
-      limiteIni.setDate(agora.getDate() - agora.getDay());
-      limiteFim.setDate(limiteIni.getDate() + 6);
-    } else if (periodoHoje === "mes") {
-      limiteIni = new Date(agora.getFullYear(), agora.getMonth(), 1);
-      limiteFim = new Date(agora.getFullYear(), agora.getMonth() + 1, 0);
-    }
-    const iniIso = limiteIni.toISOString().slice(0, 10);
-    const fimIso = limiteFim.toISOString().slice(0, 10);
-
-    const doPeriodo = calItensCache
-      .filter(it => it.data >= iniIso && it.data <= fimIso)
-      .sort((a, b) => a.data.localeCompare(b.data));
-
-    if (!doPeriodo.length) {
-      wrap.innerHTML = '<div class="note">Nada agendado nesse período.</div>';
-      return;
-    }
-    wrap.innerHTML = doPeriodo.map(it => hojeItemHtml(it, it.data < hoje && naoConcluidas(it))).join("");
-  }
 
   // ---------- Financeiro ----------
   function diasAteFin(dataIso) {
