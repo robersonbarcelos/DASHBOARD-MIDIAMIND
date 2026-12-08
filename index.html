@@ -165,6 +165,8 @@
   .atencao-linha .tt{font-size:13px; font-weight:700; color:var(--ink);}
   .atencao-linha .tx p{margin:2px 0 0; font-size:12px; color:var(--muted); line-height:1.5;}
   .atencao-linha .acoes{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+  .atencao-linha.clicavel{cursor:pointer;}
+  .atencao-linha.clicavel:hover{transform:translateY(-2px); box-shadow:4px 4px 0 var(--line-strong);}
   .semana-cliente{display:flex; align-items:center; gap:12px; flex-wrap:wrap; width:100%; text-align:left; background:var(--panel); border:2px solid var(--line-strong); border-radius:8px; padding:12px 14px; box-shadow:var(--shadow-sm); cursor:pointer; font:inherit; color:inherit; margin-bottom:10px;}
   .semana-cliente:hover{transform:translateY(-2px); box-shadow:4px 4px 0 var(--line-strong);}
   .semana-cliente .nm{font-size:13.5px; font-weight:800; min-width:150px; color:var(--ink);}
@@ -275,6 +277,7 @@
     <button class="active" data-view="semana" title="Semana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
     <button data-view="mapa" title="Mapa de clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button>
     <button data-view="calendario" title="Calendário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+    <button data-view="aprovacoes" title="Aprovações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 12l3 3 5-6"/></svg></button>
     <button data-view="financeiro" title="Financeiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></button>
     <div class="spacer"></div>
     <a href="/roadmap.html" title="Roadmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg></a>
@@ -293,6 +296,7 @@
       <button class="tabbtn active" data-view="semana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Semana</button>
       <button class="tabbtn" data-view="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>Mapa de clientes</button>
       <button class="tabbtn" data-view="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendário</button>
+      <button class="tabbtn" data-view="aprovacoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 12l3 3 5-6"/></svg>Aprovações</button>
       <button class="tabbtn" data-view="financeiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Financeiro</button>
     </div>
 
@@ -323,6 +327,11 @@
     <!-- ============ CALENDÁRIO (componente compartilhado: calendario.js) ============ -->
     <section class="view" id="view-calendario">
       <div id="calRoot"></div>
+    </section>
+
+    <!-- ============ APROVAÇÕES (Fase 6) ============ -->
+    <section class="view" id="view-aprovacoes">
+      <div id="aprovacoesWrap"><div class="note">Carregando...</div></div>
     </section>
 
     <!-- ============ FINANCEIRO ============ -->
@@ -611,6 +620,7 @@
   }
   function planejarSlotSemana(pid) { if (window.Calendario) Calendario.planejar(pid); }
   function copiarLinkSemana(id) { if (window.Calendario) Calendario.copiarLinkAprovacao(id); }
+  function abrirItemSemana(id) { if (window.Calendario) Calendario.abrir(id); }
 
   function renderSemana() {
     const wrap = document.getElementById("semanaWrap");
@@ -711,6 +721,26 @@
 
     const atencao = [...linhasSlots, ...linhasAprovacao, ...linhasAtraso, ...linhasCobranca];
 
+    /* --- voltou do cliente: itens com decisão do cliente (aprovacao_cards) ---
+       Ajustes/comentário primeiro, depois os totalmente aprovados; dentro de cada
+       grupo, o mais recente primeiro. A seção só aparece quando há algo revisado. */
+    const revisados = Calendario.itens().filter((it) => (it.aprovacaoCards || []).length > 0).map((it) => {
+      const cards = it.aprovacaoCards;
+      const aprovados = cards.filter((x) => x.aprovado).length;
+      const comentarios = cards.filter((x) => (x.comentario || "").trim());
+      return { it, total: cards.length, aprovados, comentarios, temAjuste: aprovados < cards.length || comentarios.length > 0 };
+    }).sort((a, b) => (b.temAjuste - a.temAjuste) || (b.it.data || "").localeCompare(a.it.data || ""));
+    const voltouHtml = revisados.length ? `<div class="section"><h2 class="semana-h">Voltou do cliente</h2>
+      ${revisados.map(({ it, total, aprovados, comentarios, temAjuste }) => {
+        const primeiro = comentarios[0];
+        const prev = primeiro ? `${escapeHtml(primeiro.rotulo || ("Card " + (primeiro.indice + 1)))}: ${escapeHtml(primeiro.comentario.trim())}` : "";
+        const mais = comentarios.length > 1 ? ` +${comentarios.length - 1}` : "";
+        const dataFmt = it.data ? `${it.data.slice(8, 10)}/${it.data.slice(5, 7)}` : "";
+        const texto = [dataFmt, prev ? prev + mais : "", !temAjuste ? "todos os cards aprovados" : ""].filter(Boolean).join(" · ");
+        return `<div class="atencao-linha clicavel" onclick="abrirItemSemana('${it.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')abrirItemSemana('${it.id}')"><span class="dot" style="background:${temAjuste ? "var(--orange)" : "var(--ok)"};"></span><div class="tx"><div class="tt">${escapeHtml(nomeCliente(it.cliente))} · ${escapeHtml(it.titulo)}</div><p>${texto}</p></div><div class="acoes"><span class="cal2-pc ${temAjuste ? "parcial" : "ok"}">${temAjuste ? "Ajustes" : "Aprovado"} <b>${aprovados}/${total}</b></span><button class="meta-btn meta-btn-ghost" onclick="event.stopPropagation();abrirItemSemana('${it.id}')">Ver item</button></div></div>`;
+      }).join("")}
+    </div>` : "";
+
     /* --- faixa da semana --- */
     const faixa = total === 0
       ? `<div class="section"><div class="semana-faixa"><div><h2>${rotuloSemana(seg, dom)}</h2></div><div class="resumo">Nenhum cliente tem meta semanal. Cadastre em Perfil › Entregáveis.</div></div></div>`
@@ -744,7 +774,50 @@
       }).join("")}
     </div>`;
 
-    wrap.innerHTML = faixa + atencaoHtml + clientesHtml;
+    wrap.innerHTML = faixa + atencaoHtml + voltouHtml + clientesHtml;
+  }
+
+  // ---------- Tela Aprovações (Fase 6) ----------
+  // Lista TODOS os itens que têm link de aprovação: os que estão no fluxo
+  // (aguardando, ajustes, aprovados) + os planejados prontos para enviar
+  // (com imagens e texto-base — mesma regra da lista de atenção). Cada linha
+  // mostra cliente, título, data, status com contagem, prévia do comentário
+  // quando houver e o botão de copiar o link. Ordem: ajustes, prontos para
+  // enviar, aguardando, aprovados; dentro de cada grupo, data mais recente.
+  function renderAprovacoes() {
+    const wrap = document.getElementById("aprovacoesWrap");
+    if (!wrap) return;
+    if (!calendarioPronto || !window.Calendario) { wrap.innerHTML = '<div class="note">Carregando...</div>'; return; }
+    // O status normalizado do app não distingue "ajustes" de "planejado"
+    // (LEGADO em calendario.js mapeia ajustes -> planejado), então a
+    // classificação usa os dados da revisão (aprovacaoCards), não o status:
+    // com ajuste/comentário -> "Ajustes"; aprovado por card -> "Aprovado".
+    const linhas = Calendario.itens().filter((it) => {
+      if (it.status === "finalizado") return false; // já publicado, fora da aprovação
+      if ((it.aprovacaoCards || []).length) return true; // já revisado
+      if (["aguardando_aprovacao", "aprovado"].includes(it.status)) return true;
+      return it.status === "planejado" && it.imagens.length > 0 && (it.textoBase || "").trim();
+    }).map((it) => {
+      const cards = it.aprovacaoCards || [];
+      const total = cards.length || it.imagens.length;
+      const aprovados = cards.filter((x) => x.aprovado).length;
+      const comentarios = cards.filter((x) => (x.comentario || "").trim());
+      const temAjuste = cards.some((x) => !x.aprovado || (x.comentario || "").trim());
+      const grupo = temAjuste ? 0 : it.status === "planejado" ? 1 : it.status === "aprovado" ? 3 : 2;
+      const rotulo = temAjuste ? "Ajustes" : it.status === "planejado" ? "Pronto para enviar" : it.status === "aprovado" ? "Aprovado" : "Aguardando";
+      return { it, total, aprovados, comentarios, grupo, rotulo };
+    }).sort((a, b) => (a.grupo - b.grupo) || String(b.it.data || "").localeCompare(String(a.it.data || "")));
+    const corpo = linhas.length ? linhas.map(({ it, total, aprovados, comentarios, grupo, rotulo }) => {
+      const primeiro = comentarios[0];
+      const prev = primeiro ? `${escapeHtml(primeiro.rotulo || ("Card " + (primeiro.indice + 1)))}: ${escapeHtml(primeiro.comentario.trim())}` : "";
+      const mais = comentarios.length > 1 ? ` +${comentarios.length - 1}` : "";
+      const dataFmt = it.data ? `${it.data.slice(8, 10)}/${it.data.slice(5, 7)}` : "";
+      const texto = [dataFmt, prev ? prev + mais : ""].filter(Boolean).join(" · ");
+      // Aprovado sem decisão por card (fluxo antigo, peça inteira): sem contagem.
+      const chip = (it.aprovacaoCards || []).length ? `${rotulo} <b>${aprovados}/${total}</b>` : (it.status === "aprovado" ? "Aprovado" : `${rotulo} <b>0/${total}</b>`);
+      return `<div class="atencao-linha clicavel" onclick="abrirItemSemana('${it.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')abrirItemSemana('${it.id}')"><span class="dot" style="background:${grupo === 3 ? "var(--ok)" : "var(--orange)"};"></span><div class="tx"><div class="tt">${escapeHtml(nomeCliente(it.cliente))} · ${escapeHtml(it.titulo)}</div><p>${texto}</p></div><div class="acoes"><span class="cal2-pc ${grupo === 3 ? "ok" : "parcial"}">${chip}</span><button class="meta-btn meta-btn-ghost" onclick="event.stopPropagation();copiarLinkSemana('${it.id}')">Copiar link</button></div></div>`;
+    }).join("") : '<div class="semana-vazio">Nenhum item em aprovação no momento.</div>';
+    wrap.innerHTML = `<div class="section"><h2 class="semana-h">Aprovações</h2>${corpo}</div>`;
   }
 
   // ---------- Rótulos e ícones usados pela aba Hoje (o calendário em si está em calendario.js) ----------
@@ -1198,7 +1271,7 @@
     carregarFinanceiro();
     Calendario.init({
       root: "calRoot", supabaseUrl: SUPABASE_URL, headers: () => headers(), clienteFixo: null, clientes: CLIENTES_COM_PAINEL,
-      onChange: () => { calendarioPronto = true; carregarMapaClientes(); renderSemana(); },
+      onChange: () => { calendarioPronto = true; carregarMapaClientes(); renderSemana(); renderAprovacoes(); },
     });
   })();
 </script>
