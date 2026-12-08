@@ -63,6 +63,7 @@
   .btn-todos:hover{opacity:.9;}
   .card-item{background:#fff; border:2px solid var(--line-strong); border-radius:8px; padding:14px; margin-bottom:14px; box-shadow:var(--shadow);}
   .card-item.aprovado{border-color:var(--green);}
+  .card-item.ajuste{border-color:var(--orange);}
   .card-item img{width:100%; border-radius:8px; display:block; margin-bottom:10px; border:2px solid var(--line-strong);}
   .img-falha{display:none; font-size:12px; color:var(--muted); background:var(--panel-2); border:1px dashed var(--line-strong); border-radius:8px; padding:16px 12px; text-align:center; margin-bottom:10px;}
   .card-rotulo{font-size:13px; font-weight:800; margin-bottom:4px;}
@@ -70,7 +71,13 @@
   .btn-card{background:#fff; color:var(--ink); padding:10px 14px; font-size:13px;}
   .btn-card:hover{background:var(--panel-2);}
   .btn-card.aprovado{background:var(--green); color:#fff;}
+  .btn-row-cards{display:flex; gap:8px;}
+  .btn-row-cards .btn-card, .btn-row-cards .btn-ajuste-card{flex:1;}
+  .btn-ajuste-card{background:#fff; color:var(--ink); padding:10px 14px; font-size:13px;}
+  .btn-ajuste-card:hover{background:var(--panel-2);}
+  .btn-ajuste-card.ativo{background:var(--orange); color:#fff;}
   .mini-comentario{display:block; margin-top:10px; font-size:13px;}
+  .mini-comentario.pedir-ajuste{border-color:var(--orange);}
   .btn-enviar{background:var(--accent); color:var(--accent-ink); margin-top:6px; box-shadow:var(--shadow-sm);}
   .btn-enviar:hover{opacity:.9;}
   .legenda-box{background:#fff; border:2px solid var(--line-strong); border-radius:8px; padding:12px; font-size:13px; color:var(--muted);}
@@ -221,12 +228,16 @@
     const imagens = (Array.isArray(item.imagens) ? item.imagens : []).map((x) => typeof x === "string" ? x : (x && x.src) || "").filter(Boolean);
     const pontos = Array.isArray(item.pontos) ? item.pontos : [];
 
-    // Pré-preenche com as decisões já salvas (reavaliação).
+    // Pré-preenche com as decisões já salvas (reavaliação). `ajuste` é
+    // estado só de tela: card não aprovado COM comentário salvo volta
+    // marcado como "ajuste pedido".
     decisoes = imagens.map((url, i) => {
       const salvo = (Array.isArray(item.aprovacao_cards) ? item.aprovacao_cards : []).find((c) => c && c.indice === i);
+      const comentario = (salvo && typeof salvo.comentario === "string") ? salvo.comentario : "";
       return {
         aprovado: !!(salvo && salvo.aprovado),
-        comentario: (salvo && typeof salvo.comentario === "string") ? salvo.comentario : "",
+        comentario,
+        ajuste: !!(salvo && !salvo.aprovado && comentario.trim()),
       };
     });
 
@@ -237,13 +248,16 @@
       const textoSlide = (p >= 0 && pontos[p]) ? `<div class="card-texto">${quebras(pontos[p])}</div>` : "";
       const d = decisoes[i];
       return `
-        <div class="card-item${d.aprovado ? " aprovado" : ""}" id="card-${i}">
+        <div class="card-item${d.aprovado ? " aprovado" : ""}${d.ajuste ? " ajuste" : ""}" id="card-${i}">
           <img src="${esc(url)}" alt="${esc(rotulo)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
           <div class="img-falha">Imagem indisponível no momento.</div>
           <div class="card-rotulo">${esc(rotulo)}</div>
           ${textoSlide}
-          <button type="button" class="btn-card${d.aprovado ? " aprovado" : ""}" id="btn-card-${i}" onclick="alternarCard(${i})">${d.aprovado ? "Aprovado ✓" : "Aprovar este card"}</button>
-          <textarea class="mini-comentario" id="comentario-${i}" rows="2" placeholder="O que mudar neste card?">${esc(d.comentario)}</textarea>
+          <div class="btn-row-cards">
+            <button type="button" class="btn-card${d.aprovado ? " aprovado" : ""}" id="btn-card-${i}" onclick="aprovarCard(${i})">${d.aprovado ? "Aprovado ✓" : "Aprovar"}</button>
+            <button type="button" class="btn-ajuste-card${d.ajuste ? " ativo" : ""}" id="btn-ajuste-${i}" onclick="pedirAjuste(${i})">${d.ajuste ? "Ajuste pedido ✎" : "Pedir ajuste"}</button>
+          </div>
+          <textarea class="mini-comentario${d.ajuste ? " pedir-ajuste" : ""}" id="comentario-${i}" rows="2" placeholder="${d.ajuste ? "Motivo do ajuste — o que mudar neste card?" : "O que mudar neste card?"}">${esc(d.comentario)}</textarea>
         </div>
       `;
     }).join("");
@@ -290,28 +304,59 @@
     el.textContent = aprovados + "/" + total + " cards aprovados";
   }
 
-  function alternarCard(i) {
-    decisoes[i].aprovado = !decisoes[i].aprovado;
+  // "Aprovar" marca o card como aprovado e limpa o pedido de ajuste.
+  function aprovarCard(i) {
+    decisoes[i].aprovado = true;
+    decisoes[i].ajuste = false;
+    pintarCard(i);
+    atualizarContador();
+  }
+
+  // "Pedir ajuste" marca o card como não aprovado e deixa a caixa de
+  // comentário como o motivo do ajuste (o envio grava aprovado false +
+  // comentário — o modelo de dados não muda).
+  function pedirAjuste(i) {
+    decisoes[i].aprovado = false;
+    decisoes[i].ajuste = true;
+    pintarCard(i);
+    atualizarContador();
+    const box = document.getElementById("comentario-" + i);
+    if (box) {
+      box.classList.add("pedir-ajuste");
+      box.placeholder = "Motivo do ajuste — o que mudar neste card?";
+      box.focus();
+    }
+  }
+
+  function pintarCard(i) {
+    const d = decisoes[i];
     const cardEl = document.getElementById("card-" + i);
     const btnEl = document.getElementById("btn-card-" + i);
-    if (cardEl) cardEl.classList.toggle("aprovado", decisoes[i].aprovado);
-    if (btnEl) {
-      btnEl.classList.toggle("aprovado", decisoes[i].aprovado);
-      btnEl.textContent = decisoes[i].aprovado ? "Aprovado ✓" : "Aprovar este card";
+    const btnAj = document.getElementById("btn-ajuste-" + i);
+    const box = document.getElementById("comentario-" + i);
+    if (cardEl) {
+      cardEl.classList.toggle("aprovado", d.aprovado);
+      cardEl.classList.toggle("ajuste", d.ajuste);
     }
-    atualizarContador();
+    if (btnEl) {
+      btnEl.classList.toggle("aprovado", d.aprovado);
+      btnEl.textContent = d.aprovado ? "Aprovado ✓" : "Aprovar";
+    }
+    if (btnAj) {
+      btnAj.classList.toggle("ativo", d.ajuste);
+      btnAj.textContent = d.ajuste ? "Ajuste pedido ✎" : "Pedir ajuste";
+    }
+    if (box && !d.ajuste) {
+      box.classList.remove("pedir-ajuste");
+      box.placeholder = "O que mudar neste card?";
+    }
   }
 
   function aprovarTodos() {
     decisoes.forEach((d, i) => {
       d.aprovado = true;
-      const cardEl = document.getElementById("card-" + i);
-      const btnEl = document.getElementById("btn-card-" + i);
-      if (cardEl) cardEl.classList.add("aprovado");
-      if (btnEl) {
-        btnEl.classList.add("aprovado");
-        btnEl.textContent = "Aprovado ✓";
-      }
+      d.ajuste = false;
+      pintarCard(i);
     });
     atualizarContador();
   }

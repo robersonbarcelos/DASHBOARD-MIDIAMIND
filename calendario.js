@@ -334,20 +334,29 @@
   }
   const badgeArea = (i) => { const a = areaInfo(areaDe(i)), c = categoriaNome(i); return `<span class="cal2-badge cal2-b-area" title="${esc(a.nome)}">${esc(areaDe(i) === "geral" ? "Tarefa" : a.nome.split(" ")[0])}${c ? " · " + esc(c) : ""}</span>`; };
 
+  /* revisão do cliente: chip "aprovados/total" no card (só quando há decisões) */
+  const chipRevisao = (i) => {
+    const cs = i.aprovacaoCards || [];
+    if (!cs.length) return "";
+    const ap = cs.filter((x) => x.aprovado).length;
+    const ok = ap >= cs.length;
+    return `<span class="cal2-rev-chip ${ok ? "ok" : "ajuste"}" title="Revisão do cliente: ${ap}/${cs.length} cards aprovados${ok ? "" : " — há ajustes"}">✓ ${ap}/${cs.length}</span>`;
+  };
+
   function cartao(i, modo) {
     const st = statusInfo(i.status);
     const feito = i.status === "finalizado";
     const cli = multiCliente() ? `<span class="cal2-cli" title="${esc(clienteInfo(i.cliente).nome)}">${esc(iniciais(clienteInfo(i.cliente).nome))}</span>` : "";
     if (areaDe(i) !== "social") {
       return `<div class="cal2-post cal2-task${feito ? " feito" : ""}${i.status === "atrasado" ? " prob" : ""}" draggable="true" data-id="${i.id}" title="${esc(i.titulo)} · ${esc(st.nome)}">
-        <small><span class="cal2-chk${feito ? " on" : ""}" data-chk="${i.id}" title="${feito ? "Reabrir" : "Marcar como feito"}">${feito ? "✓" : ""}</span>${badgeArea(i)}${cli}</small>
+        <small><span class="cal2-chk${feito ? " on" : ""}" data-chk="${i.id}" title="${feito ? "Reabrir" : "Marcar como feito"}">${feito ? "✓" : ""}</span>${badgeArea(i)}${chipRevisao(i)}${cli}</small>
         <span class="cal2-t"><b>${esc(i.titulo)}</b>${modo === "compacto" ? "" : (i.resumo ? `<span class="cal2-r">${esc(i.resumo)}</span>` : "")}</span></div>`;
     }
     const flags = (i.linkOriginal ? '<span class="cal2-ic" title="Refação de post existente">↻</span>' : "") + (i.linkRef ? '<span class="cal2-ic" title="Tem link de referência">↗</span>' : "");
     const linhaTag = i.linha ? `<span class="cal2-ln">${esc(codigoLinha(i.linha))}</span>` : "";
     const extra = modo === "compacto" ? "" : (i.resumo ? `<span class="cal2-r">${esc(i.resumo)}</span>` : "");
     return `<div class="cal2-post${i.status === "atrasado" ? " prob" : ""}" draggable="true" data-id="${i.id}" title="${esc(i.titulo)} · ${esc(st.nome)}">
-      <small>${i.formato && ehFormatoSocial(i.formato) ? badgeFormato(i.formato) : badgeArea(i)}${linhaTag}<span class="cal2-sg" style="--c:${STATUS_COR[i.status]}" title="${esc(st.nome)}">${SIGLA[i.status] || ""}</span>${flags}${cli}</small>
+      <small>${i.formato && ehFormatoSocial(i.formato) ? badgeFormato(i.formato) : badgeArea(i)}${linhaTag}<span class="cal2-sg" style="--c:${STATUS_COR[i.status]}" title="${esc(st.nome)}">${SIGLA[i.status] || ""}</span>${chipRevisao(i)}${flags}${cli}</small>
       <span class="cal2-t"><b>${esc(i.titulo)}</b>${extra}</span></div>`;
   }
 
@@ -604,21 +613,32 @@
     const st = statusInfo(i.status), cli = clienteInfo(i.cliente), ar = areaInfo(areaDe(i));
     const dt = i.data ? parse(i.data).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "Sem data";
     const linkAprov = ["planejado", "producao", "revisao_interna", "ajustes", "aguardando_aprovacao", "aprovacao_cliente", "atrasado"].includes(i.status) ? `<button class="cal2-b2" data-x="aprov">🔗 Copiar link de aprovação</button>` : "";
+    /* revisão do cliente por card: aprovado (verde) ou com comentário (texto visível) */
+    const cardsRev = i.aprovacaoCards || [];
+    const aprovadosRev = cardsRev.filter((x) => x.aprovado).length;
+    const revisaoHtml = cardsRev.length ? `<div class="cal2-sec"><small>Revisão do cliente · ${aprovadosRev}/${cardsRev.length} aprovados</small><ul class="cal2-rev">${cardsRev.map((c) => {
+      const rot = esc(c.rotulo || ("Card " + (c.indice + 1)));
+      if (c.aprovado) return `<li class="ok"><span class="cal2-rev-ico">✓</span><b>${rot}</b><span class="cm">aprovado</span></li>`;
+      const cm = (c.comentario || "").trim();
+      return `<li class="ajuste"><span class="cal2-rev-ico">✎</span><b>${rot}</b><span>Ajuste pedido${cm ? ": " + esc(cm) : ""}</span></li>`;
+    }).join("")}</ul></div>` : "";
     const box = dlg(`<div class="cal2-box">
       <div class="cal2-tags"><span class="cal2-cli">${esc(iniciais(cli.nome))}</span><span>${esc(cli.nome)}</span><span class="cal2-tag">${esc(ar.nome)}${categoriaNome(i) ? " · " + esc(categoriaNome(i)) : ""}</span>${i.linha ? `<span class="cal2-tag">${esc(i.linha)}</span>` : ""}${i.formato && ehFormatoSocial(i.formato) ? badgeFormato(i.formato) : ""}<span class="cal2-pill" style="--c:${STATUS_COR[i.status]}">${esc(st.nome)}</span></div>
       <h3>${esc(i.titulo)}</h3>
       ${i.resumo ? `<p class="cal2-res">${esc(i.resumo)}</p>` : ""}
+      ${revisaoHtml}
       ${i.objetivo ? `<div class="cal2-sec"><small>Objetivo</small><p>${esc(i.objetivo)}</p></div>` : ""}
       ${i.pontos.length ? `<div class="cal2-sec"><small>Pontos-chave</small><ul>${i.pontos.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
       <dl><dt>Data</dt><dd>${esc(dt)}</dd><dt>Canal</dt><dd>${esc(REDE_NOME[i.rede] || "—")}</dd><dt>Tipo</dt><dd>${esc((TIPOS.find((t) => t.id === i.tipo) || {}).nome || i.tipo)}</dd>${i.responsavel ? `<dt>Responsável</dt><dd>${esc(i.responsavel)}</dd>` : ""}${i.origemId && i.origemId.startsWith("rotina:") ? "<dt>Origem</dt><dd>Gerada por uma rotina</dd>" : ""}${i.nota ? `<dt>Nota</dt><dd>${esc(i.nota)}</dd>` : ""}</dl>
       ${i.imagens.length ? `<div class="cal2-sec"><small>Imagens de referência (${i.imagens.length})</small><div class="cal2-gal">${i.imagens.map((x, n) => `<a href="${esc(x.src)}" target="_blank" rel="noopener" title="${esc(x.leg || "")}"><img src="${esc(x.src)}" alt="${esc(x.leg || "")}" loading="lazy"><span>${n + 1}${x.leg ? " · " + esc(x.leg) : ""}</span></a>`).join("")}</div></div>` : ""}
       ${i.linkOriginal || i.linkRef ? `<div class="cal2-sec"><small>Links</small><div class="cal2-links">${i.linkOriginal ? `<a href="${esc(i.linkOriginal)}" target="_blank" rel="noopener">Abrir post original ↗</a>` : ""}${i.linkRef ? `<a href="${esc(i.linkRef)}" target="_blank" rel="noopener">Link de referência ↗</a>` : ""}</div></div>` : ""}
       ${i.textoBase ? `<details class="cal2-base"><summary>Texto-base</summary><div>${esc(i.textoBase).replace(/\n/g, "<br>")}</div><button class="cal2-b2" data-x="copiar">Copiar texto</button></details>` : ""}
-      <div class="cal2-btns">${linkAprov}<button class="cal2-b2" data-x="editar">Editar</button><button class="cal2-b2 pri" data-x="fechar">Fechar</button></div></div>`);
+      <div class="cal2-btns">${linkAprov}<button class="cal2-b2" data-x="editar">Editar</button><button class="cal2-b2 perigo" data-x="excluir">Excluir</button><button class="cal2-b2 pri" data-x="fechar">Fechar</button></div></div>`);
     box.addEventListener("click", (e) => {
       const x = e.target.closest("[data-x]"); if (!x) return;
       if (x.dataset.x === "fechar") box.remove();
       else if (x.dataset.x === "editar") editar(i.id);
+      else if (x.dataset.x === "excluir") confirmarExcluir(i.id);
       else if (x.dataset.x === "copiar") { navigator.clipboard.writeText(i.textoBase).then(() => toast("Texto copiado"), () => toast("Não consegui copiar", true)); }
       else if (x.dataset.x === "aprov") {
         x.disabled = true;
@@ -635,6 +655,31 @@
           }
           if (x.isConnected) x.disabled = false;
         })();
+      }
+    });
+  }
+
+  // Confirmação de exclusão (Fase 6): a confirmação abre por cima do
+  // detalhe sem fechá-lo — cancelar volta ao detalhe; confirmar exclui
+  // do Supabase, fecha tudo e recarrega a lista. Nada é excluído sem
+  // a confirmação explícita.
+  function confirmarExcluir(id) {
+    const i = S.itens.find((x) => String(x.id) === String(id)); if (!i) return;
+    const overlay = document.createElement("div"); overlay.className = "cal2-dlg";
+    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+    overlay.innerHTML = `<div class="cal2-box"><h3>Excluir este item?</h3><p class="cal2-res">“${esc(i.titulo)}” será removido do calendário. Esta ação não pode ser desfeita.</p><div class="cal2-btns"><button class="cal2-b2" data-x="cancelar">Cancelar</button><button class="cal2-b2 preto" data-x="confirmar">Excluir definitivamente</button></div></div>`;
+    document.body.appendChild(overlay);
+    overlay.addEventListener("click", async (e) => {
+      const x = e.target.closest("[data-x]"); if (!x) return;
+      if (x.dataset.x === "cancelar") { overlay.remove(); return; }
+      if (x.dataset.x === "confirmar") {
+        x.disabled = true;
+        try {
+          const r = await fetch(`${S.opts.supabaseUrl}/rest/v1/itens_trabalho?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", headers: S.opts.headers() });
+          if (!r.ok) throw new Error(await r.text());
+          overlay.remove(); fecharDlg(); toast("Item excluído");
+          await carregar(true);
+        } catch (err) { toast("Não consegui excluir: " + String(err.message || err).slice(0, 90), true); x.disabled = false; }
       }
     });
   }
@@ -853,6 +898,15 @@
 .cal2-sec small,.cal2-box dt{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--c-faint)}
 .cal2-sec p{margin:4px 0 0;font-size:13px;line-height:1.55;color:var(--c-ink)}
 .cal2-sec ul{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.6;color:var(--c-ink)}
+.cal2-rev{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cal2-rev li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13px;line-height:1.5;color:var(--c-ink);padding:7px 10px;border:2px solid var(--c-line);border-radius:8px;background:#fff}
+.cal2-rev li .cal2-rev-ico{font-weight:800;flex:none}
+.cal2-rev li.ok .cal2-rev-ico{color:var(--c-ok)}
+.cal2-rev li.ajuste .cal2-rev-ico{color:var(--c-warn)}
+.cal2-rev li .cm{color:var(--c-muted)}
+.cal2-rev-chip{display:inline-flex;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:8px;background:#fff;border:2px solid var(--c-line);color:var(--c-ink);flex:none}
+.cal2-rev-chip.ok{color:var(--c-ok)}
+.cal2-rev-chip.ajuste{color:var(--c-warn)}
 .cal2-box dl{display:grid;grid-template-columns:110px 1fr;gap:7px 12px;margin:14px 0;font-size:13px}
 .cal2-box dd{margin:0}
 .cal2-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:7px}
@@ -869,6 +923,8 @@
 .cal2-btns{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:18px;flex-wrap:wrap}
 .cal2-b2{background:var(--c-bg);color:var(--c-ink);border:2px solid var(--c-line);border-radius:8px;padding:8px 15px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer}
 .cal2-b2.pri{background:var(--c-accent);border-color:var(--c-line);color:var(--c-ink);box-shadow:var(--c-sh-sm)}
+.cal2-b2.perigo{color:var(--c-bad)}
+.cal2-b2.preto{background:var(--c-ink);border-color:var(--c-ink);color:#fff;box-shadow:var(--c-sh-sm)}
 .cal2-msg{margin-right:auto;font-size:12px;color:var(--c-bad)}
 .cal2-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cal2-g2 label{display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--c-faint)}
