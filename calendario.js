@@ -124,7 +124,7 @@
     return {
       id: r.id, cliente: r.cliente, tipo: r.tipo || "post", titulo: r.titulo || "", resumo: r.descricao || "", objetivo: r.objetivo || "",
       pontos: Array.isArray(r.pontos) ? r.pontos : [], nota: r.nota || "", linkRef: r.link_ref || "", linkOriginal: r.link_original || "",
-      textoBase: r.texto_base || "", imagens: Array.isArray(r.imagens) ? r.imagens.map((x) => typeof x === "string" ? { src: x } : x) : [], formato: r.formato || "", rede: r.rede || "",
+      textoBase: r.texto_base || "", imagens: Array.isArray(r.imagens) ? r.imagens.map((x) => typeof x === "string" ? { src: x } : x) : [], aprovacaoCards: Array.isArray(r.aprovacao_cards) ? r.aprovacao_cards : [], formato: r.formato || "", rede: r.rede || "",
       area: r.area || "", linha: r.linha || "", status: stEf(r.status, r.data), st0: stBase(r.status), data: r.data || "", responsavel: r.responsavel || "",
       prioridade: r.prioridade || "media", origemId: r.origem_id || "",
     };
@@ -900,6 +900,41 @@
     cobertura(cliente, de, ate) {
       const ant = S.f.cliente, antFixo = S.opts.clienteFixo;
       S.opts.clienteFixo = antFixo || cliente; const r = gerarSlots(de, ate); S.opts.clienteFixo = antFixo; S.f.cliente = ant; return r;
+    },
+    /* para a Semana: abre o calendário de um cliente já na semana, com o planejado ligado
+       (view "lista" mostra os itens atrasados; "semana"/"mes" mostram os fantasmas) */
+    irParaCliente(slug, view) {
+      S.f.cliente = slug || ""; S.f.view = view || "semana";
+      if (S.f.view === "semana" || S.f.view === "mes") S.f.plan = "sobrepor";
+      S.ref = new Date(); salvarFiltros(); render();
+    },
+    /* para a Semana: abre o diálogo de planejamento de um espaço em aberto (pelo pid do slot) */
+    planejar(pid) {
+      let s = (S.slots || []).find((x) => x.pid === pid);
+      if (!s) {
+        const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+        const a = segunda(hoje), b = somaDias(a, 6);
+        const cliSalvo = S.f.cliente; S.f.cliente = ""; /* o slot pode ser de outro cliente filtrado fora */
+        const r = gerarSlots(a, b);
+        S.f.cliente = cliSalvo;
+        s = r.find((x) => x.pid === pid);
+      }
+      if (s) planejarSlot(s);
+    },
+    /* para a Semana: gera o link de aprovação de um item e copia (mesmo fluxo do diálogo do item) */
+    copiarLinkAprovacao(id) {
+      return (async () => {
+        try {
+          const h = S.opts.headers();
+          const r = await fetch("/api/gerar-link-aprovacao", { method: "POST", headers: Object.assign({}, h, { "Content-Type": "application/json" }), body: JSON.stringify({ id }) });
+          const d = await r.json();
+          if (!r.ok || !d.ok) throw new Error(d.error || "Falha ao gerar o link");
+          await navigator.clipboard.writeText(d.url);
+          toast("Link copiado (válido por 7 dias). Mande para o cliente.");
+        } catch (err) {
+          toast("Não consegui gerar o link: " + String(err.message || err).slice(0, 90), true);
+        }
+      })();
     },
     AREAS, FORMATOS, areaDe, areaInfo, categoriasDaArea, statusDe: stEf, rotuloEntregavel,
   };
