@@ -8,21 +8,48 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
   :root{
-    color-scheme: dark;
-    --bg: oklch(17% 0.02 265);
-    --panel: oklch(21% 0.022 265);
-    --panel-2: oklch(24% 0.024 265);
-    --line: oklch(30% 0.02 265);
-    --ink: oklch(93% 0.01 265);
-    --muted: oklch(65% 0.02 265);
-    --muted-2: oklch(52% 0.02 265);
-
-    --blue: oklch(62% 0.17 258);
-    --green: oklch(68% 0.15 155);
-    --purple: oklch(60% 0.17 300);
-    --orange: oklch(72% 0.15 65);
-    --red: oklch(62% 0.19 25);
+    color-scheme: light;
+    /* Base — mesmos tokens da Central (Versão A, creme + laranja, GitTrend) */
+    --bg: #faf2e2;
+    --bg-head: #ffffff;
+    --panel: #ffffff;
+    --panel-2: #fffaf0;
+    --line: #e9ddc6;
+    --line-strong: #17130c;
+    --line-suave: rgba(23,19,12,.10);
+    --ink: #17130c;
+    --muted: #6f675a;
+    --muted-2: #a29885;
+    --blue: #17130c;           /* azul removido: links usam tinta */
+    --green: #1c7c43;
+    --purple: oklch(60% 0.17 300); /* mantido SÓ como cor de formato (carrossel); não é cor de ação */
+    --orange: #b45f06;         /* parcial / aguardando */
+    --red: #cf2e1f;
+    /* Acento e estados (Versão A) */
+    --accent: #ff5c00;
+    --accent-ink: #ffffff;
+    --accent-soft: #ffe9d6;
+    --sel-bg: #17130c;
+    --sel-ink: #ffffff;
+    --ok: #1c7c43; --ok-soft: #e2f2e6;
+    --warn: #b45f06; --warn-soft: #fdeed3;
+    --bad: #cf2e1f; --bad-soft: #fbe7e3;
+    --ghost-bg: #ffffff; --ghost-line: #17130c;
+    --shadow: 3px 3px 0 #17130c; --shadow-sm: 2px 2px 0 #17130c;
+    --selo: #ff5c00; --selo-ink: #ffffff;
+    --focus: #ff5c00;
     --ig1: oklch(58% 0.20 20); --ig2: oklch(58% 0.19 345); --ig3: oklch(65% 0.16 55);
+    /* Aliases semânticos --midia-* (proposta §6.2) */
+    --midia-lousa: var(--bg);
+    --midia-painel: var(--panel);
+    --midia-painel-alto: var(--panel-2);
+    --midia-risco: var(--line);
+    --midia-tinta: var(--ink);
+    --midia-falta: var(--red);
+    --midia-coberto: var(--green);
+    --midia-parcial: var(--orange);
+    --midia-contrato: var(--ink);
+    --midia-acao: var(--accent);
   }
   *{box-sizing:border-box;}
   body{
@@ -36,13 +63,13 @@
   .shell{display:grid; grid-template-columns:64px 1fr; min-height:100vh;}
   @media (max-width:760px){ .shell{grid-template-columns:1fr;} }
 
-  .rail{background:var(--panel); border-right:1px solid var(--line); display:flex; flex-direction:column; align-items:center; gap:4px; padding:14px 0; position:sticky; top:0; height:100vh;}
-  @media (max-width:760px){ .rail{position:fixed; bottom:0; left:0; right:0; top:auto; height:auto; flex-direction:row; justify-content:space-around; padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px)); z-index:10; border-right:none; border-top:1px solid var(--line);} }
-  .rail .logo{width:32px; height:32px; border-radius:9px; background:var(--purple); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12.5px; margin-bottom:12px;}
+  .rail{background:var(--panel); border-right:1px solid var(--line-strong); display:flex; flex-direction:column; align-items:center; gap:4px; padding:14px 0; position:sticky; top:0; height:100vh;}
+  @media (max-width:760px){ .rail{position:fixed; bottom:0; left:0; right:0; top:auto; height:auto; flex-direction:row; justify-content:space-around; padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px)); z-index:10; border-right:none; border-top:1px solid var(--line-strong);} }
+  .rail .logo{width:32px; height:32px; border-radius:8px; background:var(--accent); color:#fff; border:2px solid var(--line-strong); box-shadow:var(--shadow-sm); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12.5px; margin-bottom:12px;}
   @media (max-width:760px){ .rail .logo{display:none;} }
   .rail button, .rail a{width:40px; height:40px; border-radius:9px; border:none; background:transparent; color:var(--muted); cursor:pointer; display:flex; align-items:center; justify-content:center; position:relative; text-decoration:none;}
   .rail button svg, .rail a svg{width:19px; height:19px;}
-  .rail button.active, .rail a.active{background:var(--panel-2); color:var(--ink);}
+  .rail button.active, .rail a.active{background:#fff; color:var(--ink); border:2px solid var(--line-strong);}
   .rail a:hover{color:var(--ink);}
   .rail .spacer{flex:1;}
   @media (max-width:760px){ .rail .spacer{display:none;} }
@@ -52,10 +79,10 @@
 
   .topline{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; flex-wrap:wrap;}
   .who{display:flex; align-items:center; gap:12px;}
-  .who .badge{width:36px; height:36px; border-radius:9px; background:linear-gradient(135deg,var(--orange),oklch(62% 0.16 55)); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:oklch(20% 0.02 65);}
+  .who .badge{width:36px; height:36px; border-radius:8px; background:var(--accent); border:2px solid var(--line-strong); box-shadow:var(--shadow-sm); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:#fff;}
   .who h1{font-size:16px; font-weight:700; margin:0;}
   .who p{margin:1px 0 0; font-size:12px; color:var(--muted);}
-  .updated{font-size:11px; color:var(--muted); background:var(--panel); border:1px solid var(--line); padding:5px 10px; border-radius:8px;}
+  .updated{font-size:11px; color:var(--muted); background:var(--panel); border:2px solid var(--line-strong); padding:5px 10px; border-radius:8px;}
 
   .tabs{display:flex; gap:2px; border-bottom:1px solid var(--line); margin-bottom:20px; overflow-x:auto; scrollbar-width:thin;}
   .tabs::-webkit-scrollbar{height:5px;}
@@ -68,8 +95,8 @@
   ::-webkit-scrollbar-button{display:none; width:0; height:0;}
   .tabbtn{display:flex; align-items:center; gap:6px; padding:9px 13px; font:inherit; font-weight:600; font-size:12.5px; border:none; background:none; color:var(--muted); cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; margin-bottom:-1px;}
   .tabbtn svg{width:14px; height:14px;}
-  .tabbtn.active{color:var(--ink); border-bottom-color:var(--blue);}
-  .tabbtn .soon{font-size:9px; font-weight:700; background:var(--panel-2); color:var(--muted-2); padding:1px 5px; border-radius:5px; margin-left:2px;}
+  .tabbtn.active{color:var(--ink); border-bottom-color:var(--accent);}
+  .tabbtn .soon{font-size:9px; font-weight:700; background:#fff; color:var(--muted-2); padding:1px 5px; border:1px solid var(--line-strong); border-radius:5px; margin-left:2px;}
 
   .view{display:none;} .view.active{display:block;}
 
@@ -81,39 +108,47 @@
   @media (max-width:1000px){ .g5{grid-template-columns:repeat(3,1fr);} .g4{grid-template-columns:repeat(2,1fr);} .g3{grid-template-columns:repeat(2,1fr);} }
   @media (max-width:560px){ .g5,.g4,.g3,.g2{grid-template-columns:1fr;} }
 
-  .card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px;}
-  .card h2{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:0 0 14px; display:flex; align-items:center; gap:6px;}
-  .card h2 .accent{color:var(--blue);}
+  .card{background:var(--panel); border:2px solid var(--line-strong); border-radius:8px; padding:16px; box-shadow:var(--shadow);}
+  .card h2{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--ink); margin:0 0 14px; display:flex; align-items:center; gap:6px;}
+  .card h2 .accent{color:var(--accent);}
 
   .kpi .l{font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.04em;}
   .kpi .v{font-size:22px; font-weight:800; margin-top:6px;}
   .kpi .d{font-size:11px; margin-top:4px;}
   .up{color:var(--green); font-weight:700;} .down{color:var(--red); font-weight:700;}
 
-  .pill{display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:20px;}
-  .pill.ok{background:oklch(30% 0.06 155); color:var(--green);}
-  .pill.info{background:oklch(28% 0.04 258); color:var(--blue);}
-  .pill.muted{background:var(--panel-2); color:var(--muted);}
+  .pill{display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:8px; background:#fff; border:2px solid var(--line-strong); color:var(--ink);}
+  .pill.ok::before{content:""; width:7px; height:7px; border-radius:50%; background:var(--ok); flex:none;}
+  .pill.ok{background:#fff; color:var(--ink);}
+  .pill.info{background:#fff; color:var(--ink);}
+  .pill.muted{background:#fff; color:var(--muted);}
 
   .section{margin-bottom:22px;}
-  .note{font-size:11.5px; color:var(--muted); background:var(--panel-2); border:1px dashed var(--line); border-radius:8px; padding:9px 12px; margin-top:12px;}
+
+  /* Faixa "Esta semana" (Fase 4) — mesmos chips da Central, só deste cliente */
+  .faixa-semana{background:var(--panel); border:2px solid var(--line-strong); border-radius:8px; padding:12px 16px; box-shadow:var(--shadow); display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
+  .faixa-semana-t{font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--ink);}
+  .faixa-semana-chips{display:flex; gap:8px; flex-wrap:wrap; flex:1; min-width:200px;}
+  .faixa-semana-sit{font-size:12px; font-weight:700; color:var(--muted);}
+  .faixa-semana-txt{font-size:12.5px; color:var(--muted); flex:1; min-width:200px;}
+  .note{font-size:11.5px; color:var(--muted); background:#fff; border:2px solid var(--line-strong); border-radius:8px; padding:9px 12px; margin-top:12px;}
 
   .meta-field{margin-bottom:12px;}
   .meta-label{display:block; font-size:10.5px; font-weight:700; color:var(--muted-2); margin-bottom:5px; text-transform:uppercase; letter-spacing:.03em;}
-  .meta-input{width:100%; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:9px 11px; color:var(--ink); font-family:inherit; font-size:13px;}
-  .meta-input:focus{outline:none; border-color:var(--purple);}
+  .meta-input{width:100%; background:#fff; border:2px solid var(--line-strong); border-radius:8px; padding:9px 11px; color:var(--ink); font-family:inherit; font-size:13px;}
+  .meta-input:focus{outline:none; border-color:var(--line-strong);}
   .meta-btn{font-family:inherit; font-size:13px; font-weight:700; border-radius:8px; padding:9px 18px; cursor:pointer; border:none;}
-  .meta-btn-primary{background:var(--purple); color:#fff;}
+  .meta-btn-primary{background:var(--accent); color:#17130c; border:2px solid var(--line-strong); box-shadow:var(--shadow-sm);}
   .meta-btn-primary:hover{opacity:.9;}
-  .meta-btn-ghost{background:var(--panel-2); color:var(--ink); border:1px solid var(--line);}
+  .meta-btn-ghost{background:#fff; color:var(--ink); border:2px solid var(--line-strong);}
   .meta-btn-ghost:hover{border-color:var(--muted);}
 
-  .fmt-icon{width:16px; height:16px; border-radius:4px; display:inline-flex; align-items:center; justify-content:center; flex:none; color:#fff;}
+  .fmt-icon{width:16px; height:16px; border-radius:4px; display:inline-flex; align-items:center; justify-content:center; flex:none; color:var(--ink); background:var(--panel);}
   .fmt-icon svg{width:10px; height:10px;}
-  .fmt-icon.reel{background:var(--orange);}
-  .fmt-icon.estatico{background:var(--blue);}
-  .fmt-icon.carrossel{background:var(--purple);}
-  .fmt-icon.stories{background:oklch(62% 0.19 350);}
+  .fmt-icon.reel{background:var(--panel);}
+  .fmt-icon.estatico{background:var(--panel);}
+  .fmt-icon.carrossel{background:var(--panel);}
+  .fmt-icon.stories{background:var(--panel);}
   .rede-dot{width:9px; height:9px; border-radius:50%; flex:none; display:inline-block;}
   .rede-dot.instagram{background:linear-gradient(135deg, oklch(65% 0.2 350), oklch(60% 0.18 300));}
   .rede-dot.facebook{background:oklch(58% 0.16 258);}
@@ -129,7 +164,7 @@
   .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:10px; overflow:hidden;}
   .cal-dow{background:var(--panel-2); color:var(--muted-2); font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; text-align:center; padding:7px 0;}
   .cal-day{background:var(--panel); min-height:92px; padding:6px; display:flex; flex-direction:column; gap:3px;}
-  .cal-day.outside{background:oklch(19% 0.02 265); opacity:.4;}
+  .cal-day.outside{background:var(--panel-2); opacity:.4;}
   .cal-daynum{font-size:11px; font-weight:700; color:var(--muted-2); margin-bottom:2px;}
   .cal-item{display:flex; align-items:center; gap:5px; font-size:10px; background:var(--panel-2); border-radius:5px; padding:2px 5px; overflow:hidden;}
   .cal-item span.tt{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0;}
@@ -138,7 +173,7 @@
   @media (max-width:760px){ .cal-grid{grid-template-columns:repeat(7,minmax(38px,1fr));} .cal-day{min-height:60px; padding:3px;} .cal-item span.tt{display:none;} }
   .cal-view-toggle{display:flex; gap:2px; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:2px;}
   .cal-view-toggle button{border:none; background:transparent; color:var(--muted); font-size:11.5px; font-weight:700; padding:6px 12px; border-radius:6px; cursor:pointer; font-family:inherit;}
-  .cal-view-toggle button.active{background:var(--purple); color:#fff;}
+  .cal-view-toggle button.active{background:var(--accent); color:#17130c;}
   .cal-filters{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
   .cal-week{display:grid; grid-template-columns:repeat(7,1fr); gap:8px;}
   .cal-week-day{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px; min-height:220px; display:flex; flex-direction:column; gap:6px;}
@@ -149,7 +184,7 @@
   .kanban{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; align-items:start;}
   @media (max-width:900px){ .kanban{grid-template-columns:1fr;} }
   .kcol{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px; min-height:120px;}
-  .kcol.dragover{border-color:var(--purple); background:oklch(24% 0.03 300);}
+  .kcol.dragover{border-color:var(--accent); background:var(--accent-soft);}
   .kcol-head{display:flex; align-items:center; gap:8px; margin-bottom:12px;}
   .kcol-dot{width:9px; height:9px; border-radius:50%; flex:none;}
   .kcol-title{font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.03em;}
@@ -164,7 +199,7 @@
   /* ---- Perfil do cliente ---- */
   .hoje-pills{display:flex; gap:2px; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:2px; width:fit-content; margin-bottom:16px; flex-wrap:wrap;}
   .hoje-pills button{border:none; background:transparent; color:var(--muted); font-size:11.5px; font-weight:700; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit;}
-  .hoje-pills button.active{background:var(--purple); color:#fff;}
+  .hoje-pills button.active{background:var(--accent); color:#17130c;}
   textarea.meta-input{resize:vertical; font-family:inherit; line-height:1.5;}
   .list-row{display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--line);}
   .list-row:last-child{border-bottom:none;}
@@ -174,17 +209,17 @@
   .list-row .rm:hover{color:var(--red);}
 
   /* ---- Entregáveis ---- */
-  .cob{border:1px solid var(--line, #2a2f3a); border-radius:12px; padding:14px 16px; margin-bottom:18px; display:flex; flex-direction:column; gap:10px;}
+  .cob{border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:18px; display:flex; flex-direction:column; gap:10px;}
   .cob-h{display:flex; align-items:center; justify-content:space-between; gap:10px;}
   .cob-h b{font-size:14px;}
-  .cob-row{display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:10px; border-top:1px solid var(--line, #2a2f3a);}
+  .cob-row{display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:10px; border-top:1px solid var(--line);}
   .cob-l{font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--muted-2);}
   .cob-v{font-size:14px; font-weight:600; margin-top:2px;}
   .cob-pre{margin:4px 0 0; white-space:pre-wrap; word-break:break-word; font:12.5px/1.6 ui-monospace, Menlo, Consolas, monospace;}
   .cob-b{padding:6px 12px; font-size:12px; flex:none;}
   .ent-sec{font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--muted-2); margin:22px 0 10px;}
   .ent-sec:first-child{margin-top:4px;}
-  .ent-band{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin:26px 0 12px; padding-bottom:8px; border-bottom:2px solid var(--line, #2a2f3a);}
+  .ent-band{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin:26px 0 12px; padding-bottom:8px; border-bottom:2px solid var(--line-strong);}
   .ent-band:first-child{margin-top:4px;}
   .ent-band b{font-size:14px; font-weight:800; letter-spacing:.01em;}
   .ent-band span{font-size:12px; color:var(--muted-2);}
@@ -207,8 +242,8 @@
   .ent-mini-t{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .ent-item{display:flex; align-items:center; gap:12px; padding:11px 14px; background:var(--panel-2); border:1px solid var(--line); border-radius:10px; margin-bottom:8px;}
   .ent-item .ic{width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; flex:none;}
-  .ent-item .ic.azul{background:oklch(28% 0.05 258); color:var(--blue);}
-  .ent-item .ic.roxo{background:oklch(28% 0.06 300); color:var(--purple);}
+  .ent-item .ic.azul{background:oklch(92% 0.05 258); color:var(--blue);}
+  .ent-item .ic.roxo{background:oklch(92% 0.05 300); color:var(--purple);}
   .ent-item .ic.check{border:2px solid var(--line); cursor:pointer; color:#fff;}
   .ent-item .ic.check:hover{border-color:var(--green);}
   .ent-item .ic.check.ok{background:var(--green); border-color:var(--green);}
@@ -236,7 +271,7 @@
   .rank-row{display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--line);}
   .rank-row:last-child{border-bottom:none;}
   .rank-badge{width:26px; height:26px; border-radius:50%; background:var(--panel-2); color:var(--muted); font-weight:800; font-size:11.5px; display:flex; align-items:center; justify-content:center; flex:none;}
-  .rank-badge.top{background:var(--orange); color:oklch(20% 0.02 65);}
+  .rank-badge.top{background:var(--accent); color:#17130c;}
   .rank-title{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12.5px; font-weight:600;}
   .rank-stats{display:flex; gap:14px; font-size:11px; color:var(--muted); flex:none;}
   .rank-stats b{color:var(--ink); font-weight:700;}
@@ -262,16 +297,16 @@
   .pills{display:flex; gap:6px; flex-wrap:wrap;}
   .pill-btn{background:var(--panel-2); border:1px solid var(--line); color:var(--muted); font-size:11.5px; font-weight:700; padding:6px 13px; border-radius:20px; cursor:pointer; transition:.15s; font-family:inherit;}
   .pill-btn:hover:not(:disabled){color:var(--ink); border-color:var(--muted);}
-  .pill-btn.active{background:var(--purple); color:#fff; border-color:var(--purple);}
+  .pill-btn.active{background:var(--accent); color:#17130c; border-color:var(--line-strong); box-shadow:var(--shadow-sm);}
   .pill-btn:disabled{opacity:.35; cursor:not-allowed;}
   .tbl th[data-sortcol]{cursor:pointer; user-select:none;}
   .tbl th[data-sortcol]:hover{color:var(--ink);}
-  .tbl th.sort-active{color:var(--purple);}
+  .tbl th.sort-active{color:var(--accent);}
 
   .type-icon{width:20px; height:20px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; flex:none;}
-  .type-icon.img{background:oklch(45% 0.14 250 / 22%); color:var(--blue);}
-  .type-icon.car{background:oklch(50% 0.15 300 / 22%); color:var(--purple);}
-  .type-icon.reel{background:oklch(55% 0.15 55 / 22%); color:var(--orange);}
+  .type-icon.img{background:oklch(92% 0.05 250); color:var(--blue);}
+  .type-icon.car{background:oklch(92% 0.05 300); color:var(--purple);}
+  .type-icon.reel{background:oklch(92% 0.06 55); color:var(--orange);}
   .type-chip{gap:7px !important;}
 
   .type-chip{display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700;}
@@ -289,14 +324,14 @@
 
 <div class="shell">
   <nav class="rail">
-    <div class="logo" id="railLogo" style="background:var(--purple);">--</div>
+    <div class="logo" id="railLogo">--</div>
     <button class="active" data-view="overview" title="Visão geral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></button>
+    <button data-view="calendario" title="Calendário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
     <button data-view="instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/></svg></button>
     <button data-view="facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h-2.5A4.5 4.5 0 0 0 8 8.5V11H6v3h2v7h3v-7h2.5l.5-3H11V8.5A1.5 1.5 0 0 1 12.5 7H15V4Z"/></svg></button>
     <button data-view="metaads" title="Meta Ads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18 10 6l4 8 2-4 4 8"/></svg></button>
     <button data-view="metas" title="Metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></button>
     <button data-view="kpismanuais" title="KPIs manuais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></button>
-    <button data-view="calendario" title="Calendário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
     <button data-view="perfil" title="Perfil do cliente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></button>
     <a href="/roadmap.html" title="Roadmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg></a>
     <div class="spacer"></div>
@@ -307,7 +342,7 @@
   <main>
     <div class="topline">
       <div class="who">
-        <div class="badge" id="headerBadge" style="background:linear-gradient(135deg,var(--purple),oklch(55% 0.18 300)); color:#fff;">--</div>
+        <div class="badge" id="headerBadge">--</div>
         <div><h1 id="headerNome">Carregando...</h1><p>Analytics · Instagram, Facebook e Meta Ads · <a href="/index.html" style="color:var(--muted);">← Central de Clientes</a></p></div>
       </div>
       <div class="updated" id="headerUpdated">dado real via API</div>
@@ -316,18 +351,20 @@
 
     <div class="tabs">
       <button class="tabbtn active" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Visão geral</button>
+      <button class="tabbtn" data-view="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendário</button>
       <button class="tabbtn" data-view="instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>Instagram</button>
       <button class="tabbtn" data-view="facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h-2.5A4.5 4.5 0 0 0 8 8.5V11H6v3h2v7h3v-7h2.5l.5-3H11V8.5A1.5 1.5 0 0 1 12.5 7H15V4Z"/></svg>Facebook</button>
       <button class="tabbtn" data-view="metaads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18 10 6l4 8 2-4 4 8"/></svg>Meta Ads</button>
       <button class="tabbtn" data-view="metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Metas</button>
       <button class="tabbtn" data-view="kpismanuais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>KPIs manuais</button>
-      <button class="tabbtn" data-view="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendário</button>
       <button class="tabbtn" data-view="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Perfil</button>
       <button class="tabbtn" disabled style="cursor:default;">Google Ads <span class="soon">em breve</span></button>
     </div>
 
     <!-- ============ VISÃO GERAL ============ -->
     <section class="view active" id="view-overview">
+      <div class="section" id="faixaSemanaWrap"><div class="note">Carregando a semana...</div></div>
+
       <div class="section">
         <div class="grid g5" id="overviewKpis">
           <div class="card kpi"><div class="l">Seguidores IG</div><div class="v mono">—</div></div>
@@ -1424,6 +1461,39 @@
     } catch (err) { return []; }
   }
 
+  // faixa "Esta semana" no topo da Visão geral: mesmos chips da Central, só deste cliente
+  function renderFaixaSemana() {
+    const wrap = document.getElementById("faixaSemanaWrap");
+    if (!wrap || !window.Calendario) return;
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    const seg = new Date(hoje); seg.setDate(seg.getDate() - ((seg.getDay() + 6) % 7));
+    const dom = new Date(seg); dom.setDate(dom.getDate() + 6);
+    let slots = [];
+    try { slots = Calendario.cobertura(CLIENTE_SLUG, seg, dom).filter(s => s.ent.freq === "semanal"); } catch (e) { slots = []; }
+    const g = {};
+    slots.forEach(s => {
+      const k = s.ent.id;
+      (g[k] = g[k] || { ent: s.ent, total: 0, ok: 0, atras: 0 });
+      g[k].total++;
+      if (s.estado === "coberto") g[k].ok++;
+      if (s.estado === "atrasado") g[k].atras++;
+    });
+    const grupos = Object.values(g);
+    const total = grupos.reduce((s, x) => s + x.total, 0);
+    const ok = grupos.reduce((s, x) => s + x.ok, 0);
+    const faltam = total - ok;
+    if (!grupos.length) {
+      wrap.innerHTML = `<div class="faixa-semana"><span class="faixa-semana-t">Esta semana</span><span class="faixa-semana-txt">sem meta semanal cadastrada — cadastre os entregáveis em Perfil › Entregáveis.</span><button class="meta-btn meta-btn-ghost" onclick="setViewPainel('calendario')">Ver calendário</button></div>`;
+      return;
+    }
+    const chips = grupos.map(x => {
+      const cls = x.ok >= x.total ? "ok" : x.atras ? "atraso" : "parcial";
+      return `<span class="cal2-pc ${cls}">${escapeHtml(Calendario.rotuloEntregavel(x.ent))} <b>${x.ok}/${x.total}</b></span>`;
+    }).join("");
+    const situacao = faltam === 0 ? "Em dia ✓" : `falta ${faltam}`;
+    wrap.innerHTML = `<div class="faixa-semana"><span class="faixa-semana-t">Esta semana</span><span class="faixa-semana-chips">${chips}</span><span class="faixa-semana-sit">${situacao}</span><button class="meta-btn meta-btn-primary" onclick="setViewPainel('calendario')">Ver calendário</button></div>`;
+  }
+
   function renderEntregaveis() {
     const wrap = document.getElementById("entregaveisWrap");
     if (!entregaveisLista.length) { wrap.innerHTML = '<div class="note">Nenhum entregável cadastrado ainda.</div>'; return; }
@@ -1818,7 +1888,7 @@
   carregarAnalytics();
   carregarMetas();
   carregarKpisManuais();
-  Calendario.init({ root: "calRoot", supabaseUrl: SUPABASE_URL, headers: () => metaHeaders(), clienteFixo: CLIENTE_SLUG, clientes: CAL_CLIENTES, onChange: () => { try { renderEntregaveis(); } catch (e) { /* aba ainda não carregou */ } } });
+  Calendario.init({ root: "calRoot", supabaseUrl: SUPABASE_URL, headers: () => metaHeaders(), clienteFixo: CLIENTE_SLUG, clientes: CAL_CLIENTES, onChange: () => { try { renderEntregaveis(); renderFaixaSemana(); } catch (e) { /* aba ainda não carregou */ } } });
   carregarPerfil();
   carregarIdentidadeRepo();
 </script>
@@ -1833,6 +1903,7 @@
     railButtons.forEach(function(b){ b.classList.toggle('active', b.dataset.view===name); });
     views.forEach(function(v){ v.classList.toggle('active', v.id === 'view-'+name); });
   }
+  window.setViewPainel = setView;
   tabButtons.forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.view); }); });
   railButtons.forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.view); }); });
   if (location.hash === "#financeiro") { setView("perfil"); try { setPerfilTab("financeiro"); } catch (e) { /* aba ainda não carregou */ } }
