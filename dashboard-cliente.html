@@ -666,8 +666,9 @@
       <div class="section">
         <div class="card">
           <h2>📈 Pautas por tema — Intus Hub</h2>
-          <p style="margin:0 0 12px;">Varredura diária dos 66 perfis de IA monitorados (ScrapeCreators), ranqueada por tema — repetição entre perfis, lift e velocidade. Edição de 09/12/2026, atualizada todo dia às 9h. <a href="pautas-intus-hub.html" target="_blank" rel="noopener">Abrir o relatório em tela cheia ↗</a></p>
-          <iframe src="pautas-intus-hub.html" title="Pautas por tema — Intus Hub" style="width:100%; height:1500px; border:2px solid var(--line-strong); border-radius:8px; background:#fff;"></iframe>
+          <p style="margin:0 0 12px;">Varredura diária dos 66 perfis de IA monitorados (ScrapeCreators), ranqueada por tema — repetição entre perfis, lift e velocidade. <span id="pautasEdicaoAtual">Edição mais recente</span> · <a id="pautasAbrir" href="pautas-intus-hub.html" target="_blank" rel="noopener">Abrir o relatório em tela cheia ↗</a></p>
+          <div id="pautasEdicoes" style="display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px;"><span class="note" style="margin:0;">Carregando edições...</span></div>
+          <iframe id="pautasFrame" src="pautas-intus-hub.html" title="Pautas por tema — Intus Hub" style="width:100%; height:1500px; border:2px solid var(--line-strong); border-radius:8px; background:#fff;"></iframe>
           <p class="note" style="margin:12px 0 0;">O monitoramento de pautas por tema está ativo por enquanto só para o Intus Hub. Para outros clientes, a rotina semanal chega depois — a aba só aparece para os clientes da lista <span class="mono">PAUTAS_CLIENTES</span> no script desta página.</p>
         </div>
       </div>
@@ -1928,6 +1929,35 @@
       document.querySelectorAll('[data-view="pautas"]').forEach(function(b){ b.style.display = "none"; });
     }
   } catch (e) { /* sem slug: a aba fica escondida até o cliente carregar */ }
+
+  // Lista de edições diárias de pautas (pautas/edicoes.json, do mais recente ao mais antigo):
+  // clica numa edição e ela abre completa no iframe, sem sair do painel.
+  function setEdicaoPautas(arquivo, titulo) {
+    var frame = document.getElementById("pautasFrame");
+    if (frame) frame.src = arquivo;
+    var abrir = document.getElementById("pautasAbrir");
+    if (abrir) abrir.href = arquivo;
+    var tit = document.getElementById("pautasEdicaoAtual");
+    if (tit && titulo) tit.textContent = titulo;
+    document.querySelectorAll("#pautasEdicoes .pill-btn").forEach(function(b){ b.classList.toggle("active", b.dataset.arquivo === arquivo); });
+  }
+  window.setEdicaoPautas = setEdicaoPautas;
+  fetch("pautas/edicoes.json").then(function(r){ return r.json(); }).then(function(dados){
+    var wrap = document.getElementById("pautasEdicoes");
+    if (!wrap || !dados.edicoes || !dados.edicoes.length) return;
+    wrap.innerHTML = "";
+    dados.edicoes.forEach(function(e, i){
+      var b = document.createElement("button");
+      b.className = "pill-btn" + (i === 0 ? " active" : "");
+      b.dataset.arquivo = e.arquivo;
+      b.textContent = e.data + " · " + e.tema_top + " (" + e.posts + " posts)";
+      b.onclick = function(){ setEdicaoPautas(e.arquivo, "Edição " + e.data + " — " + e.tema_top); };
+      wrap.appendChild(b);
+    });
+    var primeira = dados.edicoes[0];
+    var tit0 = document.getElementById("pautasEdicaoAtual");
+    if (tit0 && primeira) tit0.textContent = "Edição " + primeira.data + " — " + primeira.tema_top;
+  }).catch(function(){ var w = document.getElementById("pautasEdicoes"); if (w) w.innerHTML = ""; });
   if (location.hash === "#financeiro") { setView("perfil"); try { setPerfilTab("financeiro"); } catch (e) { /* aba ainda não carregou */ } }
 
   // Painel de Posts — período + sort + tipo (funcional, sobre os 50 posts reais coletados)
