@@ -327,6 +327,7 @@
     <div class="logo" id="railLogo">--</div>
     <button class="active" data-view="overview" title="Visão geral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></button>
     <button data-view="calendario" title="Calendário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+    <button data-view="pautas" title="Pautas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></button>
     <button data-view="instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/></svg></button>
     <button data-view="facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h-2.5A4.5 4.5 0 0 0 8 8.5V11H6v3h2v7h3v-7h2.5l.5-3H11V8.5A1.5 1.5 0 0 1 12.5 7H15V4Z"/></svg></button>
     <button data-view="metaads" title="Meta Ads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18 10 6l4 8 2-4 4 8"/></svg></button>
@@ -352,6 +353,7 @@
     <div class="tabs">
       <button class="tabbtn active" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Visão geral</button>
       <button class="tabbtn" data-view="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendário</button>
+      <button class="tabbtn" data-view="pautas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Pautas</button>
       <button class="tabbtn" data-view="instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>Instagram</button>
       <button class="tabbtn" data-view="facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h-2.5A4.5 4.5 0 0 0 8 8.5V11H6v3h2v7h3v-7h2.5l.5-3H11V8.5A1.5 1.5 0 0 1 12.5 7H15V4Z"/></svg>Facebook</button>
       <button class="tabbtn" data-view="metaads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18 10 6l4 8 2-4 4 8"/></svg>Meta Ads</button>
@@ -657,6 +659,18 @@
     <!-- ============ CALENDÁRIO (componente compartilhado: calendario.js) ============ -->
     <section class="view" id="view-calendario">
       <div id="calRoot"></div>
+    </section>
+
+    <!-- ============ PAUTAS POR TEMA ============ -->
+    <section class="view" id="view-pautas">
+      <div class="section">
+        <div class="card">
+          <h2>📈 Pautas por tema — Intus Hub</h2>
+          <p style="margin:0 0 12px;">Varredura diária dos 66 perfis de IA monitorados (ScrapeCreators), ranqueada por tema — repetição entre perfis, lift e velocidade. Edição de 09/12/2026, atualizada todo dia às 9h. <a href="pautas-intus-hub.html" target="_blank" rel="noopener">Abrir o relatório em tela cheia ↗</a></p>
+          <iframe src="pautas-intus-hub.html" title="Pautas por tema — Intus Hub" style="width:100%; height:1500px; border:2px solid var(--line-strong); border-radius:8px; background:#fff;"></iframe>
+          <p class="note" style="margin:12px 0 0;">O monitoramento de pautas por tema está ativo por enquanto só para o Intus Hub. Para outros clientes, a rotina semanal chega depois — a aba só aparece para os clientes da lista <span class="mono">PAUTAS_CLIENTES</span> no script desta página.</p>
+        </div>
+      </div>
     </section>
 
     <!-- ============ PERFIL DO CLIENTE ============ -->
@@ -1906,6 +1920,14 @@
   window.setViewPainel = setView;
   tabButtons.forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.view); }); });
   railButtons.forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.view); }); });
+  // Aba Pautas: só para os clientes com monitoramento de pautas ativo (começa pelo Intus Hub).
+  var PAUTAS_CLIENTES = ["intus-hub"];
+  try {
+    var slugPautas = (typeof CLIENTE_SLUG !== "undefined") ? CLIENTE_SLUG : "";
+    if (PAUTAS_CLIENTES.indexOf(slugPautas) === -1) {
+      document.querySelectorAll('[data-view="pautas"]').forEach(function(b){ b.style.display = "none"; });
+    }
+  } catch (e) { /* sem slug: a aba fica escondida até o cliente carregar */ }
   if (location.hash === "#financeiro") { setView("perfil"); try { setPerfilTab("financeiro"); } catch (e) { /* aba ainda não carregou */ } }
 
   // Painel de Posts — período + sort + tipo (funcional, sobre os 50 posts reais coletados)
