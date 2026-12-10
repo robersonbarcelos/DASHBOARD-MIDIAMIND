@@ -1,6 +1,13 @@
 {
   "edicoes": [
     {
+      "data": "2026-12-10",
+      "arquivo": "pautas/2026-12-10.html",
+      "tema_top": "Nano Banana 3",
+      "posts": 167,
+      "perfis": 47
+    },
+    {
       "data": "2026-12-09",
       "arquivo": "pautas/2026-12-09.html",
       "tema_top": "Muse: skills, tokens e WhatsApp",
