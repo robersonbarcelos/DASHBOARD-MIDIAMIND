@@ -1,18 +1,25 @@
 {
-  "edicoes": [
-    {
-      "data": "2026-12-10",
-      "arquivo": "pautas/2026-12-10.html",
-      "tema_top": "Nano Banana 3",
-      "posts": 167,
-      "perfis": 47
-    },
-    {
-      "data": "2026-12-09",
-      "arquivo": "pautas/2026-12-09.html",
-      "tema_top": "Muse: skills, tokens e WhatsApp",
-      "posts": 402,
-      "perfis": 49
-    }
-  ]
+ "edicoes": [
+  {
+   "data": "2026-12-11",
+   "arquivo": "pautas/2026-12-11.html",
+   "tema_top": "Robôs no mundo físico: IShowSpeed na China",
+   "posts": 160,
+   "perfis": 45
+  },
+  {
+   "data": "2026-12-10",
+   "arquivo": "pautas/2026-12-10.html",
+   "tema_top": "Nano Banana 3",
+   "posts": 167,
+   "perfis": 47
+  },
+  {
+   "data": "2026-12-09",
+   "arquivo": "pautas/2026-12-09.html",
+   "tema_top": "Muse: skills, tokens e WhatsApp",
+   "posts": 402,
+   "perfis": 49
+  }
+ ]
 }
