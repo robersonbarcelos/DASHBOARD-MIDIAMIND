@@ -1,6 +1,13 @@
 {
  "edicoes": [
   {
+   "data": "2026-12-13",
+   "arquivo": "pautas/2026-12-13.html",
+   "tema_top": "GPT-6.3 Astra na prática: jogos, 3D, vídeo e áudio",
+   "posts": 127,
+   "perfis": 37
+  },
+  {
    "data": "2026-12-12",
    "arquivo": "pautas/2026-12-12.html",
    "tema_top": "Carro chinês fez o alemão chorar: Li Auto L8",
