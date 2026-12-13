@@ -65,10 +65,11 @@ function render(){
    <h3><a href="${p.url}" target="_blank" rel="noopener">Abrir no Instagram ↗</a></h3>
    <p>${esc(p.text_short||p.text)}</p>
    <div class="metrics"><b>${p.views.toLocaleString('pt-BR')}</b> views · <b>${p.likes.toLocaleString('pt-BR')}</b> curtidas · <b>${p.comments.toLocaleString('pt-BR')}</b> comentários<br>Score <b>${p.score.toLocaleString('pt-BR')}</b> · Views/hora <b>${(p.views_h||0).toLocaleString('pt-BR')}</b>${p.lift?` · Lift <span class="lift">${p.lift}x</span> (mediana ${p.baseline_mediana}, n=${p.baseline_n})`:''}</div>
-   <a class="open" href="${p.url}" target="_blank" rel="noopener">${p.url}</a>`;
+   <a class="open" href="${p.url}" target="_blank" rel="noopener">${p.url}</a><button onclick="salvarPauta(\'${p.url}\',this)" style="margin-top:10px;width:100%;padding:10px;border-radius:10px;border:2px solid #FF6B00;background:#FF6B00;color:#fff;font-weight:800;cursor:pointer">Salvar no Banco de Pautas</button>`;
    grid.appendChild(d);
   });
   main.appendChild(sec);
  });
 }
+function salvarPauta(url,btn){const p=POSTS.find(x=>x.url===url);if(!p)return;let items=[];try{items=JSON.parse(localStorage.getItem('bancoPautas')||'[]')}catch(e){}if(items.some(x=>x.url===url)){btn.textContent='Já está no banco ✓';return}const cat=p.theme.toLowerCase().includes('natal')||p.theme.toLowerCase().includes('dinheiro')?'Entrega':'News';items.unshift({...p,categoria:cat,origem:'Monitor 13/12',status:'ideia'});localStorage.setItem('bancoPautas',JSON.stringify(items));btn.textContent='Salva no banco ✓';btn.disabled=true}
 render();</script></body></html>
