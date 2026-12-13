@@ -60,10 +60,11 @@ function render(){
   <div class="tags"><span class="tag cat">${esc(p.categoria||'News')}</span><span class="tag">${esc(p.theme)}</span></div>
   <h3 style="margin:0;font-size:19px;line-height:1.3">${esc(p.titulo_pt||p.theme)}</h3>
   <p>${esc(p.resumo_pt||p.text_short||p.text)}</p>
-  ${p.leitura?`<p style="background:#FFF8EE;border:1px solid #FFD9B3;border-radius:10px;padding:10px"><b>Leitura:</b> ${esc(p.leitura)}</p>`:''}
+  ${(p.leitura||p.ganchos)?`<button onclick="const d=this.nextElementSibling;const open=d.style.display!=='none';d.style.display=open?'none':'flex';this.textContent=open?'Ver ficha completa \u25bc':'Fechar ficha \u25b2'" style="padding:9px;border-radius:10px;border:2px solid #1a1a1a;background:#FFF1E0;font-weight:800;cursor:pointer">Ver ficha completa \u25bc</button><div style="display:none;flex-direction:column;gap:8px">${p.leitura?`<p style="background:#FFF8EE;border:1px solid #FFD9B3;border-radius:10px;padding:10px"><b>Leitura:</b> ${esc(p.leitura)}</p>`:''}
   ${p.ganchos?`<div><b style="font-size:13px">3 ideias de gancho</b><ol style="margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.55">${p.ganchos.map(g=>`<li>${esc(g)}</li>`).join('')}</ol></div>`:''}
   ${p.angulo?`<p><b>Ângulo para o Diego:</b> ${esc(p.angulo)}</p>`:''}
   ${p.formato_sugerido?`<p class="metrics"><b>Formato sugerido:</b> ${esc(p.formato_sugerido)}</p>`:''}
+  </div>`:''}
   <div class="metrics"><b>${(p.views||0).toLocaleString('pt-BR')}</b> views · <b>${(p.likes||0).toLocaleString('pt-BR')}</b> curtidas · <b>${(p.comments||0).toLocaleString('pt-BR')}</b> comentários · lift <b>${p.lift||0}x</b></div>
   <a class="open" href="${p.url}" target="_blank" rel="noopener">Abrir referência no Instagram ↗</a>
   <div class="actions">${tab==='ideia'
