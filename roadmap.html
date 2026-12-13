@@ -7,21 +7,29 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
   :root{
-    color-scheme: dark;
-    --bg: oklch(17% 0.02 265);
-    --panel: oklch(21% 0.022 265);
-    --panel-2: oklch(24% 0.024 265);
-    --line: oklch(30% 0.02 265);
-    --ink: oklch(93% 0.01 265);
-    --muted: oklch(65% 0.02 265);
-    --muted-2: oklch(52% 0.02 265);
-
-    --blue: oklch(62% 0.17 258);
-    --green: oklch(68% 0.15 155);
+    color-scheme: light;
+    /* Template atual — Versão A, creme + laranja (GitTrend), mesmo do index.html */
+    --bg: #faf2e2;
+    --panel: #ffffff;
+    --panel-2: #fffaf0;
+    --line: #e9ddc6;
+    --line-strong: #17130c;
+    --ink: #17130c;
+    --muted: #6f675a;
+    --muted-2: #a29885;
+    --blue: #17130c;
+    --green: #1c7c43;
     --purple: oklch(60% 0.17 300);
-    --orange: oklch(72% 0.15 65);
-    --red: oklch(62% 0.19 25);
-    --yellow: oklch(80% 0.15 95);
+    --orange: #b45f06;
+    --red: #cf2e1f;
+    --yellow: #b45f06;
+    --accent: #ff5c00;
+    --accent-ink: #ffffff;
+    --accent-soft: #ffe9d6;
+    --ok-soft: #e2f2e6;
+    --bad-soft: #fbe7e3;
+    --shadow: 3px 3px 0 #17130c;
+    --shadow-sm: 2px 2px 0 #17130c;
   }
   *{box-sizing:border-box;}
   body{
@@ -34,13 +42,13 @@
   main{max-width:980px; margin:0 auto; padding:28px 20px 60px;}
 
   header.top{display:flex; align-items:center; gap:12px; margin-bottom:6px;}
-  header.top .logo{width:34px; height:34px; border-radius:9px; background:var(--purple); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; flex:none;}
+  header.top .logo{width:34px; height:34px; border-radius:9px; background:var(--accent); color:var(--accent-ink); border:2px solid var(--line-strong); box-shadow:var(--shadow-sm); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; flex:none;}
   header.top h1{font-size:19px; font-weight:800; margin:0;}
   header.top p{margin:2px 0 0; color:var(--muted); font-size:12.5px;}
   .backlink{font-size:12px; color:var(--muted); text-decoration:none; margin-left:auto;}
   .backlink:hover{color:var(--ink);}
 
-  .legend{display:flex; gap:16px; flex-wrap:wrap; margin:18px 0 26px; padding:14px 16px; background:var(--panel); border:1px solid var(--line); border-radius:10px;}
+  .legend{display:flex; gap:16px; flex-wrap:wrap; margin:18px 0 26px; padding:14px 16px; background:var(--panel); border:2px solid var(--line-strong); border-radius:8px; box-shadow:var(--shadow);}
   .legend .it{display:flex; align-items:center; gap:7px; font-size:12px; color:var(--muted);}
   .dot{width:9px; height:9px; border-radius:50%; flex:none;}
   .dot.g{background:var(--green);} .dot.y{background:var(--yellow);} .dot.r{background:var(--red);}
@@ -50,10 +58,10 @@
   .phase-num{width:26px; height:26px; border-radius:50%; background:var(--panel-2); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px; color:var(--muted); flex:none;}
   .phase-head h2{font-size:15px; font-weight:800; margin:0;}
   .phase-head .tag{font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:20px; margin-left:auto;}
-  .tag.done{background:oklch(30% 0.06 155); color:var(--green);}
-  .tag.next{background:oklch(30% 0.07 300); color:var(--purple);}
+  .tag.done{background:var(--ok-soft); color:var(--green);}
+  .tag.next{background:var(--accent-soft); color:var(--orange);}
 
-  .card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:10px;}
+  .card{background:var(--panel); border:2px solid var(--line-strong); border-radius:8px; box-shadow:var(--shadow); padding:16px 18px; margin-bottom:10px;}
   .card-top{display:flex; align-items:flex-start; gap:12px;}
   .card-top .dot{margin-top:5px;}
   .card-title{font-size:13.5px; font-weight:700; flex:1;}
@@ -64,8 +72,8 @@
   .dep{margin-top:8px; font-size:11.5px; color:var(--muted-2);}
   .dep b{color:var(--muted);}
 
-  .blocked{background:oklch(20% 0.03 25); border-color:oklch(35% 0.08 25);}
-  .blocked .card-title{color:oklch(80% 0.1 25);}
+  .blocked{background:var(--bad-soft); border-color:var(--red);}
+  .blocked .card-title{color:var(--red);}
 
   footer{margin-top:40px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted-2); font-size:11.5px;}
 </style>
