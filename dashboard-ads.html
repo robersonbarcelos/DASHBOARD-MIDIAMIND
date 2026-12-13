@@ -1,67 +1,34 @@
 <title>Painel Ads &amp; Social</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
   :root{
-    --ink:#151b22;
-    --paper:#f5f3ee;
+    --ink:#17130c;
+    --paper:#faf2e2;
     --surface:#ffffff;
     --teal:#0f6e63;
     --teal-soft:#e4f1ee;
     --amber:#c8791f;
     --amber-soft:#f8ecdb;
-    --slate:#5b6472;
-    --line:#e2dfd6;
+    --slate:#6f675a;
+    --line:#e9ddc6;
     --danger:#b8432f;
     --danger-soft:#f8e7e2;
     --good:#2f7a4d;
     --good-soft:#e5f2e9;
     color-scheme: light;
   }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --ink:#eef0f2;
-      --paper:#12161b;
-      --surface:#1a2028;
-      --teal:#4fb3a6;
-      --teal-soft:#1b2f2c;
-      --amber:#e0a24f;
-      --amber-soft:#2f2618;
-      --slate:#9aa4b2;
-      --line:#2a323c;
-      --danger:#e08672;
-      --danger-soft:#33221f;
-      --good:#7cc99a;
-      --good-soft:#1c2e22;
-      color-scheme: dark;
-    }
-  }
-  :root[data-theme="dark"]{
-    --ink:#eef0f2;
-    --paper:#12161b;
-    --surface:#1a2028;
-    --teal:#4fb3a6;
-    --teal-soft:#1b2f2c;
-    --amber:#e0a24f;
-    --amber-soft:#2f2618;
-    --slate:#9aa4b2;
-    --line:#2a323c;
-    --danger:#e08672;
-    --danger-soft:#33221f;
-    --good:#7cc99a;
-    --good-soft:#1c2e22;
-    color-scheme: dark;
-  }
+  /* Template atual é claro (creme + laranja); sem variante dark. */
 
   *{box-sizing:border-box;}
   body{
     background:var(--paper);
     color:var(--ink);
-    font-family:'IBM Plex Sans', system-ui, sans-serif;
+    font-family:'Inter', system-ui, sans-serif;
     padding:0 16px;
     -webkit-font-smoothing:antialiased;
   }
-  h1,h2,h3,.disp{font-family:'Sora', system-ui, sans-serif; text-wrap:balance;}
+  h1,h2,h3,.disp{font-family:'Inter', system-ui, sans-serif; text-wrap:balance;}
   .mono{font-family:'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums;}
   a{color:var(--teal);}
 
