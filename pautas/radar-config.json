@@ -1,0 +1,55 @@
+{
+  "_descricao": "Esqueleto do Radar de pautas por cliente (13/12/2026). Tudo desligado: a varredura semanal de cada cliente só liga com lista de perfis preenchida (pautas/perfis-<slug>.md), dia confirmado e categorias definidas. Intus Hub segue diário às 9h na rotina própria, fora deste arquivo.",
+  "clientes": {
+    "bnb-connect": {
+      "nome": "BNB Connect",
+      "ativo": false,
+      "frequencia": "semanal",
+      "dia_proposto": "terça-feira",
+      "perfis_arquivo": "pautas/perfis-bnb-connect.md",
+      "radar_pagina": "pautas-bnb-connect.html",
+      "banco": "banco-pautas.html?cliente=bnb-connect",
+      "categorias": []
+    },
+    "motofacil": {
+      "nome": "Moto Fácil",
+      "ativo": false,
+      "frequencia": "semanal",
+      "dia_proposto": "quinta-feira",
+      "perfis_arquivo": "pautas/perfis-motofacil.md",
+      "radar_pagina": "pautas-motofacil.html",
+      "banco": "banco-pautas.html?cliente=motofacil",
+      "categorias": []
+    },
+    "ctg-sentinela": {
+      "nome": "CTG Sentinela",
+      "ativo": false,
+      "frequencia": "semanal",
+      "dia_proposto": "segunda-feira",
+      "perfis_arquivo": "pautas/perfis-ctg-sentinela.md",
+      "radar_pagina": "pautas-ctg-sentinela.html",
+      "banco": "banco-pautas.html?cliente=ctg-sentinela",
+      "categorias": []
+    },
+    "monaco-labelle": {
+      "nome": "Mônaco/LaBelle",
+      "ativo": false,
+      "frequencia": "semanal",
+      "dia_proposto": "sexta-feira",
+      "perfis_arquivo": "pautas/perfis-monaco-labelle.md",
+      "radar_pagina": "pautas-monaco-labelle.html",
+      "banco": "banco-pautas.html?cliente=monaco-labelle",
+      "categorias": []
+    },
+    "servitec": {
+      "nome": "Servitec",
+      "ativo": false,
+      "frequencia": "semanal",
+      "dia_proposto": "quarta-feira",
+      "perfis_arquivo": "pautas/perfis-servitec.md",
+      "radar_pagina": "pautas-servitec.html",
+      "banco": "banco-pautas.html?cliente=servitec",
+      "categorias": []
+    }
+  }
+}

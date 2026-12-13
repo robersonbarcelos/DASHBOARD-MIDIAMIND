@@ -26,10 +26,11 @@ h1{font-size:30px;margin:6px 0 2px}.sub{color:#666;margin:0 0 18px}
 .count{font-weight:800;margin:4px 0 12px}
 .subnav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}.subnav a{padding:9px 16px;border:2px solid #1a1a1a;border-radius:999px;background:#fff;font-weight:800;color:#1a1a1a;text-decoration:none;box-shadow:3px 3px 0 #1a1a1a}.subnav a.on{background:#FF6B00;color:#fff}.subnav .voltar{margin-left:auto;box-shadow:none;border-color:transparent;background:transparent;color:#E14E00;padding:9px 4px}
 </style></head><body><div class="wrap">
-<p style="margin:0;font-weight:800;color:#FF6B00">INTUS HUB · MIDIAMIND</p>
+<p id="clienteTag" style="margin:0;font-weight:800;color:#FF6B00">INTUS HUB · MIDIAMIND</p>
 <h1>Banco de pautas</h1>
-<nav class="subnav" aria-label="Pautas: Radar ou Banco"><a href="pautas-intus-hub.html">Radar</a><a class="on" href="banco-pautas.html" aria-current="page">Banco</a><a class="voltar" href="dashboard-cliente.html?cliente=intus-hub">← Painel do cliente</a></nav>
-<p class="sub">Pautas escolhidas no radar e enviadas por você, prontas para virar material do Diego.</p>
+<nav class="subnav" aria-label="Pautas: Radar ou Banco"><a id="navRadar" href="pautas-intus-hub.html">Radar</a><a class="on" id="navBanco" href="banco-pautas.html" aria-current="page">Banco</a><a class="voltar" id="navVoltar" href="dashboard-cliente.html?cliente=intus-hub">← Painel do cliente</a></nav>
+<p class="sub" id="bancoSub">Pautas escolhidas no radar e enviadas por você, prontas para virar material do Diego.</p>
+<p class="sub" id="bancoAviso" style="display:none;background:#FFF1E0;border:2px solid #FFD9B3;border-radius:10px;padding:10px 12px"></p>
 <div class="tabs"><button id="tabIdeias" class="on">Ideias</button><button id="tabProd">Produzidas</button></div>
 <div class="filters">
 <select id="fCat"><option value="">Categoria: todas</option><option>News</option><option>Educacional</option><option>Meme</option><option>Entrega</option></select>
@@ -43,11 +44,35 @@ h1{font-size:30px;margin:6px 0 2px}.sub{color:#666;margin:0 0 18px}
 <script>
 const SEED=[{"handle": "seb.ai", "media_type": 8, "date": "2026-12-13", "taken_at": 1797134680, "url": "https://www.instagram.com/p/Dg3-nS1mMkK/", "shortcode": "Dg3-nS1mMkK", "text": "Someone reportedly made $114K selling AI Santa videos in just 5 days. 🎅\n\nSo I broke down how to build an entire AI-powered Santa video business using six specialized agents.\n\nHere’s how the machine works:\n\n🎁 Agent 1 — Collects personalized video orders.\n📝 Agent 2 — Writes Santa’s personalized script.\n🎥 Agent 3 — Generates realistic Santa videos.\n🎙️ Agent 4 — Creates Santa’s voice.\n📩 Agent 5 — Delivers the finished video to the customer.\n📈 Agent 6 — Creates marketing campaigns and advertisements.\n\nThe idea is simple: parents order a personalized Christmas video, and AI handles most of the production workflow.\n\nAt $19.99 per video:\n\n100 orders = $1,999\n500 orders = $9,995\n1,000 orders = $19,990\n\nChristmas is right around the corner.\n\nComment “SANTAVID” and I’ll send you the master prompt, all six agent configurations, the AI tools and the complete step-by-step setup guide.\n\nSave this post and follow @seb.ai for more AI business ideas.\n\n#aibusiness #aitools #aiagents #christmas #santa", "likes": 60, "comments": 88, "views": 0, "baseline_n": 6, "baseline_mediana": 136.5, "lift": 0.44, "age_h": 7.9, "views_h": 0.0, "score": 236, "theme": "Natal com IA — e contra a IA", "fmt": "Carrossel", "text_short": "Someone reportedly made $114K selling AI Santa videos in just 5 days. 🎅 So I broke down how to build an entire AI-powered Santa video business using six specialized agents. Here’s how the machine works: 🎁 Agent 1 — Colle", "categoria": "Entrega", "origem": "Monitor 13/12", "status": "ideia", "titulo_pt": "Papai Noel de IA faturou US$ 114 mil em 5 dias", "resumo_pt": "Um criador montou um negócio de vídeos personalizados de Papai Noel com IA, usando 6 agentes especializados, e faturou US$ 114 mil em 5 dias vendendo os vídeos para famílias.", "leitura": "O que funciona: número absurdo + prazo curto + bastidor do sistema. Não é sobre Natal, é sobre montar uma máquina de vender com agentes.", "ganchos": ["US$ 114 mil em 5 dias vendendo Papai Noel de IA", "6 agentes de IA montaram um negócio de Natal sozinhos", "O Papai Noel virou funcionário de IA — e faturou mais que muita loja"], "angulo": "Mostrar a máquina por trás: os 6 agentes e o que cada um faz, com CTA de entrega (comenta NATAL e recebe o mapa dos agentes).", "formato_sugerido": "Carrossel de entrega, 7 slides, CTA comenta NATAL"}, {"handle": "artificialintelligenceee", "media_type": 8, "date": "2026-12-12", "taken_at": 1797107401, "url": "https://www.instagram.com/p/Dg3KqcCoxDm/", "shortcode": "Dg3KqcCoxDm", "text": "OpenAI has published a report on how much electricity and water ChatGPT actually uses.\n\nA typical ChatGPT request uses around 0.33 watt-hours of electricity, about the same as watching TV for 15 seconds.\n\nBetween March and July 2026, electricity use per request dropped by 27%.\n\nDuring the same period, direct water consumption per request fell by 49%.\n\nFollow us (👉 @artificialintelligenceee) for everything latest from the AI world.\n\nSource: OpenAI.", "likes": 1352, "comments": 40, "views": 0, "baseline_n": 13, "baseline_mediana": 504, "lift": 2.68, "age_h": 15.5, "views_h": 0.0, "score": 1432, "theme": "Energia, custo e poder da IA", "fmt": "Carrossel", "text_short": "OpenAI has published a report on how much electricity and water ChatGPT actually uses. A typical ChatGPT request uses around 0.33 watt-hours of electricity, about the same as watching TV for 15 seconds. Between March and", "categoria": "News", "origem": "Monitor 13/12", "status": "ideia", "titulo_pt": "Quanto de energia gasta uma pergunta ao ChatGPT?", "resumo_pt": "A OpenAI publicou um relatório de energia e água do ChatGPT: uma pergunta típica gasta cerca de 0,33 Wh, o mesmo que uma TV ligada por 15 segundos.", "leitura": "O que funciona: dado oficial que desmonta o senso comum dos dois lados — nem vilão do planeta, nem custo zero. Comparação doméstica torna o número memorável.", "ganchos": ["Uma pergunta ao ChatGPT gasta o mesmo que 15 segundos de TV", "A OpenAI abriu a conta de luz do ChatGPT", "0,33 Wh: o número que encerra a briga sobre IA e energia"], "angulo": "News com comparação visual: pergunta ao ChatGPT × TV × geladeira × banho, fechando com o que isso muda para quem usa IA todo dia.", "formato_sugerido": "Carrossel news, 6 slides, capa com o número 0,33 Wh"}];
 let tab='ideia';
+// Cliente do banco: ?cliente=<slug>. Sem parâmetro (ou intus-hub) = comportamento atual do Intus Hub.
+// Os demais clientes têm o esqueleto pronto; as fichas filtram pela coluna `cliente` da tabela
+// pautas_banco (SQL em supabase/pautas-banco-cliente.sql). Sem a coluna, o banco novo mostra
+// vazio com aviso discreto, sem quebrar o do Intus.
+const CLIENTES_BANCO={'intus-hub':{nome:'Intus Hub',radar:'pautas-intus-hub.html'},'bnb-connect':{nome:'BNB Connect',radar:'pautas-bnb-connect.html'},'motofacil':{nome:'Moto Fácil',radar:'pautas-motofacil.html'},'ctg-sentinela':{nome:'CTG Sentinela',radar:'pautas-ctg-sentinela.html'},'monaco-labelle':{nome:'Mônaco/LaBelle',radar:'pautas-monaco-labelle.html'},'servitec':{nome:'Servitec',radar:'pautas-servitec.html'}};
+const SLUG_BANCO=new URLSearchParams(location.search).get('cliente')||'intus-hub';
+const CFG_BANCO=CLIENTES_BANCO[SLUG_BANCO]||CLIENTES_BANCO['intus-hub'];
+const EH_INTUS=SLUG_BANCO==='intus-hub';
+if(!EH_INTUS){
+ document.title='Banco de pautas — '+CFG_BANCO.nome;
+ document.getElementById('clienteTag').textContent=CFG_BANCO.nome.toUpperCase()+' · MIDIAMIND';
+ document.getElementById('navRadar').href=CFG_BANCO.radar;
+ document.getElementById('navBanco').href='banco-pautas.html?cliente='+SLUG_BANCO;
+ document.getElementById('navVoltar').href='dashboard-cliente.html?cliente='+SLUG_BANCO;
+ document.getElementById('bancoSub').textContent='Pautas escolhidas no radar e fichadas, prontas para virar material. Esqueleto pronto — entra em uso quando a varredura semanal ligar.';
+ const fCat=document.getElementById('fCat');fCat.innerHTML='<option value="">Categoria: todas (a definir)</option>';
+}
 function load(){try{return JSON.parse(localStorage.getItem('bancoPautasV2')||'null')}catch(e){return null}}
-let items=SEED;
+let items=EH_INTUS?SEED:[];
 const SB='https://pgqpdjtandledmrgmych.supabase.co/rest/v1/pautas_banco';
 const KEY='sb_publishable_tFx7JYCHVE138hba9Qq4sQ_4RPnJLVv';
-async function loadRemote(){try{const r=await fetch(SB+'?select=*&order=criado_em.desc',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});if(!r.ok)return;const rows=await r.json();if(rows.length){items=rows.map(x=>({...x,theme:x.tema,fmt:x.formato,text_short:x.resumo_pt,text:x.legenda_original,status:x.status==='produzida'?'produzida':'ideia'}));render()}}catch(e){}}
+async function loadRemote(){try{
+ const filtro=EH_INTUS?'':'&cliente=eq.'+encodeURIComponent(SLUG_BANCO);
+ const r=await fetch(SB+'?select=*&order=criado_em.desc'+filtro,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
+ if(!r.ok){if(!EH_INTUS){const av=document.getElementById('bancoAviso');av.style.display='';av.textContent='Banco ainda não ligado para este cliente: falta rodar o SQL que adiciona a coluna cliente em pautas_banco (supabase/pautas-banco-cliente.sql). As fichas aparecem aqui depois disso e da primeira varredura.';render()}return}
+ const rows=await r.json();
+ if(rows.length){items=rows.map(x=>({...x,theme:x.tema,fmt:x.formato,text_short:x.resumo_pt,text:x.legenda_original,status:x.status==='produzida'?'produzida':'ideia'}));render()}
+ else if(!EH_INTUS){render()}
+}catch(e){if(!EH_INTUS){const av=document.getElementById('bancoAviso');av.style.display='';av.textContent='Banco ainda não ligado para este cliente: falta rodar o SQL que adiciona a coluna cliente em pautas_banco (supabase/pautas-banco-cliente.sql). As fichas aparecem aqui depois disso e da primeira varredura.';render()}}}
 function save(){localStorage.setItem('bancoPautasV2',JSON.stringify(items))}
 const temaSel=document.getElementById('fTema');
 [...new Set(items.map(p=>p.theme))].forEach(t=>{const o=document.createElement('option');o.textContent=t;o.value=t;temaSel.appendChild(o)});
@@ -57,7 +82,7 @@ function render(){
  const list=items.filter(p=>p.status===tab&&(!cat||p.categoria===cat)&&(!fmt||p.fmt===fmt)&&(!tema||p.theme===tema)&&(!q||(p.text||'').toLowerCase().includes(q)||p.handle.toLowerCase().includes(q)));
  document.getElementById('count').textContent=list.length+(tab==='ideia'?' ideias guardadas':' pautas produzidas');
  const grid=document.getElementById('grid');grid.innerHTML='';
- if(!list.length){grid.innerHTML='<div class="empty">Nada aqui com esses filtros.<br>Salve pautas no monitor das 9h ou ajuste os filtros.</div>';return}
+ if(!list.length){grid.innerHTML='<div class="empty">'+(EH_INTUS?'Nada aqui com esses filtros.<br>Salve pautas no monitor das 9h ou ajuste os filtros.':'Nenhuma pauta guardada ainda.<br>Quando o radar semanal ligar, as pautas escolhidas e fichadas aparecem aqui.')+'</div>';return}
  list.forEach(p=>{
   const d=document.createElement('div');d.className='card';
   d.innerHTML=`<div class="top"><span>@${esc(p.handle)} · ${esc(p.origem||'')}</span><span class="badge ${p.fmt}">${p.fmt}</span></div>
@@ -66,7 +91,7 @@ function render(){
   <p>${esc(p.resumo_pt||p.text_short||p.text)}</p>
   ${(p.leitura||p.ganchos)?`<button onclick="const d=this.nextElementSibling;const open=d.style.display!=='none';d.style.display=open?'none':'flex';this.textContent=open?'Ver ficha completa \u25bc':'Fechar ficha \u25b2'" style="padding:9px;border-radius:10px;border:2px solid #1a1a1a;background:#FFF1E0;font-weight:800;cursor:pointer">Ver ficha completa \u25bc</button><div style="display:none;flex-direction:column;gap:8px">${p.leitura?`<p style="background:#FFF8EE;border:1px solid #FFD9B3;border-radius:10px;padding:10px"><b>Leitura:</b> ${esc(p.leitura)}</p>`:''}
   ${p.ganchos?`<div><b style="font-size:13px">3 ideias de gancho</b><ol style="margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.55">${p.ganchos.map(g=>`<li>${esc(g)}</li>`).join('')}</ol></div>`:''}
-  ${p.angulo?`<p><b>Ângulo para o Diego:</b> ${esc(p.angulo)}</p>`:''}
+  ${p.angulo?`<p><b>${EH_INTUS?'Ângulo para o Diego':'Ângulo'}:</b> ${esc(p.angulo)}</p>`:''}
   ${p.formato_sugerido?`<p class="metrics"><b>Formato sugerido:</b> ${esc(p.formato_sugerido)}</p>`:''}
   </div>`:''}
   <div class="metrics"><b>${(p.views||0).toLocaleString('pt-BR')}</b> views · <b>${(p.likes||0).toLocaleString('pt-BR')}</b> curtidas · <b>${(p.comments||0).toLocaleString('pt-BR')}</b> comentários · lift <b>${p.lift||0}x</b></div>
@@ -77,7 +102,7 @@ function render(){
   grid.appendChild(d);
  });
 }
-function produzir(url){const p=items.find(x=>x.url===url);if(p){p.status='produzida';save();patchRemote(url,{status:'produzida'});render();alert('Pauta enviada para a produção do Diego e movida para Produzidas. (Protótipo: a ligação com o painel entra na versão final.)')}}
+function produzir(url){const p=items.find(x=>x.url===url);if(p){p.status='produzida';save();patchRemote(url,{status:'produzida'});render();alert(EH_INTUS?'Pauta enviada para a produção do Diego e movida para Produzidas. (Protótipo: a ligação com o painel entra na versão final.)':'Pauta movida para Produzidas. (Protótipo: a ligação com o painel entra na versão final.)')}}
 function descartar(url){items=items.filter(x=>x.url!==url);save();patchRemote(url,{status:'descartada'});render()}
 async function patchRemote(url,body){try{await fetch(SB+'?url=eq.'+encodeURIComponent(url),{method:'PATCH',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){}}
 function voltar(url){const p=items.find(x=>x.url===url);if(p){p.status='ideia';save();render()}}
