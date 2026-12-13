@@ -661,15 +661,25 @@
       <div id="calRoot"></div>
     </section>
 
-    <!-- ============ PAUTAS POR TEMA ============ -->
+    <!-- ============ PAUTAS: sub-abas Radar | Banco ============ -->
     <section class="view" id="view-pautas">
       <div class="section">
         <div class="card">
-          <h2>📈 Pautas por tema — Intus Hub</h2>
-          <p style="margin:0 0 12px;">Varredura diária dos 66 perfis de IA monitorados (ScrapeCreators), ranqueada por tema — repetição entre perfis, lift e velocidade. <span id="pautasEdicaoAtual">Edição mais recente</span> · <a id="pautasAbrir" href="pautas-intus-hub.html" target="_blank" rel="noopener">Abrir o relatório em tela cheia ↗</a></p>
-          <div id="pautasEdicoes" style="display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px;"><span class="note" style="margin:0;">Carregando edições...</span></div>
-          <iframe id="pautasFrame" src="pautas-intus-hub.html" title="Pautas por tema — Intus Hub" style="width:100%; height:1500px; border:2px solid var(--line-strong); border-radius:8px; background:#fff;"></iframe>
-          <p class="note" style="margin:12px 0 0;">O monitoramento de pautas por tema está ativo por enquanto só para o Intus Hub. Para outros clientes, a rotina semanal chega depois — a aba só aparece para os clientes da lista <span class="mono">PAUTAS_CLIENTES</span> no script desta página.</p>
+          <h2>Pautas — Intus Hub</h2>
+          <div class="hoje-pills" role="tablist" aria-label="Pautas: Radar ou Banco">
+            <button class="active" id="pautasBtnRadar" onclick="setPautasTab('radar')">Radar</button>
+            <button id="pautasBtnBanco" onclick="setPautasTab('banco')">Banco</button>
+          </div>
+          <div id="pautasRadar">
+            <p style="margin:0 0 12px;"><strong>Radar de pautas</strong> — varredura diária dos perfis de IA monitorados (ScrapeCreators), ranqueada por tema: repetição entre perfis, lift e velocidade. <span id="pautasEdicaoAtual">Edição mais recente</span> · <a id="pautasAbrir" href="pautas-intus-hub.html" target="_blank" rel="noopener">Abrir o radar em tela cheia ↗</a></p>
+            <div id="pautasEdicoes" style="display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px;"><span class="note" style="margin:0;">Carregando edições...</span></div>
+            <iframe id="pautasFrame" src="pautas-intus-hub.html" title="Radar de pautas — Intus Hub" style="width:100%; height:1500px; border:2px solid var(--line-strong); border-radius:8px; background:#fff;"></iframe>
+          </div>
+          <div id="pautasBanco" style="display:none;">
+            <p style="margin:0 0 12px;"><strong>Banco de pautas</strong> — pautas escolhidas no radar e fichadas, prontas para virar material do Diego. <a href="banco-pautas.html" target="_blank" rel="noopener">Abrir o banco em tela cheia ↗</a></p>
+            <iframe id="bancoFrame" title="Banco de pautas — Intus Hub" style="width:100%; height:1500px; border:2px solid var(--line-strong); border-radius:8px; background:#fff;"></iframe>
+          </div>
+          <p class="note" style="margin:12px 0 0;">O monitoramento de pautas está ativo por enquanto só para o Intus Hub. Para outros clientes, a rotina semanal chega depois — a aba só aparece para os clientes da lista <span class="mono">PAUTAS_CLIENTES</span> no script desta página.</p>
         </div>
       </div>
     </section>
@@ -1941,6 +1951,24 @@
     if (tit && titulo) tit.textContent = titulo;
     document.querySelectorAll("#pautasEdicoes .pill-btn").forEach(function(b){ b.classList.toggle("active", b.dataset.arquivo === arquivo); });
   }
+  // Sub-abas da aba Pautas: Radar (monitor diário) | Banco (pautas escolhidas).
+  function setPautasTab(qual) {
+    var radar = document.getElementById("pautasRadar");
+    var banco = document.getElementById("pautasBanco");
+    var btnRadar = document.getElementById("pautasBtnRadar");
+    var btnBanco = document.getElementById("pautasBtnBanco");
+    if (!radar || !banco) return;
+    var ehBanco = qual === "banco";
+    radar.style.display = ehBanco ? "none" : "";
+    banco.style.display = ehBanco ? "" : "none";
+    if (btnRadar) btnRadar.classList.toggle("active", !ehBanco);
+    if (btnBanco) btnBanco.classList.toggle("active", ehBanco);
+    if (ehBanco) {
+      var frame = document.getElementById("bancoFrame");
+      if (frame && !frame.getAttribute("src")) frame.src = "banco-pautas.html";
+    }
+  }
+  window.setPautasTab = setPautasTab;
   window.setEdicaoPautas = setEdicaoPautas;
   fetch("pautas/edicoes.json").then(function(r){ return r.json(); }).then(function(dados){
     var wrap = document.getElementById("pautasEdicoes");

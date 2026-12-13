@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Banco de Pautas — Intus Hub</title>
+<title>Banco de pautas — Intus Hub</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Archivo,system-ui,sans-serif;background:#FFF8EE;color:#1a1a1a}
 .wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
@@ -24,10 +24,12 @@ h1{font-size:30px;margin:6px 0 2px}.sub{color:#666;margin:0 0 18px}
 .open{font-size:13px;color:#FF6B00;font-weight:700;word-break:break-all}
 .empty{background:#fff;border:2px dashed #ccc;border-radius:16px;padding:28px;text-align:center;color:#777}
 .count{font-weight:800;margin:4px 0 12px}
+.subnav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}.subnav a{padding:9px 16px;border:2px solid #1a1a1a;border-radius:999px;background:#fff;font-weight:800;color:#1a1a1a;text-decoration:none;box-shadow:3px 3px 0 #1a1a1a}.subnav a.on{background:#FF6B00;color:#fff}.subnav .voltar{margin-left:auto;box-shadow:none;border-color:transparent;background:transparent;color:#E14E00;padding:9px 4px}
 </style></head><body><div class="wrap">
 <p style="margin:0;font-weight:800;color:#FF6B00">INTUS HUB · MIDIAMIND</p>
-<h1>Banco de Pautas</h1>
-<p class="sub">Pautas escolhidas do monitor e enviadas por você, prontas para virar material do Diego.</p>
+<h1>Banco de pautas</h1>
+<nav class="subnav" aria-label="Pautas: Radar ou Banco"><a href="pautas-intus-hub.html">Radar</a><a class="on" href="banco-pautas.html" aria-current="page">Banco</a><a class="voltar" href="dashboard-cliente.html?cliente=intus-hub">← Painel do cliente</a></nav>
+<p class="sub">Pautas escolhidas no radar e enviadas por você, prontas para virar material do Diego.</p>
 <div class="tabs"><button id="tabIdeias" class="on">Ideias</button><button id="tabProd">Produzidas</button></div>
 <div class="filters">
 <select id="fCat"><option value="">Categoria: todas</option><option>News</option><option>Educacional</option><option>Meme</option><option>Entrega</option></select>
