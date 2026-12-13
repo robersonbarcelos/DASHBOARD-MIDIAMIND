@@ -2,7 +2,7 @@
 
 Radar ligado em 13/12/2026 com os 19 perfis aprovados pelo Roberson, vindos da
 Central de Marca da BNB (bnbconnect.vercel.app, item 00.4 + calendário
-editorial). Varredura semanal às terças ~9h, janela de 7 dias. Primeira edição:
+editorial). Varredura semanal às segundas ao meio-dia, janela de 7 dias. Primeira edição:
 13/12/2026 (64 posts, 13 perfis ativos).
 
 Regra: perfil só entra ou sai quando o Roberson mandar o @ (mesma regra do
