@@ -50,13 +50,24 @@
     },
     "monaco-labelle": {
       "nome": "Mônaco/LaBelle",
-      "ativo": false,
+      "ativo": true,
       "frequencia": "semanal",
-      "dia_proposto": "sexta-feira",
       "perfis_arquivo": "pautas/perfis-monaco-labelle.md",
       "radar_pagina": "pautas-monaco-labelle.html",
       "banco": "banco-pautas.html?cliente=monaco-labelle",
-      "categorias": []
+      "categorias": [
+        "Casamentos e celebrações",
+        "Corporativo e marcas",
+        "Filmagens e produções",
+        "Bastidores e estrutura",
+        "Prova social"
+      ],
+      "dia": "sexta-feira",
+      "hora": "12:00",
+      "janela_dias": 7,
+      "perfis": 18,
+      "categorias_status": "PROVISÓRIAS, aguardando aprovação do Roberson — fichas com classificação provisória sinalizada",
+      "cron": "pautas-monaco-labelle-semanal"
     },
     "servitec": {
       "nome": "Servitec",
