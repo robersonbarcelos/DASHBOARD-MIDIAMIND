@@ -71,13 +71,24 @@
     },
     "servitec": {
       "nome": "Servitec",
-      "ativo": false,
+      "ativo": true,
       "frequencia": "semanal",
-      "dia_proposto": "quarta-feira",
       "perfis_arquivo": "pautas/perfis-servitec.md",
       "radar_pagina": "pautas-servitec.html",
       "banco": "banco-pautas.html?cliente=servitec",
-      "categorias": []
+      "categorias": [
+        "Soluções em Campo",
+        "Servitec Explica",
+        "Ofertas da Semana",
+        "Legado e Bastidores",
+        "Datas e Campanhas"
+      ],
+      "dia": "segunda-feira",
+      "hora": "14:00",
+      "janela_dias": 7,
+      "perfis": 14,
+      "categorias_status": "linhas editoriais aprovadas da Servitec aplicadas como categorias do feed — aguardando o Roberson confirmar essa aplicação",
+      "cron": "pautas-servitec-semanal"
     }
   }
 }
