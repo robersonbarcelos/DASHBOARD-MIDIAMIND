@@ -1,6 +1,13 @@
 {
  "edicoes": [
   {
+   "data": "2026-12-14",
+   "arquivo": "pautas/2026-12-14.html",
+   "tema_top": "Astra construindo: ilusão, jogos 3D e o risco de ver/ouvir tudo",
+   "posts": 108,
+   "perfis": 32
+  },
+  {
    "data": "2026-12-13",
    "arquivo": "pautas/2026-12-13.html",
    "tema_top": "GPT-6.3 Astra na prática: jogos, 3D, vídeo e áudio",
