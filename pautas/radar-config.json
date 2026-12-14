@@ -29,13 +29,24 @@
     },
     "ctg-sentinela": {
       "nome": "CTG Sentinela",
-      "ativo": false,
+      "ativo": true,
       "frequencia": "semanal",
-      "dia_proposto": "segunda-feira",
       "perfis_arquivo": "pautas/perfis-ctg-sentinela.md",
       "radar_pagina": "pautas-ctg-sentinela.html",
       "banco": "banco-pautas.html?cliente=ctg-sentinela",
-      "categorias": []
+      "categorias": [
+        "História e tradição",
+        "Identidade e pertencimento",
+        "Criança e invernada",
+        "Humor e ditados"
+      ],
+      "dia": "segunda-feira",
+      "hora": "13:00",
+      "janela_dias": 7,
+      "perfis": 25,
+      "categorias_status": "provisórias, a confirmar com o Roberson — fichas com classificação provisória sinalizada",
+      "primeira_edicao": "2026-12-13",
+      "cron": "pautas-ctg-semanal"
     },
     "monaco-labelle": {
       "nome": "Mônaco/LaBelle",
