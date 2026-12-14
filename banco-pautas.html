@@ -59,7 +59,7 @@ if(!EH_INTUS){
  document.getElementById('navBanco').href='banco-pautas.html?cliente='+SLUG_BANCO;
  document.getElementById('navVoltar').href='dashboard-cliente.html?cliente='+SLUG_BANCO;
  document.getElementById('bancoSub').textContent='Pautas escolhidas no radar e fichadas, prontas para virar material. Esqueleto pronto — entra em uso quando a varredura semanal ligar.';
- const fCat=document.getElementById('fCat');fCat.innerHTML='<option value="">Categoria: todas (a definir)</option>';
+ const fCat=document.getElementById('fCat');const CATS_BANCO={'bnb-connect':['Mito ou Realidade','Por Dentro da Gestão','Resultados que Comprovam','Casas com Alma','Lugares que Inspiram'],'ctg-sentinela':['História e tradição','Criança e invernada','Memória do Sentinela','Eventos e rodeio','Identidade e pertencimento']};const catsCli=CATS_BANCO[SLUG_BANCO]||[];fCat.innerHTML='<option value="">Categoria: todas'+(catsCli.length?'':' (a definir)')+'</option>'+catsCli.map(c=>'<option>'+c+'</option>').join('');
 }
 function load(){try{return JSON.parse(localStorage.getItem('bancoPautasV2')||'null')}catch(e){return null}}
 let items=EH_INTUS?SEED:[];

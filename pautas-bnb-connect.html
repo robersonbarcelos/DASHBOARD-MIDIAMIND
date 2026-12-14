@@ -19,7 +19,7 @@ button.salvar:disabled{background:#8a7f6d;cursor:default}
 </style></head><body>
 <header><h1>Radar de pautas — BNB Connect</h1>
 <nav class="subnav" aria-label="Pautas: Radar ou Banco"><a class="on" href="pautas-bnb-connect.html" aria-current="page">Radar</a><a href="banco-pautas.html?cliente=bnb-connect">Banco</a><a class="voltar" href="dashboard-cliente.html?cliente=bnb-connect">← Painel do cliente</a></nav>
-<p class="sub">Edição de 13/12/2026 · primeira varredura · janela de 7 dias · ranking por tema: repetição entre perfis distintos, lift vs mediana do perfil e velocidade (views/hora). Categorias do feed da BNB ainda a definir — classificação provisória nas fichas.</p>
+<p class="sub">Edição de 13/12/2026 · primeira varredura · janela de 7 dias · ranking por tema: repetição entre perfis distintos, lift vs mediana do perfil e velocidade (views/hora). Categorias do feed da BNB aprovadas: Mito ou Realidade, Por Dentro da Gestão, Resultados que Comprovam, Casas com Alma e Lugares que Inspiram.</p>
 <div class="stats">
 <div class="stat"><b>19</b><span>perfis monitorados</span></div>
 <div class="stat"><b>64</b><span>posts na semana</span></div>
@@ -57,7 +57,7 @@ async function salvarPauta(url,btn){
  const p=POSTS.find(x=>x.url===url);if(!p)return;
  btn.disabled=true;btn.textContent='Salvando…';
  try{
-  const r=await fetch('https://pgqpdjtandledmrgmych.supabase.co/rest/v1/pautas_banco',{method:'POST',headers:{apikey:'sb_publishable_tFx7JYCHVE138hba9Qq4sQ_4RPnJLVv',Authorization:'Bearer sb_publishable_tFx7JYCHVE138hba9Qq4sQ_4RPnJLVv','Content-Type':'application/json',Prefer:'resolution=ignore-duplicates'},body:JSON.stringify({url:p.url,handle:p.handle,tema:p.theme,categoria:'A definir (provisório)',formato:p.fmt,origem:'Radar BNB 13/12',status:'aguardando_ficha',cliente:'bnb-connect',legenda_original:p.text,likes:p.likes,views:p.views,comments:p.comments,lift:p.lift})});
+  const r=await fetch('https://pgqpdjtandledmrgmych.supabase.co/rest/v1/pautas_banco',{method:'POST',headers:{apikey:'sb_publishable_tFx7JYCHVE138hba9Qq4sQ_4RPnJLVv',Authorization:'Bearer sb_publishable_tFx7JYCHVE138hba9Qq4sQ_4RPnJLVv','Content-Type':'application/json',Prefer:'resolution=ignore-duplicates'},body:JSON.stringify({url:p.url,handle:p.handle,tema:p.theme,categoria:'A definir',formato:p.fmt,origem:'Radar BNB 13/12',status:'aguardando_ficha',cliente:'bnb-connect',legenda_original:p.text,likes:p.likes,views:p.views,comments:p.comments,lift:p.lift})});
   if(!r.ok)throw new Error('HTTP '+r.status);
   btn.textContent='Salva no banco ✓';
  }catch(e){

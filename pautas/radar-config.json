@@ -8,12 +8,18 @@
       "perfis_arquivo": "pautas/perfis-bnb-connect.md",
       "radar_pagina": "pautas-bnb-connect.html",
       "banco": "banco-pautas.html?cliente=bnb-connect",
-      "categorias": [],
+      "categorias": [
+        "Mito ou Realidade",
+        "Por Dentro da Gestão",
+        "Resultados que Comprovam",
+        "Casas com Alma",
+        "Lugares que Inspiram"
+      ],
       "dia": "segunda-feira",
       "hora": "12:00",
       "janela_dias": 7,
       "perfis": 19,
-      "categorias_status": "a definir com o Roberson — fichas com classificação provisória sinalizada",
+      "categorias_status": "aprovadas pelo Roberson em 13/12/2026 (Glauce é voz transversal; notícia de mercado entra como subtema de Mito ou Realidade)",
       "primeira_edicao": "2026-12-13",
       "cron": "pautas-bnb-semanal"
     },
@@ -36,15 +42,16 @@
       "banco": "banco-pautas.html?cliente=ctg-sentinela",
       "categorias": [
         "História e tradição",
-        "Identidade e pertencimento",
         "Criança e invernada",
-        "Humor e ditados"
+        "Memória do Sentinela",
+        "Eventos e rodeio",
+        "Identidade e pertencimento"
       ],
       "dia": "segunda-feira",
       "hora": "13:00",
       "janela_dias": 7,
       "perfis": 25,
-      "categorias_status": "provisórias, a confirmar com o Roberson — fichas com classificação provisória sinalizada",
+      "categorias_status": "aprovadas pelo Roberson em 13/12/2026 (humor e ditados como subtema de Identidade e pertencimento)",
       "primeira_edicao": "2026-12-13",
       "cron": "pautas-ctg-semanal"
     },
