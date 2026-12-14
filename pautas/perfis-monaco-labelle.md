@@ -1,10 +1,11 @@
 # Perfis monitorados — Radar de pautas · Mônaco/LaBelle
 
-Radar ligado em 14/12/2026 com os 18 perfis aprovados pelo Roberson, vindos do
+Radar ligado em 14/12/2026 com os 20 perfis aprovados pelo Roberson (18 brasileiros do mapeamento
+nacional + 2 internacionais de referência aprovados em 14/12/2026), vindos do
 mapeamento de concorrentes de banheiros móveis de luxo para
 eventos/casamentos/filmagens (Google Brasil + Instagram confirmado, sem
-banheiro químico de obra). Varredura semanal às sextas-feiras ao meio-dia,
-janela de 7 dias. Primeira edição: próxima sexta após o merge desta base.
+banheiro químico de obra). Varredura semanal às segundas-feiras às 16h,
+janela de 7 dias.
 
 Regra: perfil só entra ou sai quando o Roberson mandar o @ (mesma regra do
 radar do Intus Hub). Locares ficou fora por decisão do
@@ -43,3 +44,8 @@ spaco10primeoficial — Spaço 10 Prime, TO, atende o Brasil, maior audiência
 tendasaluban — Tendas Aluban, GO/RN/MG, fabricação própria
 mfeventosmg — MF Eventos, Divinópolis/MG
 ativalocacaooficial — Ativa Locação, Ribeirão Preto/SP, gigante entrando no luxo
+
+## Internacionais / referência
+
+banosvip.ccs — Baños VIP Caracas, Venezuela, ~4,3 mil seg., tour falado no espelho que converte em pedido de preço
+blux.py — Blux Deluxe Toilets, Paraguai, ~1,1 mil seg., vídeos curtos bem editados, identidade verde-escura elegante
