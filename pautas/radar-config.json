@@ -25,13 +25,24 @@
     },
     "motofacil": {
       "nome": "Moto Fácil",
-      "ativo": false,
+      "ativo": true,
       "frequencia": "semanal",
-      "dia_proposto": "quinta-feira",
       "perfis_arquivo": "pautas/perfis-motofacil.md",
       "radar_pagina": "pautas-motofacil.html",
       "banco": "banco-pautas.html?cliente=motofacil",
-      "categorias": []
+      "categorias": [
+        "Ofertas e condições",
+        "Prova de entrega",
+        "Objeções e dúvidas",
+        "Estoque e novidades",
+        "Bastidores e humor"
+      ],
+      "dia": "segunda-feira",
+      "hora": "15:00",
+      "janela_dias": 7,
+      "perfis": 6,
+      "categorias_status": "PROVISÓRIAS, aguardando aprovação do Roberson — fichas com classificação provisória sinalizada",
+      "cron": "pautas-motofacil-semanal"
     },
     "ctg-sentinela": {
       "nome": "CTG Sentinela",
