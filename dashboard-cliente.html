@@ -665,21 +665,21 @@
     <section class="view" id="view-pautas">
       <div class="section">
         <div class="card">
-          <h2>Pautas — Intus Hub</h2>
+          <h2 id="pautasTitulo">Pautas — Intus Hub</h2>
           <div class="hoje-pills" role="tablist" aria-label="Pautas: Radar ou Banco">
             <button class="active" id="pautasBtnRadar" onclick="setPautasTab('radar')">Radar</button>
             <button id="pautasBtnBanco" onclick="setPautasTab('banco')">Banco</button>
           </div>
           <div id="pautasRadar">
-            <p style="margin:0 0 12px;"><strong>Radar de pautas</strong> — varredura diária dos perfis de IA monitorados (ScrapeCreators), ranqueada por tema: repetição entre perfis, lift e velocidade. <span id="pautasEdicaoAtual">Edição mais recente</span> · <a id="pautasAbrir" href="pautas-intus-hub.html" target="_blank" rel="noopener">Abrir o radar em tela cheia ↗</a></p>
+            <p style="margin:0 0 12px;"><strong>Radar de pautas</strong> <span id="pautasRadarDesc">— varredura diária dos perfis de IA monitorados (ScrapeCreators), ranqueada por tema: repetição entre perfis, lift e velocidade.</span> <span id="pautasEdicaoAtual">Edição mais recente</span> · <a id="pautasAbrir" href="pautas-intus-hub.html" target="_blank" rel="noopener">Abrir o radar em tela cheia ↗</a></p>
             <div id="pautasEdicoes" style="display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px;"><span class="note" style="margin:0;">Carregando edições...</span></div>
-            <iframe id="pautasFrame" src="pautas-intus-hub.html" title="Radar de pautas — Intus Hub" style="width:100%; height:1500px; border:2px solid var(--line-strong); border-radius:8px; background:#fff;"></iframe>
+            <iframe id="pautasFrame" title="Radar de pautas" style="width:100%; height:1500px; border:2px solid var(--line-strong); border-radius:8px; background:#fff;"></iframe>
           </div>
           <div id="pautasBanco" style="display:none;">
-            <p style="margin:0 0 12px;"><strong>Banco de pautas</strong> — pautas escolhidas no radar e fichadas, prontas para virar material do Diego. <a href="banco-pautas.html" target="_blank" rel="noopener">Abrir o banco em tela cheia ↗</a></p>
-            <iframe id="bancoFrame" title="Banco de pautas — Intus Hub" style="width:100%; height:1500px; border:2px solid var(--line-strong); border-radius:8px; background:#fff;"></iframe>
+            <p style="margin:0 0 12px;"><strong>Banco de pautas</strong> <span id="pautasBancoDesc">— pautas escolhidas no radar e fichadas, prontas para virar material do Diego.</span> <a id="pautasBancoAbrir" href="banco-pautas.html" target="_blank" rel="noopener">Abrir o banco em tela cheia ↗</a></p>
+            <iframe id="bancoFrame" title="Banco de pautas" style="width:100%; height:1500px; border:2px solid var(--line-strong); border-radius:8px; background:#fff;"></iframe>
           </div>
-          <p class="note" style="margin:12px 0 0;">O monitoramento de pautas está ativo por enquanto só para o Intus Hub. Para outros clientes, a rotina semanal chega depois — a aba só aparece para os clientes da lista <span class="mono">PAUTAS_CLIENTES</span> no script desta página.</p>
+          <p class="note" id="pautasNota" style="margin:12px 0 0;">Radar diário ativo no Intus Hub. BNB Connect, Moto Fácil, CTG Sentinela, Mônaco/LaBelle e Servitec têm o esqueleto pronto (Radar + Banco) aguardando a lista de perfis para ligar a varredura semanal — um cliente por dia da semana.</p>
         </div>
       </div>
     </section>
@@ -1931,14 +1931,44 @@
   window.setViewPainel = setView;
   tabButtons.forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.view); }); });
   railButtons.forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.view); }); });
-  // Aba Pautas: só para os clientes com monitoramento de pautas ativo (começa pelo Intus Hub).
-  var PAUTAS_CLIENTES = ["intus-hub"];
-  try {
-    var slugPautas = (typeof CLIENTE_SLUG !== "undefined") ? CLIENTE_SLUG : "";
-    if (PAUTAS_CLIENTES.indexOf(slugPautas) === -1) {
-      document.querySelectorAll('[data-view="pautas"]').forEach(function(b){ b.style.display = "none"; });
+  // Aba Pautas (sub-abas Radar | Banco): Intus Hub com radar diário ativo;
+  // BNB, Moto Fácil, CTG, Mônaco/LaBelle e Servitec com o esqueleto pronto,
+  // aguardando a lista de perfis para ligar a varredura semanal (1x/semana).
+  var PAUTAS_CONFIG = {
+    "intus-hub":      { nome: "Intus Hub",      radar: "pautas-intus-hub.html",      banco: "banco-pautas.html",                        ativo: true },
+    "bnb-connect":    { nome: "BNB Connect",    radar: "pautas-bnb-connect.html",    banco: "banco-pautas.html?cliente=bnb-connect",    ativo: false },
+    "motofacil":      { nome: "Moto Fácil",     radar: "pautas-motofacil.html",      banco: "banco-pautas.html?cliente=motofacil",      ativo: false },
+    "ctg-sentinela":  { nome: "CTG Sentinela",  radar: "pautas-ctg-sentinela.html",  banco: "banco-pautas.html?cliente=ctg-sentinela",  ativo: false },
+    "monaco-labelle": { nome: "Mônaco/LaBelle", radar: "pautas-monaco-labelle.html", banco: "banco-pautas.html?cliente=monaco-labelle", ativo: false },
+    "servitec":       { nome: "Servitec",       radar: "pautas-servitec.html",       banco: "banco-pautas.html?cliente=servitec",       ativo: false }
+  };
+  var slugPautas = "";
+  try { slugPautas = new URLSearchParams(location.search).get("cliente") || ""; } catch (e) { slugPautas = ""; }
+  var cfgPautas = PAUTAS_CONFIG[slugPautas] || null;
+  if (!cfgPautas) {
+    document.querySelectorAll('[data-view="pautas"]').forEach(function(b){ b.style.display = "none"; });
+  } else {
+    var titPautas = document.getElementById("pautasTitulo");
+    if (titPautas) titPautas.textContent = "Pautas — " + cfgPautas.nome;
+    var frameRadar = document.getElementById("pautasFrame");
+    if (frameRadar) { frameRadar.src = cfgPautas.radar; frameRadar.title = "Radar de pautas — " + cfgPautas.nome; }
+    var abrirRadar = document.getElementById("pautasAbrir");
+    if (abrirRadar) abrirRadar.href = cfgPautas.radar;
+    var abrirBanco = document.getElementById("pautasBancoAbrir");
+    if (abrirBanco) abrirBanco.href = cfgPautas.banco;
+    var frameBanco = document.getElementById("bancoFrame");
+    if (frameBanco) frameBanco.title = "Banco de pautas — " + cfgPautas.nome;
+    if (!cfgPautas.ativo) {
+      var descRadar = document.getElementById("pautasRadarDesc");
+      if (descRadar) descRadar.textContent = "— esqueleto pronto, aguardando a lista de perfis para ligar a varredura semanal (1x/semana), ranqueada por tema: repetição entre perfis, lift e velocidade.";
+      var descBanco = document.getElementById("pautasBancoDesc");
+      if (descBanco) descBanco.textContent = "— pautas escolhidas no radar e fichadas, prontas para virar material. Ainda vazio: entra em uso quando o radar ligar.";
+      var edicoesWrap = document.getElementById("pautasEdicoes");
+      if (edicoesWrap) edicoesWrap.style.display = "none";
+      var edicaoAtual = document.getElementById("pautasEdicaoAtual");
+      if (edicaoAtual) edicaoAtual.style.display = "none";
     }
-  } catch (e) { /* sem slug: a aba fica escondida até o cliente carregar */ }
+  }
 
   // Lista de edições diárias de pautas (pautas/edicoes.json, do mais recente ao mais antigo):
   // clica numa edição e ela abre completa no iframe, sem sair do painel.
@@ -1965,12 +1995,12 @@
     if (btnBanco) btnBanco.classList.toggle("active", ehBanco);
     if (ehBanco) {
       var frame = document.getElementById("bancoFrame");
-      if (frame && !frame.getAttribute("src")) frame.src = "banco-pautas.html";
+      if (frame && !frame.getAttribute("src")) frame.src = cfgPautas ? cfgPautas.banco : "banco-pautas.html";
     }
   }
   window.setPautasTab = setPautasTab;
   window.setEdicaoPautas = setEdicaoPautas;
-  fetch("pautas/edicoes.json").then(function(r){ return r.json(); }).then(function(dados){
+  if (slugPautas === "intus-hub") fetch("pautas/edicoes.json").then(function(r){ return r.json(); }).then(function(dados){
     var wrap = document.getElementById("pautasEdicoes");
     if (!wrap || !dados.edicoes || !dados.edicoes.length) return;
     wrap.innerHTML = "";
