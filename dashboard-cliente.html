@@ -2000,21 +2000,46 @@
   }
   window.setPautasTab = setPautasTab;
   window.setEdicaoPautas = setEdicaoPautas;
+  // Data no formato pt-BR: 2026-12-16 vira 16-12-2026.
+  function fmtDataPautas(iso) {
+    var p = String(iso || "").split("-");
+    return p.length === 3 ? p[2] + "-" + p[1] + "-" + p[0] : iso;
+  }
   if (slugPautas === "intus-hub") fetch("pautas/edicoes.json").then(function(r){ return r.json(); }).then(function(dados){
     var wrap = document.getElementById("pautasEdicoes");
     if (!wrap || !dados.edicoes || !dados.edicoes.length) return;
     wrap.innerHTML = "";
-    dados.edicoes.forEach(function(e, i){
+    // Só a edição do dia e a anterior ficam visíveis, com a data no botão;
+    // as mais antigas ficam atrás do botão "Anteriores", que abre suspenso.
+    function botaoEdicao(e, i) {
       var b = document.createElement("button");
       b.className = "pill-btn" + (i === 0 ? " active" : "");
       b.dataset.arquivo = e.arquivo;
-      b.textContent = e.data + " · " + e.tema_top + " (" + e.posts + " posts)";
-      b.onclick = function(){ setEdicaoPautas(e.arquivo, "Edição " + e.data + " — " + e.tema_top); };
-      wrap.appendChild(b);
-    });
+      b.textContent = fmtDataPautas(e.data);
+      b.title = e.tema_top + " (" + e.posts + " posts)";
+      b.onclick = function(){ setEdicaoPautas(e.arquivo, "Edição " + fmtDataPautas(e.data) + " — " + e.tema_top); };
+      return b;
+    }
+    dados.edicoes.slice(0, 2).forEach(function(e, i){ wrap.appendChild(botaoEdicao(e, i)); });
+    if (dados.edicoes.length > 2) {
+      var anteriores = document.createElement("div");
+      anteriores.style.cssText = "display:none; gap:8px; flex-wrap:wrap; width:100%;";
+      dados.edicoes.slice(2).forEach(function(e, i){ anteriores.appendChild(botaoEdicao(e, i + 2)); });
+      var btnAnteriores = document.createElement("button");
+      btnAnteriores.className = "pill-btn";
+      btnAnteriores.textContent = "Anteriores ▾";
+      btnAnteriores.onclick = function(){
+        var aberto = anteriores.style.display !== "none";
+        anteriores.style.display = aberto ? "none" : "flex";
+        btnAnteriores.textContent = aberto ? "Anteriores ▾" : "Anteriores ▴";
+        btnAnteriores.classList.toggle("active", !aberto);
+      };
+      wrap.appendChild(btnAnteriores);
+      wrap.appendChild(anteriores);
+    }
     var primeira = dados.edicoes[0];
     var tit0 = document.getElementById("pautasEdicaoAtual");
-    if (tit0 && primeira) tit0.textContent = "Edição " + primeira.data + " — " + primeira.tema_top;
+    if (tit0 && primeira) tit0.textContent = "Edição " + fmtDataPautas(primeira.data) + " — " + primeira.tema_top;
   }).catch(function(){ var w = document.getElementById("pautasEdicoes"); if (w) w.innerHTML = ""; });
   if (location.hash === "#financeiro") { setView("perfil"); try { setPerfilTab("financeiro"); } catch (e) { /* aba ainda não carregou */ } }
 
