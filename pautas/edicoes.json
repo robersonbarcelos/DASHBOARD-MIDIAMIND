@@ -1,6 +1,13 @@
 {
  "edicoes": [
   {
+   "data": "2026-12-22",
+   "arquivo": "pautas/2026-12-22.html",
+   "tema_top": "Claude Opus 5.6 chegou — e o Declaude veio junto",
+   "posts": 162,
+   "perfis": 41
+  },
+  {
    "data": "2026-12-21",
    "arquivo": "pautas/2026-12-21.html",
    "tema_top": "Astra uma semana depois: usos impossíveis e o olho que lê tudo",
