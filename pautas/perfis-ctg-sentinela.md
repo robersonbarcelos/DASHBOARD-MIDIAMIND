@@ -33,7 +33,6 @@ sinalizada.
 - ismagramado — como nasceu o gaúcho
 - flordopampaa — Setembro/Semana Farroupilha, tradição como história
 - euiagoprado_ — história do lenço gaúcho
-- cristianeemerpaloschi — contos e lendas gaúchas, material pedagógico
 - acampamentofarroupilhaoficial — "Palavras da Querência": a pilcha
 - garfoebombacha — churrascaria de Canela/RS, expressões do gauchês
 - trapotri — hábitos que entregam que tu és gaúcho
