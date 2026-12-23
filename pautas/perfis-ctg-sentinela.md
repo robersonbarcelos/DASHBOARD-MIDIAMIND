@@ -31,7 +31,6 @@ sinalizada.
 
 - andreiascheferescritora — cultura gaúcha x tradicionalismo, pertencimento
 - ismagramado — como nasceu o gaúcho
-- flordopampaa — Setembro/Semana Farroupilha, tradição como história
 - euiagoprado_ — história do lenço gaúcho
 - acampamentofarroupilhaoficial — "Palavras da Querência": a pilcha
 - garfoebombacha — churrascaria de Canela/RS, expressões do gauchês
