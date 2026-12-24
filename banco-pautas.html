@@ -66,7 +66,7 @@ let items=EH_INTUS?SEED:[];
 const SB='https://pgqpdjtandledmrgmych.supabase.co/rest/v1/pautas_banco';
 const KEY='sb_publishable_tFx7JYCHVE138hba9Qq4sQ_4RPnJLVv';
 async function loadRemote(){try{
- const filtro=EH_INTUS?'':'&cliente=eq.'+encodeURIComponent(SLUG_BANCO);
+ const filtro='&cliente=eq.'+encodeURIComponent(SLUG_BANCO);
  const r=await fetch(SB+'?select=*&order=criado_em.desc'+filtro,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
  if(!r.ok){if(!EH_INTUS){const av=document.getElementById('bancoAviso');av.style.display='';av.textContent='Banco ainda não ligado para este cliente: falta rodar o SQL que adiciona a coluna cliente em pautas_banco (supabase/pautas-banco-cliente.sql). As fichas aparecem aqui depois disso e da primeira varredura.';render()}return}
  const rows=await r.json();
