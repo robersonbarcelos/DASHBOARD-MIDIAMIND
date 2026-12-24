@@ -25,7 +25,7 @@ h1{font-size:30px;margin:6px 0 2px}.sub{color:#666;margin:0 0 18px}
 .empty{background:#fff;border:2px dashed #ccc;border-radius:16px;padding:28px;text-align:center;color:#777}
 .count{font-weight:800;margin:4px 0 12px}
 .subnav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}.subnav a{padding:9px 16px;border:2px solid #1a1a1a;border-radius:999px;background:#fff;font-weight:800;color:#1a1a1a;text-decoration:none;box-shadow:3px 3px 0 #1a1a1a}.subnav a.on{background:#FF6B00;color:#fff}.subnav .voltar{margin-left:auto;box-shadow:none;border-color:transparent;background:transparent;color:#E14E00;padding:9px 4px}
-</style></head><body><div class="wrap">
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="/auth-guard.js"></script></head><body><div class="wrap">
 <p id="clienteTag" style="margin:0;font-weight:800;color:#FF6B00">INTUS HUB · MIDIAMIND</p>
 <h1>Banco de pautas</h1>
 <nav class="subnav" aria-label="Pautas: Radar ou Banco"><a id="navRadar" href="pautas-intus-hub.html">Radar</a><a class="on" id="navBanco" href="banco-pautas.html" aria-current="page">Banco</a><a class="voltar" id="navVoltar" href="dashboard-cliente.html?cliente=intus-hub">← Painel do cliente</a></nav>
@@ -36,16 +36,17 @@ h1{font-size:30px;margin:6px 0 2px}.sub{color:#666;margin:0 0 18px}
 <select id="fCat"><option value="">Categoria: todas</option><option>News</option><option>Educacional</option><option>Meme</option><option>Entrega</option></select>
 <select id="fFmt"><option value="">Formato: todos</option><option>Reel</option><option>Carrossel</option><option>Foto</option></select>
 <select id="fTema"><option value="">Tema: todos</option></select>
-<input id="q" placeholder="Buscar palavra-chave" style="flex:1;min-width:160px">
+<input id="q" placeholder="Buscar título, @ ou palavra-chave" style="flex:1;min-width:160px">
 </div>
 <p class="count" id="count"></p>
 <div class="grid" id="grid"></div>
 </div>
 
-<div id="prodModal" style="display:none;position:absolute;top:0;left:0;right:0;min-height:100%;background:rgba(0,0,0,.45);z-index:50;align-items:flex-start;justify-content:center;padding:16px">
- <div style="background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:20px;font-family:Archivo,system-ui,sans-serif">
+<div id="prodModal" role="dialog" aria-modal="true" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;align-items:center;justify-content:center;padding:16px">
+ <div style="background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:90dvh;overflow:auto;padding:20px;font-family:Archivo,system-ui,sans-serif">
   <h3 style="margin:0 0 4px;font-size:20px">Produzir pauta</h3>
   <p id="pmCliente" style="margin:0 0 14px;color:#666;font-size:13px"></p>
+  <p id="pmErro" role="alert" style="display:none;background:#FDE3E3;border:2px solid #E57373;border-radius:10px;padding:10px 12px;font-weight:700"></p>
   <label style="font-size:13px;font-weight:700">Título do item</label>
   <input id="pmTitulo" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin:4px 0 12px;box-sizing:border-box">
   <label style="font-size:13px;font-weight:700">Data</label>
@@ -60,7 +61,7 @@ h1{font-size:30px;margin:6px 0 2px}.sub{color:#666;margin:0 0 18px}
   <textarea id="pmInfo" rows="6" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin:4px 0 12px;box-sizing:border-box"></textarea>
   <label style="font-size:13px;font-weight:700">Complemento teu (opcional)</label>
   <textarea id="pmExtra" rows="3" placeholder="Ex.: usar foto do Diego, CTA para o grupo, prazo..." style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin:4px 0 16px;box-sizing:border-box"></textarea>
-  <div style="display:flex;gap:10px">
+  <div style="position:sticky;bottom:-20px;background:#fff;padding:12px 0 4px;display:flex;gap:10px">
    <button id="pmCancelar" style="flex:1;padding:12px;border-radius:10px;border:1px solid #ddd;background:#fff;font-weight:700;cursor:pointer">Cancelar</button>
    <button id="pmConfirmar" style="flex:2;padding:12px;border-radius:10px;border:0;background:#FF6B00;color:#fff;font-weight:700;cursor:pointer">Criar item no calendário</button>
   </div>
@@ -90,22 +91,25 @@ function load(){try{return JSON.parse(localStorage.getItem('bancoPautasV2')||'nu
 let items=EH_INTUS?SEED:[];
 const SB='https://pgqpdjtandledmrgmych.supabase.co/rest/v1/pautas_banco';
 const KEY='sb_publishable_tFx7JYCHVE138hba9Qq4sQ_4RPnJLVv';
+function sbHeaders(extra){return window.authHeaders?window.authHeaders(extra):Object.assign({apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},extra||{})}
 async function loadRemote(){try{
  const filtro='&cliente=eq.'+encodeURIComponent(SLUG_BANCO);
- const r=await fetch(SB+'?select=*&order=criado_em.desc'+filtro,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
+ const r=await fetch(SB+'?select=*&order=criado_em.desc'+filtro,{headers:sbHeaders()});
  if(!r.ok){if(!EH_INTUS){const av=document.getElementById('bancoAviso');av.style.display='';av.textContent='Banco ainda não ligado para este cliente: falta rodar o SQL que adiciona a coluna cliente em pautas_banco (supabase/pautas-banco-cliente.sql). As fichas aparecem aqui depois disso e da primeira varredura.';render()}return}
  const rows=await r.json();
- if(rows.length){items=rows.map(x=>({...x,theme:x.tema,fmt:x.formato,text_short:x.resumo_pt,text:x.legenda_original,status:x.status==='produzida'?'produzida':'ideia'}));render()}
+ if(rows.length){items=rows.map(x=>({...x,theme:x.tema,fmt:x.formato,text_short:x.resumo_pt,text:x.legenda_original,status:x.status})).filter(x=>x.status==='ideia'||x.status==='produzida');popularTemas();render()}
  else if(!EH_INTUS){render()}
 }catch(e){if(!EH_INTUS){const av=document.getElementById('bancoAviso');av.style.display='';av.textContent='Banco ainda não ligado para este cliente: falta rodar o SQL que adiciona a coluna cliente em pautas_banco (supabase/pautas-banco-cliente.sql). As fichas aparecem aqui depois disso e da primeira varredura.';render()}}}
 function save(){localStorage.setItem('bancoPautasV2',JSON.stringify(items))}
 const temaSel=document.getElementById('fTema');
-[...new Set(items.map(p=>p.theme))].forEach(t=>{const o=document.createElement('option');o.textContent=t;o.value=t;temaSel.appendChild(o)});
+function popularTemas(){const atual=temaSel.value;temaSel.innerHTML='<option value="">Tema: todos</option>';[...new Set(items.map(p=>p.theme).filter(Boolean))].sort().forEach(t=>{const o=document.createElement('option');o.textContent=t;o.value=t;temaSel.appendChild(o)});temaSel.value=atual}
+popularTemas();
+function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function render(){
- const cat=document.getElementById('fCat').value,fmt=document.getElementById('fFmt').value,tema=temaSel.value,q=document.getElementById('q').value.toLowerCase();
- const list=items.filter(p=>p.status===tab&&(!cat||p.categoria===cat)&&(!fmt||p.fmt===fmt)&&(!tema||p.theme===tema)&&(!q||(p.text||'').toLowerCase().includes(q)||p.handle.toLowerCase().includes(q)));
- document.getElementById('count').textContent=list.length+(tab==='ideia'?' ideias guardadas':' pautas produzidas');
+ const cat=document.getElementById('fCat').value,fmt=document.getElementById('fFmt').value,tema=temaSel.value,q=norm(document.getElementById('q').value.trim());
+ const list=items.filter(p=>p.status===tab&&(!cat||p.categoria===cat)&&(!fmt||p.fmt===fmt)&&(!tema||p.theme===tema)&&(!q||norm([p.titulo_pt,p.handle,p.theme,p.resumo_pt,p.text_short,p.text].join(' ')).includes(q)));
+ document.getElementById('count').textContent=list.length+(tab==='ideia'?(list.length===1?' ideia guardada':' ideias guardadas'):(list.length===1?' pauta produzida':' pautas produzidas'));
  const grid=document.getElementById('grid');grid.innerHTML='';
  if(!list.length){grid.innerHTML='<div class="empty">'+(EH_INTUS?'Nada aqui com esses filtros.<br>Salve pautas no monitor das 9h ou ajuste os filtros.':'Nenhuma pauta guardada ainda.<br>Quando o radar semanal ligar, as pautas escolhidas e fichadas aparecem aqui.')+'</div>';return}
  list.forEach(p=>{
@@ -138,33 +142,39 @@ function produzir(url){const p=items.find(x=>x.url===url);if(!p)return;pmPauta=p
  document.getElementById('pmLink').value=p.url;
  document.getElementById('pmInfo').value=[p.resumo_pt||p.text_short||'',p.leitura||'',(p.ganchos&&p.ganchos.length)?'Ganchos: '+p.ganchos.join(' | '):'',p.angulo?'Ângulo: '+p.angulo:'',p.formato_sugerido?'Formato sugerido: '+p.formato_sugerido:''].filter(Boolean).join('\n\n');
  document.getElementById('pmExtra').value='';
- const md=document.getElementById('prodModal');md.style.display='flex';md.style.paddingTop=(window.scrollY+16)+'px';document.body.style.overflow='hidden';
+ const md=document.getElementById('prodModal');md.style.display='flex';document.body.style.overflow='hidden';const er=document.getElementById('pmErro');er.style.display='none';er.textContent='';
 }
 function fecharModal(){document.getElementById('prodModal').style.display='none';document.body.style.overflow='';pmPauta=null}
 document.getElementById('pmCancelar').onclick=fecharModal;
 document.getElementById('prodModal').addEventListener('click',e=>{if(e.target.id==='prodModal'){fecharModal()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('prodModal').style.display==='flex')fecharModal()});
 document.getElementById('pmConfirmar').onclick=async()=>{
  if(!pmPauta)return;const p=pmPauta;
  const data=document.getElementById('pmData').value;
- if(!data){alert('Escolhe a data.');return}
+ const erro=document.getElementById('pmErro');erro.style.display='none';erro.textContent='';
+ if(!data){erro.textContent='Escolhe a data.';erro.style.display='block';return}
  const titulo=document.getElementById('pmTitulo').value.trim()||'Pauta do Banco';
  const extra=document.getElementById('pmExtra').value.trim();
  const item={cliente:SLUG_BANCO,tipo:'conteudo',titulo:titulo,data:data,status:'producao',formato:document.getElementById('pmFormato').value,area:'social',prioridade:'media',link_original:document.getElementById('pmLink').value.trim(),descricao:document.getElementById('pmInfo').value.trim()+(extra?'\n\nComplemento: '+extra:''),pendencias:['Produzir — pauta do Banco'],origem_id:'banco-'+SLUG_BANCO+'-'+(p.shortcode||p.url.split('/').filter(Boolean).pop())};
  const btn=document.getElementById('pmConfirmar');btn.disabled=true;btn.textContent='Criando...';
  try{
-  const r=await fetch('https://pgqpdjtandledmrgmych.supabase.co/rest/v1/itens_trabalho?on_conflict=cliente,origem_id',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates'},body:JSON.stringify(item)});
-  if(!r.ok&&r.status!==409)throw new Error('HTTP '+r.status);
-  p.status='produzida';save();patchRemote(p.url,{status:'produzida'});render();
+  const r=await fetch('https://pgqpdjtandledmrgmych.supabase.co/rest/v1/itens_trabalho?on_conflict=cliente,origem_id',{method:'POST',headers:sbHeaders({Prefer:'resolution=ignore-duplicates,return=representation'}),body:JSON.stringify(item)});
+  const corpo=await r.text();
+  if(!r.ok)throw new Error('HTTP '+r.status+' '+corpo.slice(0,300));
+  let criado=[];try{criado=JSON.parse(corpo)}catch(_e){}
+  if(!criado.length)throw new Error('o item já existia no calendário (mesma pauta) ou o banco não confirmou a criação');
+  p.status='produzida';save();render();
   fecharModal();
-  alert('Item criado no calendário de '+CFG_BANCO.nome+' em '+data.split('-').reverse().join('/')+'. Pauta movida para Produzidas.');
- }catch(e){alert('Erro ao criar o item ('+e.message+'). A pauta continua em Ideias.')}
+  alert('Item criado no calendário de '+CFG_BANCO.nome+' em '+data.split('-').reverse().join('/')+'. Pauta movida para Produzidas. Confira no painel, aba Calendário, nessa data.');
+  patchRemote(p.url,{status:'produzida'});
+ }catch(e){erro.textContent='Erro ao criar o item: '+e.message+'. A pauta continua em Ideias.';erro.style.display='block'}
  btn.disabled=false;btn.textContent='Criar item no calendário';
 };
 function descartar(url){items=items.filter(x=>x.url!==url);save();patchRemote(url,{status:'descartada'});render()}
-async function patchRemote(url,body){try{await fetch(SB+'?url=eq.'+encodeURIComponent(url),{method:'PATCH',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){}}
-function voltar(url){const p=items.find(x=>x.url===url);if(p){p.status='ideia';save();render()}}
-document.getElementById('tabIdeias').onclick=e=>{tab='ideia';e.target.classList.add('on');document.getElementById('tabProd').classList.remove('on');render()};
-document.getElementById('tabProd').onclick=e=>{tab='produzida';e.target.classList.add('on');document.getElementById('tabIdeias').classList.remove('on');render()};
+async function patchRemote(url,body){try{const r=await fetch(SB+'?url=eq.'+encodeURIComponent(url),{method:'PATCH',headers:sbHeaders({Prefer:'return=minimal'}),body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,200))}catch(e){alert('Erro ao atualizar a pauta no banco: '+e.message)}}
+function voltar(url){const p=items.find(x=>x.url===url);if(p){p.status='ideia';save();render();patchRemote(url,{status:'ideia'})}}
+document.getElementById('tabIdeias').onclick=e=>{tab='ideia';document.getElementById('q').value='';e.target.classList.add('on');document.getElementById('tabProd').classList.remove('on');render()};
+document.getElementById('tabProd').onclick=e=>{tab='produzida';document.getElementById('q').value='';e.target.classList.add('on');document.getElementById('tabIdeias').classList.remove('on');render()};
 ['fCat','fFmt','fTema','q'].forEach(id=>document.getElementById(id).addEventListener('input',render));
 render();loadRemote();
 function avisarAltura(){try{parent.postMessage({tipo:'banco-altura',altura:document.documentElement.scrollHeight},'*')}catch(e){}}
