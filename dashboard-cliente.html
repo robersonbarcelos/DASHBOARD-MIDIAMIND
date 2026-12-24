@@ -318,6 +318,40 @@
   .legend{display:flex; gap:14px; font-size:11px; color:var(--muted); margin-bottom:10px;}
   .legend span{display:inline-flex; align-items:center; gap:5px;}
   .legend i{width:9px; height:9px; border-radius:2px; display:inline-block;}
+
+  /* Banco de Pautas nativo (sem iframe) */
+  .bk-tabs{display:flex;gap:8px;margin:14px 0}
+  .bk-tabs button{padding:10px 18px;border:2px solid #1a1a1a;border-radius:999px;background:#fff;font-weight:800;cursor:pointer}
+  .bk-tabs button.on{background:#FF6B00;color:#fff;border-color:#FF6B00}
+  .bk-filters{display:flex;flex-wrap:wrap;gap:8px;background:#fff;border:2px solid #1a1a1a;border-radius:16px;padding:12px;margin-bottom:16px}
+  .bk-filters select,.bk-filters input{padding:9px 10px;border:2px solid #ddd;border-radius:10px;font-size:14px;background:#fff}
+  .bk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+  .bk-card{background:#fff;border:2px solid #1a1a1a;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+  .bk-top{display:flex;justify-content:space-between;font-size:13px;color:#555}
+  .bk-badge{padding:3px 10px;border-radius:999px;font-weight:800;font-size:12px;background:#FFE3D1}
+  .bk-tags{display:flex;flex-wrap:wrap;gap:6px}.bk-tag{background:#FFF1E0;border:1px solid #FFD9B3;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}
+  .bk-tag.cat{background:#1a1a1a;color:#fff}
+  .bk-card p{margin:0;font-size:14px;line-height:1.5;color:#333}
+  .bk-metrics{font-size:13px;color:#555}
+  .bk-actions{display:flex;gap:8px;margin-top:auto}
+  .bk-actions button{flex:1;padding:11px;border-radius:12px;border:2px solid #1a1a1a;font-weight:800;cursor:pointer;background:#fff}
+  .bk-produzir{background:#FF6B00!important;color:#fff;border-color:#FF6B00!important}
+  .bk-open{font-size:13px;color:#FF6B00;font-weight:700;word-break:break-all}
+  .bk-empty{background:#fff;border:2px dashed #ccc;border-radius:16px;padding:28px;text-align:center;color:#777}
+  .bk-count{font-weight:800;margin:4px 0 12px}
+  .bk-msg{display:none;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-weight:700}
+  .bk-msg.ok{display:block;background:#E4F7E0;border:2px solid #7BC96F}
+  .bk-msg.erro{display:block;background:#FDE3E3;border:2px solid #E57373}
+  .bk-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;align-items:center;justify-content:center;padding:16px}
+  .bk-modal.aberto{display:flex}
+  .bk-modal-caixa{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:90dvh;overflow:auto;padding:20px}
+  .bk-modal-caixa label{font-size:13px;font-weight:700}
+  .bk-modal-caixa input,.bk-modal-caixa select,.bk-modal-caixa textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin:4px 0 12px;box-sizing:border-box}
+  .bk-modal-rodape{position:sticky;bottom:-20px;background:#fff;padding:12px 0 4px;display:flex;gap:10px}
+  .bk-modal-rodape button{flex:1;padding:12px;border-radius:10px;border:1px solid #ddd;background:#fff;font-weight:700;cursor:pointer}
+  .bk-modal-rodape button.criar{flex:2;border:0;background:#FF6B00;color:#fff}
+  .bk-modal-rodape button:disabled{opacity:.55;cursor:wait}
+  #pautasFrame{width:100%;border:0;background:transparent;display:block}
 </style>
 </head>
 <body>
@@ -673,11 +707,20 @@
           <div id="pautasRadar">
             <p style="margin:0 0 12px;"><strong>Radar de pautas</strong> <span id="pautasRadarDesc">— varredura diária dos perfis de IA monitorados (ScrapeCreators), ranqueada por tema: repetição entre perfis, lift e velocidade.</span> <span id="pautasEdicaoAtual">Edição mais recente</span> · <a id="pautasAbrir" href="pautas-intus-hub.html" target="_blank" rel="noopener">Abrir o radar em tela cheia ↗</a></p>
             <div id="pautasEdicoes" style="display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px;"><span class="note" style="margin:0;">Carregando edições...</span></div>
-            <iframe id="pautasFrame" title="Radar de pautas" style="width:100%; height:1500px; border:2px solid var(--line-strong); border-radius:8px; background:#fff;"></iframe>
+            <iframe id="pautasFrame" title="Radar de pautas" scrolling="no" style="height:1200px;"></iframe>
           </div>
           <div id="pautasBanco" style="display:none;">
-            <p style="margin:0 0 12px;"><strong>Banco de pautas</strong> <span id="pautasBancoDesc">— pautas escolhidas no radar e fichadas, prontas para virar material do Diego.</span> <a id="pautasBancoAbrir" href="banco-pautas.html" target="_blank" rel="noopener">Abrir o banco em tela cheia ↗</a></p>
-            <iframe id="bancoFrame" title="Banco de pautas" style="width:100%; height:1500px; border:2px solid var(--line-strong); border-radius:8px; background:#fff;"></iframe>
+            <p style="margin:0 0 12px;"><strong>Banco de pautas</strong> <span id="pautasBancoDesc">— pautas escolhidas no radar e fichadas, prontas para virar material do Diego.</span> <a id="pautasBancoAbrir" href="banco-pautas.html?cliente=intus-hub" target="_blank" rel="noopener">Abrir o banco em tela cheia ↗</a></p>
+            <p class="bk-msg" id="bkMsg" role="status"></p>
+            <div class="bk-tabs"><button id="bkTabIdeias" class="on">Ideias</button><button id="bkTabProd">Produzidas</button></div>
+            <div class="bk-filters">
+              <select id="bkCat"><option value="">Categoria: todas</option></select>
+              <select id="bkFmt"><option value="">Formato: todos</option><option>Reel</option><option>Carrossel</option><option>Foto</option></select>
+              <select id="bkTema"><option value="">Tema: todos</option></select>
+              <input id="bkQ" placeholder="Buscar título, @ ou palavra-chave" style="flex:1;min-width:160px">
+            </div>
+            <p class="bk-count" id="bkCount">Carregando pautas...</p>
+            <div class="bk-grid" id="bkGrid"></div>
           </div>
           <p class="note" id="pautasNota" style="margin:12px 0 0;">Radar diário ativo no Intus Hub. BNB Connect, Moto Fácil, CTG Sentinela, Mônaco/LaBelle e Servitec têm o esqueleto pronto (Radar + Banco) aguardando a lista de perfis para ligar a varredura semanal — um cliente por dia da semana.</p>
         </div>
@@ -892,6 +935,24 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<div class="bk-modal" id="bkModal" role="dialog" aria-modal="true" aria-label="Produzir pauta">
+  <div class="bk-modal-caixa">
+    <h3 style="margin:0 0 4px;font-size:20px">Produzir pauta</h3>
+    <p id="bkPmCliente" style="margin:0 0 14px;color:#666;font-size:13px"></p>
+    <p class="bk-msg" id="bkPmErro" role="alert"></p>
+    <label>Título do item</label><input id="bkPmTitulo">
+    <label>Data</label><input id="bkPmData" type="date">
+    <label>Formato</label>
+    <select id="bkPmFormato"><option value="carrossel">Carrossel</option><option value="reels">Vídeo / Reels</option><option value="estatico">Estático</option><option value="motion">Motion</option><option value="artigo">Artigo</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option><option value="linkedin">LinkedIn</option></select>
+    <label>Link de referência</label><input id="bkPmLink">
+    <label>Informações da ficha (vai para a descrição)</label><textarea id="bkPmInfo" rows="6"></textarea>
+    <label>Complemento teu (opcional)</label><textarea id="bkPmExtra" rows="3" placeholder="Ex.: usar foto do Diego, CTA para o grupo, prazo..."></textarea>
+    <div class="bk-modal-rodape">
+      <button id="bkPmCancelar">Cancelar</button>
+      <button id="bkPmConfirmar" class="criar">Criar item no calendário</button>
+    </div>
+  </div>
+</div>
 <script src="/auth-guard.js"></script>
 <script src="/calendario.js"></script>
 <script>
@@ -1923,11 +1984,24 @@
   var tabButtons = document.querySelectorAll('.tabbtn[data-view]');
   var railButtons = document.querySelectorAll('.rail button[data-view]');
   var views = document.querySelectorAll('.view');
-  function setView(name){
+  function setView(name, semHash){
     tabButtons.forEach(function(b){ b.classList.toggle('active', b.dataset.view===name); });
     railButtons.forEach(function(b){ b.classList.toggle('active', b.dataset.view===name); });
     views.forEach(function(v){ v.classList.toggle('active', v.id === 'view-'+name); });
+    if (!semHash) { try { history.pushState(null,"","#"+name); } catch(e){} }
   }
+  function aplicarHash(){
+    var h=(location.hash||"").replace(/^#/,"");
+    if (!h) return;
+    if (h==="financeiro") { setView("perfil",true); try { setPerfilTab("financeiro"); } catch(e){} return; }
+    var partes=h.split("/");
+    var nome=partes[0];
+    if (document.getElementById("view-"+nome)) {
+      setView(nome,true);
+      if (nome==="pautas" && (partes[1]==="banco"||partes[1]==="radar")) setPautasTab(partes[1]);
+    }
+  }
+  window.addEventListener("hashchange", aplicarHash);
   window.setViewPainel = setView;
   tabButtons.forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.view); }); });
   railButtons.forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.view); }); });
@@ -1956,8 +2030,6 @@
     if (abrirRadar) abrirRadar.href = cfgPautas.radar;
     var abrirBanco = document.getElementById("pautasBancoAbrir");
     if (abrirBanco) abrirBanco.href = cfgPautas.banco;
-    var frameBanco = document.getElementById("bancoFrame");
-    if (frameBanco) frameBanco.title = "Banco de pautas — " + cfgPautas.nome;
     if (!cfgPautas.ativo) {
       var descRadar = document.getElementById("pautasRadarDesc");
       if (descRadar) descRadar.textContent = "— esqueleto pronto, aguardando a lista de perfis para ligar a varredura semanal (1x/semana), ranqueada por tema: repetição entre perfis, lift e velocidade.";
@@ -1993,10 +2065,8 @@
     banco.style.display = ehBanco ? "" : "none";
     if (btnRadar) btnRadar.classList.toggle("active", !ehBanco);
     if (btnBanco) btnBanco.classList.toggle("active", ehBanco);
-    if (ehBanco) {
-      var frame = document.getElementById("bancoFrame");
-      if (frame && !frame.getAttribute("src")) frame.src = cfgPautas ? cfgPautas.banco : "banco-pautas.html";
-    }
+    if (ehBanco && window.bkCarregar) window.bkCarregar();
+    try { history.replaceState(null,"","#pautas/"+(ehBanco?"banco":"radar")); } catch(e){}
   }
   window.setPautasTab = setPautasTab;
   window.setEdicaoPautas = setEdicaoPautas;
@@ -2041,7 +2111,213 @@
     var tit0 = document.getElementById("pautasEdicaoAtual");
     if (tit0 && primeira) tit0.textContent = "Edição " + fmtDataPautas(primeira.data) + " — " + primeira.tema_top;
   }).catch(function(){ var w = document.getElementById("pautasEdicoes"); if (w) w.innerHTML = ""; });
-  if (location.hash === "#financeiro") { setView("perfil"); try { setPerfilTab("financeiro"); } catch (e) { /* aba ainda não carregou */ } }
+
+  // Radar embutido sem rolagem dupla: o painel ajusta a altura do iframe
+  // a altura real do conteudo (mesma origem). Vale para as edicoes geradas
+  // sem exigir mudanca nos geradores; se a pagina emitir postMessage
+  // {tipo:"radar-altura",altura}, tambem aceita.
+  (function(){
+    var frame=document.getElementById("pautasFrame");
+    if(!frame) return;
+    function ajustar(){
+      try{
+        var doc=frame.contentDocument;
+        if(doc&&doc.documentElement){
+          var h=Math.max(doc.documentElement.scrollHeight, doc.body?doc.body.scrollHeight:0);
+          if(h>200) frame.style.height=(h+8)+"px";
+        }
+      }catch(e){}
+    }
+    frame.addEventListener("load",function(){ ajustar(); setTimeout(ajustar,600); setTimeout(ajustar,2000); });
+    setInterval(function(){
+      var v=document.getElementById("view-pautas");
+      if(v&&v.classList.contains("active")) ajustar();
+    },1500);
+    window.addEventListener("message",function(e){
+      if(e.data&&e.data.tipo==="radar-altura"&&e.data.altura&&e.source===frame.contentWindow){
+        frame.style.height=Math.max(600,e.data.altura+8)+"px";
+      }
+    });
+  })();
+
+  // ===== Banco de Pautas nativo (sem iframe) =====
+  // Mesma logica do banco-pautas.html, mas na pagina principal e com os
+  // headers autenticados do painel (metaHeaders). O banco standalone usava
+  // so a chave publishable como Bearer, sem o JWT da sessao: o RLS
+  // (so authenticated) recusava a criacao do item no calendario e a pauta
+  // nao salvava. Aqui todo erro aparece na tela, nada falha em silencio.
+  (function(){
+    if (!cfgPautas) return;
+    var CATS={'intus-hub':['News','Educacional','Meme','Entrega'],
+      'bnb-connect':['Mito ou Realidade','Por Dentro da Gestão','Resultados que Comprovam','Casas com Alma','Lugares que Inspiram'],
+      'ctg-sentinela':['História e tradição','Criança e invernada','Memória do Sentinela','Eventos e rodeio','Identidade e pertencimento']};
+    var items=[], tab='ideia', carregado=false, pmPauta=null;
+    function $(id){return document.getElementById(id)}
+    function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+    function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+    function msg(texto,ok){var m=$('bkMsg');m.textContent=texto;m.className='bk-msg '+(ok?'ok':'erro');
+      if(ok) setTimeout(function(){m.className='bk-msg'},8000);}
+    var fCat=$('bkCat');
+    (CATS[slugPautas]||[]).forEach(function(c){var o=document.createElement('option');o.textContent=c;fCat.appendChild(o)});
+    if(!(CATS[slugPautas]||[]).length) fCat.options[0].textContent='Categoria: todas (a definir)';
+    function popularTemas(){
+      var sel=$('bkTema'), atual=sel.value, temas={};
+      items.forEach(function(p){if(p.theme)temas[p.theme]=1});
+      sel.innerHTML='<option value="">Tema: todos</option>';
+      Object.keys(temas).sort().forEach(function(t){var o=document.createElement('option');o.value=t;o.textContent=t;sel.appendChild(o)});
+      sel.value=atual;
+    }
+    function render(){
+      var cat=fCat.value, fmt=$('bkFmt').value, tema=$('bkTema').value, q=norm($('bkQ').value.trim());
+      var list=items.filter(function(p){
+        if(p.status!==tab) return false;
+        if(cat&&p.categoria!==cat) return false;
+        if(fmt&&p.fmt!==fmt) return false;
+        if(tema&&p.theme!==tema) return false;
+        if(q){var hay=norm([p.titulo_pt,p.handle,p.theme,p.resumo_pt,p.text_short,p.text].join(' '));
+          if(hay.indexOf(q)<0) return false;}
+        return true;
+      });
+      $('bkCount').textContent=list.length+(tab==='ideia'
+        ?(list.length===1?' ideia guardada':' ideias guardadas')
+        :(list.length===1?' pauta produzida':' pautas produzidas'));
+      var grid=$('bkGrid'); grid.innerHTML='';
+      if(!list.length){grid.innerHTML='<div class="bk-empty">Nada aqui com esses filtros.<br>Salve pautas no Radar ou ajuste os filtros.</div>';return;}
+      list.forEach(function(p){
+        var d=document.createElement('div'); d.className='bk-card';
+        d.innerHTML='<div class="bk-top"><span>@'+esc(p.handle)+' · '+esc(p.origem||'')+'</span><span class="bk-badge">'+esc(p.fmt||'')+'</span></div>'
+          +'<div class="bk-tags"><span class="bk-tag cat">'+esc(p.categoria||'News')+'</span><span class="bk-tag">'+esc(p.theme||'')+'</span></div>'
+          +'<h3 style="margin:0;font-size:19px;line-height:1.3">'+esc(p.titulo_pt||p.theme)+'</h3>'
+          +'<p>'+esc(p.resumo_pt||p.text_short||p.text)+'</p>'
+          +((p.leitura||p.ganchos)?'<button class="bk-ficha-btn" style="padding:9px;border-radius:10px;border:2px solid #1a1a1a;background:#FFF1E0;font-weight:800;cursor:pointer">Ver ficha completa ▾</button>'
+            +'<div class="bk-ficha" style="display:none;flex-direction:column;gap:8px">'
+            +(p.leitura?'<p style="background:#FFF8EE;border:1px solid #FFD9B3;border-radius:10px;padding:10px"><b>Leitura:</b> '+esc(p.leitura)+'</p>':'')
+            +((p.ganchos&&p.ganchos.length)?'<div><b style="font-size:13px">3 ideias de gancho</b><ol style="margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.55">'
+              +p.ganchos.map(function(g){return '<li>'+esc(g)+'</li>'}).join('')+'</ol></div>':'')
+            +(p.angulo?'<p><b>'+(slugPautas==='intus-hub'?'Ângulo para o Diego':'Ângulo')+':</b> '+esc(p.angulo)+'</p>':'')
+            +(p.formato_sugerido?'<p class="bk-metrics"><b>Formato sugerido:</b> '+esc(p.formato_sugerido)+'</p>':'')
+            +'</div>':'')
+          +'<div class="bk-metrics"><b>'+(p.views||0).toLocaleString('pt-BR')+'</b> views · <b>'+(p.likes||0).toLocaleString('pt-BR')+'</b> curtidas · <b>'+(p.comments||0).toLocaleString('pt-BR')+'</b> comentários · lift <b>'+(p.lift||0)+'x</b></div>'
+          +'<a class="bk-open" href="'+esc(p.url)+'" target="_blank" rel="noopener">Abrir referência no Instagram ↗</a>'
+          +'<div class="bk-actions">'+(tab==='ideia'
+            ?'<button class="bk-produzir">Produzir</button><button class="bk-descartar">Descartar</button>'
+            :'<button class="bk-voltar">Voltar para ideias</button>')+'</div>';
+        var fb=d.querySelector('.bk-ficha-btn');
+        if(fb) fb.onclick=function(){var f=d.querySelector('.bk-ficha');var aberto=f.style.display!=='none';
+          f.style.display=aberto?'none':'flex';fb.textContent=aberto?'Ver ficha completa ▾':'Fechar ficha ▴';};
+        var bp=d.querySelector('.bk-produzir'); if(bp) bp.onclick=function(){abrirModal(p)};
+        var bd=d.querySelector('.bk-descartar'); if(bd) bd.onclick=function(){descartar(p)};
+        var bv=d.querySelector('.bk-voltar'); if(bv) bv.onclick=function(){voltar(p)};
+        grid.appendChild(d);
+      });
+    }
+    async function patchPauta(p,body){
+      var r=await fetch(SUPABASE_URL+'/rest/v1/pautas_banco?url=eq.'+encodeURIComponent(p.url),
+        {method:'PATCH',headers:metaHeaders({Prefer:'return=minimal'}),body:JSON.stringify(body)});
+      if(!r.ok) throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,200));
+    }
+    async function descartar(p){
+      try{ await patchPauta(p,{status:'descartada'});
+        items=items.filter(function(x){return x.url!==p.url}); popularTemas(); render();
+        msg('Pauta descartada.',true);
+      }catch(e){ msg('Erro ao descartar: '+e.message,false); }
+    }
+    async function voltar(p){
+      try{ await patchPauta(p,{status:'ideia'}); p.status='ideia'; render();
+        msg('Pauta voltou para Ideias.',true);
+      }catch(e){ msg('Erro ao voltar a pauta: '+e.message,false); }
+    }
+    function abrirModal(p){
+      pmPauta=p;
+      var hoje=new Date(),pad=function(n){return String(n).padStart(2,'0')};
+      $('bkPmCliente').textContent=cfgPautas.nome+' · @'+(p.handle||'')+' · '+(p.origem||'');
+      $('bkPmTitulo').value=p.titulo_pt||p.theme||'Pauta do Banco';
+      $('bkPmData').value=hoje.getFullYear()+'-'+pad(hoje.getMonth()+1)+'-'+pad(hoje.getDate());
+      var fmt=String(p.formato_sugerido||p.fmt||'').toLowerCase();
+      $('bkPmFormato').value=fmt.indexOf('carrossel')>=0?'carrossel':(fmt.indexOf('reel')>=0||fmt.indexOf('vídeo')>=0||fmt.indexOf('video')>=0)?'reels':fmt.indexOf('estát')>=0||fmt.indexOf('estat')>=0?'estatico':fmt.indexOf('motion')>=0?'motion':fmt.indexOf('artigo')>=0?'artigo':fmt.indexOf('youtube')>=0?'youtube':fmt.indexOf('tiktok')>=0?'tiktok':fmt.indexOf('linkedin')>=0?'linkedin':'carrossel';
+      $('bkPmLink').value=p.url;
+      $('bkPmInfo').value=[p.resumo_pt||p.text_short||'',p.leitura||'',
+        (p.ganchos&&p.ganchos.length)?'Ganchos: '+p.ganchos.join(' | '):'',
+        p.angulo?'Ângulo: '+p.angulo:'',
+        p.formato_sugerido?'Formato sugerido: '+p.formato_sugerido:''].filter(Boolean).join('\n\n');
+      $('bkPmExtra').value='';
+      $('bkPmErro').className='bk-msg'; $('bkPmErro').textContent='';
+      $('bkModal').classList.add('aberto');
+      document.body.style.overflow='hidden';
+    }
+    function fecharModal(){
+      $('bkModal').classList.remove('aberto');
+      document.body.style.overflow=''; pmPauta=null;
+    }
+    $('bkPmCancelar').onclick=fecharModal;
+    $('bkModal').addEventListener('click',function(e){if(e.target.id==='bkModal')fecharModal()});
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&$('bkModal').classList.contains('aberto'))fecharModal();});
+    $('bkPmConfirmar').onclick=async function(){
+      if(!pmPauta) return;
+      var p=pmPauta, btn=$('bkPmConfirmar'), erro=$('bkPmErro');
+      var data=$('bkPmData').value;
+      erro.className='bk-msg'; erro.textContent='';
+      if(!data){erro.textContent='Escolhe a data.';erro.className='bk-msg erro';return;}
+      var extra=$('bkPmExtra').value.trim();
+      var item={cliente:slugPautas,tipo:'conteudo',
+        titulo:$('bkPmTitulo').value.trim()||'Pauta do Banco',data:data,status:'producao',
+        formato:$('bkPmFormato').value,area:'social',prioridade:'media',
+        link_original:$('bkPmLink').value.trim(),
+        descricao:$('bkPmInfo').value.trim()+(extra?'\n\nComplemento: '+extra:''),
+        pendencias:['Produzir — pauta do Banco'],
+        origem_id:'banco-'+slugPautas+'-'+(p.shortcode||String(p.url).split('/').filter(Boolean).pop())};
+      btn.disabled=true; btn.textContent='Criando...';
+      try{
+        var r=await fetch(SUPABASE_URL+'/rest/v1/itens_trabalho?on_conflict=cliente,origem_id',
+          {method:'POST',headers:metaHeaders({Prefer:'resolution=ignore-duplicates,return=representation'}),
+           body:JSON.stringify(item)});
+        var corpo=await r.text();
+        if(!r.ok) throw new Error('HTTP '+r.status+' '+corpo.slice(0,300));
+        var criado=[]; try{criado=JSON.parse(corpo)}catch(e){}
+        if(!criado.length) throw new Error('o item ja existia no calendario (mesma pauta) ou o banco nao confirmou a criacao');
+        try{ await patchPauta(p,{status:'produzida'}); p.status='produzida'; }
+        catch(e2){ p.status='produzida';
+          msg('Item criado no calendário em '+data.split('-').reverse().join('/')+', mas a pauta nao mudou para Produzidas no banco: '+e2.message,false); }
+        render(); fecharModal();
+        if($('bkMsg').className.indexOf('erro')<0)
+          msg('Item criado no calendário de '+cfgPautas.nome+' em '+data.split('-').reverse().join('/')+'. Pauta movida para Produzidas. Confira na aba Calendário nessa data.',true);
+        if(window.Calendario&&Calendario.reload) Calendario.reload();
+      }catch(e){
+        erro.textContent='Erro ao criar o item: '+e.message+'. A pauta continua em Ideias.';
+        erro.className='bk-msg erro';
+      }
+      btn.disabled=false; btn.textContent='Criar item no calendário';
+    };
+    function trocarTab(qual){
+      tab=qual; $('bkQ').value='';
+      $('bkTabIdeias').classList.toggle('on',qual==='ideia');
+      $('bkTabProd').classList.toggle('on',qual==='produzida');
+      render();
+    }
+    $('bkTabIdeias').onclick=function(){trocarTab('ideia')};
+    $('bkTabProd').onclick=function(){trocarTab('produzida')};
+    ['bkCat','bkFmt','bkTema','bkQ'].forEach(function(id){$(id).addEventListener('input',render)});
+    window.bkCarregar=async function(){
+      if(carregado) return; carregado=true;
+      try{
+        var r=await fetch(SUPABASE_URL+'/rest/v1/pautas_banco?select=*&order=criado_em.desc&cliente=eq.'+encodeURIComponent(slugPautas),
+          {headers:metaHeaders()});
+        if(!r.ok) throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,200));
+        var rows=await r.json();
+        items=rows.map(function(x){return Object.assign({},x,{theme:x.tema,fmt:x.formato,
+          text_short:x.resumo_pt,text:x.legenda_original,
+          status:x.status})})
+          .filter(function(x){return x.status==='ideia'||x.status==='produzida'});
+        popularTemas(); render();
+      }catch(e){
+        carregado=false;
+        $('bkCount').textContent='';
+        msg('Erro ao carregar o Banco de pautas: '+e.message,false);
+      }
+    };
+  })();
+  aplicarHash();
 
   // Painel de Posts — período + sort + tipo (funcional, sobre os 50 posts reais coletados)
   var postsTable = document.getElementById('postsTable');
@@ -2136,14 +2412,6 @@
   }
 
 })();
-</script>
-<script>
-window.addEventListener('message',function(e){
- if(e.data&&e.data.tipo==='banco-altura'&&e.data.altura){
-  var f=document.getElementById('bancoFrame');
-  if(f&&e.source===f.contentWindow){f.style.height=Math.max(600,e.data.altura+24)+'px';f.setAttribute('scrolling','no');}
- }
-});
 </script>
 </body>
 </html>
