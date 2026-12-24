@@ -2137,5 +2137,13 @@
 
 })();
 </script>
+<script>
+window.addEventListener('message',function(e){
+ if(e.data&&e.data.tipo==='banco-altura'&&e.data.altura){
+  var f=document.getElementById('bancoFrame');
+  if(f&&e.source===f.contentWindow){f.style.height=Math.max(600,e.data.altura+24)+'px';f.setAttribute('scrolling','no');}
+ }
+});
+</script>
 </body>
 </html>

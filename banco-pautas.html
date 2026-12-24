@@ -42,7 +42,7 @@ h1{font-size:30px;margin:6px 0 2px}.sub{color:#666;margin:0 0 18px}
 <div class="grid" id="grid"></div>
 </div>
 
-<div id="prodModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;align-items:center;justify-content:center;padding:16px">
+<div id="prodModal" style="display:none;position:absolute;top:0;left:0;right:0;min-height:100%;background:rgba(0,0,0,.45);z-index:50;align-items:flex-start;justify-content:center;padding:16px">
  <div style="background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:20px;font-family:Archivo,system-ui,sans-serif">
   <h3 style="margin:0 0 4px;font-size:20px">Produzir pauta</h3>
   <p id="pmCliente" style="margin:0 0 14px;color:#666;font-size:13px"></p>
@@ -138,10 +138,11 @@ function produzir(url){const p=items.find(x=>x.url===url);if(!p)return;pmPauta=p
  document.getElementById('pmLink').value=p.url;
  document.getElementById('pmInfo').value=[p.resumo_pt||p.text_short||'',p.leitura||'',(p.ganchos&&p.ganchos.length)?'Ganchos: '+p.ganchos.join(' | '):'',p.angulo?'Ângulo: '+p.angulo:'',p.formato_sugerido?'Formato sugerido: '+p.formato_sugerido:''].filter(Boolean).join('\n\n');
  document.getElementById('pmExtra').value='';
- const md=document.getElementById('prodModal');md.style.display='flex';
+ const md=document.getElementById('prodModal');md.style.display='flex';md.style.paddingTop=(window.scrollY+16)+'px';document.body.style.overflow='hidden';
 }
-document.getElementById('pmCancelar').onclick=()=>{document.getElementById('prodModal').style.display='none';pmPauta=null};
-document.getElementById('prodModal').addEventListener('click',e=>{if(e.target.id==='prodModal'){e.target.style.display='none';pmPauta=null}});
+function fecharModal(){document.getElementById('prodModal').style.display='none';document.body.style.overflow='';pmPauta=null}
+document.getElementById('pmCancelar').onclick=fecharModal;
+document.getElementById('prodModal').addEventListener('click',e=>{if(e.target.id==='prodModal'){fecharModal()}});
 document.getElementById('pmConfirmar').onclick=async()=>{
  if(!pmPauta)return;const p=pmPauta;
  const data=document.getElementById('pmData').value;
@@ -154,7 +155,7 @@ document.getElementById('pmConfirmar').onclick=async()=>{
   const r=await fetch('https://pgqpdjtandledmrgmych.supabase.co/rest/v1/itens_trabalho?on_conflict=cliente,origem_id',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates'},body:JSON.stringify(item)});
   if(!r.ok&&r.status!==409)throw new Error('HTTP '+r.status);
   p.status='produzida';save();patchRemote(p.url,{status:'produzida'});render();
-  document.getElementById('prodModal').style.display='none';pmPauta=null;
+  fecharModal();
   alert('Item criado no calendário de '+CFG_BANCO.nome+' em '+data.split('-').reverse().join('/')+'. Pauta movida para Produzidas.');
  }catch(e){alert('Erro ao criar o item ('+e.message+'). A pauta continua em Ideias.')}
  btn.disabled=false;btn.textContent='Criar item no calendário';
@@ -166,5 +167,7 @@ document.getElementById('tabIdeias').onclick=e=>{tab='ideia';e.target.classList.
 document.getElementById('tabProd').onclick=e=>{tab='produzida';e.target.classList.add('on');document.getElementById('tabIdeias').classList.remove('on');render()};
 ['fCat','fFmt','fTema','q'].forEach(id=>document.getElementById(id).addEventListener('input',render));
 render();loadRemote();
+function avisarAltura(){try{parent.postMessage({tipo:'banco-altura',altura:document.documentElement.scrollHeight},'*')}catch(e){}}
+new ResizeObserver(avisarAltura).observe(document.body);setInterval(avisarAltura,800);avisarAltura();
 </script>
 </body></html>
