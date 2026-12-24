@@ -711,7 +711,7 @@
           </div>
           <div id="pautasBanco" style="display:none;">
             <p style="margin:0 0 12px;"><strong>Banco de pautas</strong> <span id="pautasBancoDesc">— pautas escolhidas no radar e fichadas, prontas para virar material do Diego.</span> <a id="pautasBancoAbrir" href="banco-pautas.html?cliente=intus-hub" target="_blank" rel="noopener">Abrir o banco em tela cheia ↗</a></p>
-            <p class="bk-msg" id="bkMsg" role="status"></p>
+            <p class="bk-msg" id="bkMsg" role="status"></p><button id="bkRetry" style="display:none;margin:0 0 12px;padding:9px 16px;border-radius:999px;border:2px solid #1a1a1a;background:#fff;font-weight:800;cursor:pointer">Tentar de novo</button>
             <div class="bk-tabs"><button id="bkTabIdeias" class="on">Ideias</button><button id="bkTabProd">Produzidas</button></div>
             <div class="bk-filters">
               <select id="bkCat"><option value="">Categoria: todas</option></select>
@@ -2009,7 +2009,7 @@
   // BNB, Moto Fácil, CTG, Mônaco/LaBelle e Servitec com o esqueleto pronto,
   // aguardando a lista de perfis para ligar a varredura semanal (1x/semana).
   var PAUTAS_CONFIG = {
-    "intus-hub":      { nome: "Intus Hub",      radar: "pautas-intus-hub.html",      banco: "banco-pautas.html",                        ativo: true },
+    "intus-hub":      { nome: "Intus Hub",      radar: "pautas-intus-hub.html",      banco: "banco-pautas.html?cliente=intus-hub",                        ativo: true },
     "bnb-connect":    { nome: "BNB Connect",    radar: "pautas-bnb-connect.html",    banco: "banco-pautas.html?cliente=bnb-connect",    ativo: false },
     "motofacil":      { nome: "Moto Fácil",     radar: "pautas-motofacil.html",      banco: "banco-pautas.html?cliente=motofacil",      ativo: false },
     "ctg-sentinela":  { nome: "CTG Sentinela",  radar: "pautas-ctg-sentinela.html",  banco: "banco-pautas.html?cliente=ctg-sentinela",  ativo: false },
@@ -2034,7 +2034,7 @@
       var descRadar = document.getElementById("pautasRadarDesc");
       if (descRadar) descRadar.textContent = "— esqueleto pronto, aguardando a lista de perfis para ligar a varredura semanal (1x/semana), ranqueada por tema: repetição entre perfis, lift e velocidade.";
       var descBanco = document.getElementById("pautasBancoDesc");
-      if (descBanco) descBanco.textContent = "— pautas escolhidas no radar e fichadas, prontas para virar material. Ainda vazio: entra em uso quando o radar ligar.";
+      if (descBanco) descBanco.textContent = "— pautas escolhidas no radar e fichadas, prontas para virar material.";
       var edicoesWrap = document.getElementById("pautasEdicoes");
       if (edicoesWrap) edicoesWrap.style.display = "none";
       var edicaoAtual = document.getElementById("pautasEdicaoAtual");
@@ -2128,7 +2128,14 @@
         }
       }catch(e){}
     }
-    frame.addEventListener("load",function(){ ajustar(); setTimeout(ajustar,600); setTimeout(ajustar,2000); });
+    frame.addEventListener("load",function(){
+      // Edicao do Radar e pagina standalone com cabecalho e subnav proprios;
+      // dentro do painel isso duplica titulo e Radar|Banco. Esconde so a
+      // duplicacao (h1 + subnav), mantendo stats/veredito/filtros/cards.
+      try{ var d=frame.contentDocument;
+        if(d){ var st=d.createElement("style"); st.textContent="header h1,header .subnav{display:none!important}header{padding-top:8px!important}"; d.head.appendChild(st); }
+      }catch(e){}
+      ajustar(); setTimeout(ajustar,600); setTimeout(ajustar,2000); });
     setInterval(function(){
       var v=document.getElementById("view-pautas");
       if(v&&v.classList.contains("active")) ajustar();
@@ -2142,10 +2149,15 @@
 
   // ===== Banco de Pautas nativo (sem iframe) =====
   // Mesma logica do banco-pautas.html, mas na pagina principal e com os
-  // headers autenticados do painel (metaHeaders). O banco standalone usava
-  // so a chave publishable como Bearer, sem o JWT da sessao: o RLS
-  // (so authenticated) recusava a criacao do item no calendario e a pauta
-  // nao salvava. Aqui todo erro aparece na tela, nada falha em silencio.
+  // headers autenticados do painel (metaHeaders) para itens_trabalho.
+  // ATENCAO RLS pautas_banco (comprovado 24/12/2026): as policies dessa
+  // tabela sao so para o papel anon — SELECT com a chave publishable
+  // retorna as 104 pautas, SELECT com o JWT do usuario (authenticated)
+  // retorna [] sem erro, e PATCH authenticated atualiza 0 linhas sem erro.
+  // Por isso ler/atualizar pautas_banco tenta a sessao e, se voltar vazio,
+  // repete com a chave publishable (anon), conferindo as linhas retornadas.
+  // Correcao definitiva: rodar supabase/pautas-banco-authenticated.sql.
+  // Aqui todo erro aparece na tela, nada falha em silencio.
   (function(){
     if (!cfgPautas) return;
     var CATS={'intus-hub':['News','Educacional','Meme','Entrega'],
@@ -2211,10 +2223,25 @@
         grid.appendChild(d);
       });
     }
+    function bancoHeaders(extra){
+      return Object.assign({apikey:SUPABASE_PUBLISHABLE_KEY,
+        Authorization:'Bearer '+SUPABASE_PUBLISHABLE_KEY,
+        'Content-Type':'application/json'},extra||{});
+    }
     async function patchPauta(p,body){
-      var r=await fetch(SUPABASE_URL+'/rest/v1/pautas_banco?url=eq.'+encodeURIComponent(p.url),
-        {method:'PATCH',headers:metaHeaders({Prefer:'return=minimal'}),body:JSON.stringify(body)});
-      if(!r.ok) throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,200));
+      var url=SUPABASE_URL+'/rest/v1/pautas_banco?url=eq.'+encodeURIComponent(p.url);
+      var tentativas=[metaHeaders({Prefer:'return=representation'}),
+                      bancoHeaders({Prefer:'return=representation'})];
+      var ultimoErro='';
+      for(var i=0;i<tentativas.length;i++){
+        var r=await fetch(url,{method:'PATCH',headers:tentativas[i],body:JSON.stringify(body)});
+        var corpo=await r.text();
+        if(!r.ok){ ultimoErro='HTTP '+r.status+' '+corpo.slice(0,200); continue; }
+        var linhas=[]; try{linhas=JSON.parse(corpo)}catch(e){}
+        if(linhas.length) return linhas[0];
+        ultimoErro='o banco nao confirmou a atualizacao (0 linhas; provavel RLS de pautas_banco sem policy para authenticated — rode supabase/pautas-banco-authenticated.sql)';
+      }
+      throw new Error(ultimoErro);
     }
     async function descartar(p){
       try{ await patchPauta(p,{status:'descartada'});
@@ -2275,13 +2302,29 @@
         var corpo=await r.text();
         if(!r.ok) throw new Error('HTTP '+r.status+' '+corpo.slice(0,300));
         var criado=[]; try{criado=JSON.parse(corpo)}catch(e){}
-        if(!criado.length) throw new Error('o item ja existia no calendario (mesma pauta) ou o banco nao confirmou a criacao');
-        try{ await patchPauta(p,{status:'produzida'}); p.status='produzida'; }
-        catch(e2){ p.status='produzida';
-          msg('Item criado no calendário em '+data.split('-').reverse().join('/')+', mas a pauta nao mudou para Produzidas no banco: '+e2.message,false); }
-        render(); fecharModal();
-        if($('bkMsg').className.indexOf('erro')<0)
-          msg('Item criado no calendário de '+cfgPautas.nome+' em '+data.split('-').reverse().join('/')+'. Pauta movida para Produzidas. Confira na aba Calendário nessa data.',true);
+        var jaExistia=false;
+        if(!criado.length){
+          // ignore-duplicates: pode ser retry da mesma pauta. Confere se o
+          // item existe em vez de duplicar ou falhar em silencio.
+          var q=await fetch(SUPABASE_URL+'/rest/v1/itens_trabalho?select=id,data&cliente=eq.'
+            +encodeURIComponent(slugPautas)+'&origem_id=eq.'+encodeURIComponent(item.origem_id),
+            {headers:metaHeaders()});
+          var existentes=q.ok?await q.json():[];
+          if(!existentes.length) throw new Error('o banco nao confirmou a criacao do item');
+          jaExistia=true;
+        }
+        try{ await patchPauta(p,{status:'produzida'}); }
+        catch(e2){
+          erro.textContent='O item '+(jaExistia?'ja estava':'foi criado')+' no calendário em '
+            +data.split('-').reverse().join('/')+', mas a pauta NAO mudou para Produzidas: '
+            +e2.message+'. Pode tentar de novo: nao duplica o item.';
+          erro.className='bk-msg erro';
+          btn.disabled=false; btn.textContent='Criar item no calendário';
+          return;
+        }
+        p.status='produzida'; render(); fecharModal();
+        msg((jaExistia?'Item ja existia':'Item criado')+' no calendário de '+cfgPautas.nome+' em '
+          +data.split('-').reverse().join('/')+'. Pauta movida para Produzidas. Confira na aba Calendário nessa data.',true);
         if(window.Calendario&&Calendario.reload) Calendario.reload();
       }catch(e){
         erro.textContent='Erro ao criar o item: '+e.message+'. A pauta continua em Ideias.';
@@ -2298,22 +2341,38 @@
     $('bkTabIdeias').onclick=function(){trocarTab('ideia')};
     $('bkTabProd').onclick=function(){trocarTab('produzida')};
     ['bkCat','bkFmt','bkTema','bkQ'].forEach(function(id){$(id).addEventListener('input',render)});
+    $('bkRetry').onclick=function(){ carregado=false; window.bkCarregar(); };
     window.bkCarregar=async function(){
       if(carregado) return; carregado=true;
+      $('bkRetry').style.display='none';
+      $('bkCount').textContent='Carregando pautas...';
       try{
-        var r=await fetch(SUPABASE_URL+'/rest/v1/pautas_banco?select=*&order=criado_em.desc&cliente=eq.'+encodeURIComponent(slugPautas),
-          {headers:metaHeaders()});
+        var urlBanco=SUPABASE_URL+'/rest/v1/pautas_banco?select=*&order=criado_em.desc&cliente=eq.'+encodeURIComponent(slugPautas);
+        var r=await fetch(urlBanco,{headers:metaHeaders()});
         if(!r.ok) throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,200));
         var rows=await r.json();
+        if(!rows.length){
+          // RLS pautas_banco so-anon: sessao retorna [] sem erro. Repete
+          // com a chave publishable antes de afirmar que esta vazio.
+          var r2=await fetch(urlBanco,{headers:bancoHeaders()});
+          if(!r2.ok) throw new Error('HTTP '+r2.status+' '+(await r2.text()).slice(0,200));
+          rows=await r2.json();
+        }
         items=rows.map(function(x){return Object.assign({},x,{theme:x.tema,fmt:x.formato,
           text_short:x.resumo_pt,text:x.legenda_original,
           status:x.status})})
           .filter(function(x){return x.status==='ideia'||x.status==='produzida'});
         popularTemas(); render();
+        if(!items.length){
+          var desc=$('pautasBancoDesc');
+          if(desc&&!cfgPautas.ativo) desc.textContent='— pautas escolhidas no radar e fichadas, prontas para virar material. Ainda vazio: entra em uso quando o radar ligar.';
+        }
       }catch(e){
         carregado=false;
-        $('bkCount').textContent='';
-        msg('Erro ao carregar o Banco de pautas: '+e.message,false);
+        $('bkCount').textContent='Nao consegui ler o Banco de pautas.';
+        $('bkGrid').innerHTML='';
+        $('bkRetry').style.display='';
+        msg('Erro ao carregar o Banco de pautas: '+e.message+' — isto NAO significa que o banco esta vazio.',false);
       }
     };
   })();
