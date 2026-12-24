@@ -1,6 +1,13 @@
 {
  "edicoes": [
   {
+   "data": "2026-12-24",
+   "arquivo": "pautas/2026-12-24.html",
+   "tema_top": "PARCIAL (créditos ScrapeCreators esgotados, 30/68 perfis) — Filme e jogo feitos com IA: StarCraft, GTA 6 e mundos 3D do GPT-Ada",
+   "posts": 63,
+   "perfis": 18
+  },
+  {
    "data": "2026-12-23",
    "arquivo": "pautas/2026-12-23.html",
    "tema_top": "Claude Opus 5.6, dia 2: o que já estão construindo com ele",
