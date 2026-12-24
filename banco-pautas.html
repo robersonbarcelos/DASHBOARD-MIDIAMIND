@@ -102,7 +102,38 @@ function render(){
   grid.appendChild(d);
  });
 }
-function produzir(url){const p=items.find(x=>x.url===url);if(p){p.status='produzida';save();patchRemote(url,{status:'produzida'});render();alert(EH_INTUS?'Pauta enviada para a produção do Diego e movida para Produzidas. (Protótipo: a ligação com o painel entra na versão final.)':'Pauta movida para Produzidas. (Protótipo: a ligação com o painel entra na versão final.)')}}
+let pmPauta=null;
+function produzir(url){const p=items.find(x=>x.url===url);if(!p)return;pmPauta=p;
+ const hoje=new Date();const pad=n=>String(n).padStart(2,'0');
+ document.getElementById('pmCliente').textContent=CFG_BANCO.nome+' · @'+(p.handle||'')+' · '+(p.origem||'');
+ document.getElementById('pmTitulo').value=p.titulo_pt||p.theme||'Pauta do Banco';
+ document.getElementById('pmData').value=hoje.getFullYear()+'-'+pad(hoje.getMonth()+1)+'-'+pad(hoje.getDate());
+ const fmt=(p.formato_sugerido||p.fmt||'').toLowerCase();
+ document.getElementById('pmFormato').value=fmt.includes('carrossel')?'carrossel':fmt.includes('reel')||fmt.includes('vídeo')||fmt.includes('video')?'reels':fmt.includes('estát')||fmt.includes('estat')?'estatico':fmt.includes('motion')?'motion':fmt.includes('artigo')?'artigo':fmt.includes('youtube')?'youtube':fmt.includes('tiktok')?'tiktok':fmt.includes('linkedin')?'linkedin':'carrossel';
+ document.getElementById('pmLink').value=p.url;
+ document.getElementById('pmInfo').value=[p.resumo_pt||p.text_short||'',p.leitura||'',(p.ganchos&&p.ganchos.length)?'Ganchos: '+p.ganchos.join(' | '):'',p.angulo?'Ângulo: '+p.angulo:'',p.formato_sugerido?'Formato sugerido: '+p.formato_sugerido:''].filter(Boolean).join('\n\n');
+ document.getElementById('pmExtra').value='';
+ const md=document.getElementById('prodModal');md.style.display='flex';
+}
+document.getElementById('pmCancelar').onclick=()=>{document.getElementById('prodModal').style.display='none';pmPauta=null};
+document.getElementById('prodModal').addEventListener('click',e=>{if(e.target.id==='prodModal'){e.target.style.display='none';pmPauta=null}});
+document.getElementById('pmConfirmar').onclick=async()=>{
+ if(!pmPauta)return;const p=pmPauta;
+ const data=document.getElementById('pmData').value;
+ if(!data){alert('Escolhe a data.');return}
+ const titulo=document.getElementById('pmTitulo').value.trim()||'Pauta do Banco';
+ const extra=document.getElementById('pmExtra').value.trim();
+ const item={cliente:SLUG_BANCO,tipo:'conteudo',titulo:titulo,data:data,status:'producao',formato:document.getElementById('pmFormato').value,area:'social',prioridade:'media',link_original:document.getElementById('pmLink').value.trim(),descricao:document.getElementById('pmInfo').value.trim()+(extra?'\n\nComplemento: '+extra:''),pendencias:['Produzir — pauta do Banco'],origem_id:'banco-'+SLUG_BANCO+'-'+(p.shortcode||p.url.split('/').filter(Boolean).pop())};
+ const btn=document.getElementById('pmConfirmar');btn.disabled=true;btn.textContent='Criando...';
+ try{
+  const r=await fetch('https://pgqpdjtandledmrgmych.supabase.co/rest/v1/itens_trabalho?on_conflict=cliente,origem_id',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates'},body:JSON.stringify(item)});
+  if(!r.ok&&r.status!==409)throw new Error('HTTP '+r.status);
+  p.status='produzida';save();patchRemote(p.url,{status:'produzida'});render();
+  document.getElementById('prodModal').style.display='none';pmPauta=null;
+  alert('Item criado no calendário de '+CFG_BANCO.nome+' em '+data.split('-').reverse().join('/')+'. Pauta movida para Produzidas.');
+ }catch(e){alert('Erro ao criar o item ('+e.message+'). A pauta continua em Ideias.')}
+ btn.disabled=false;btn.textContent='Criar item no calendário';
+};
 function descartar(url){items=items.filter(x=>x.url!==url);save();patchRemote(url,{status:'descartada'});render()}
 async function patchRemote(url,body){try{await fetch(SB+'?url=eq.'+encodeURIComponent(url),{method:'PATCH',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){}}
 function voltar(url){const p=items.find(x=>x.url===url);if(p){p.status='ideia';save();render()}}
@@ -110,4 +141,29 @@ document.getElementById('tabIdeias').onclick=e=>{tab='ideia';e.target.classList.
 document.getElementById('tabProd').onclick=e=>{tab='produzida';e.target.classList.add('on');document.getElementById('tabIdeias').classList.remove('on');render()};
 ['fCat','fFmt','fTema','q'].forEach(id=>document.getElementById(id).addEventListener('input',render));
 render();loadRemote();
-</script></body></html>
+</script>
+<div id="prodModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;align-items:center;justify-content:center;padding:16px">
+ <div style="background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:20px;font-family:Archivo,system-ui,sans-serif">
+  <h3 style="margin:0 0 4px;font-size:20px">Produzir pauta</h3>
+  <p id="pmCliente" style="margin:0 0 14px;color:#666;font-size:13px"></p>
+  <label style="font-size:13px;font-weight:700">Título do item</label>
+  <input id="pmTitulo" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin:4px 0 12px;box-sizing:border-box">
+  <label style="font-size:13px;font-weight:700">Data</label>
+  <input id="pmData" type="date" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin:4px 0 12px;box-sizing:border-box">
+  <label style="font-size:13px;font-weight:700">Formato</label>
+  <select id="pmFormato" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin:4px 0 12px;box-sizing:border-box">
+   <option value="carrossel">Carrossel</option><option value="reels">Vídeo / Reels</option><option value="estatico">Estático</option><option value="motion">Motion</option><option value="artigo">Artigo</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option><option value="linkedin">LinkedIn</option>
+  </select>
+  <label style="font-size:13px;font-weight:700">Link de referência</label>
+  <input id="pmLink" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin:4px 0 12px;box-sizing:border-box">
+  <label style="font-size:13px;font-weight:700">Informações da ficha (vai para a descrição)</label>
+  <textarea id="pmInfo" rows="6" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin:4px 0 12px;box-sizing:border-box"></textarea>
+  <label style="font-size:13px;font-weight:700">Complemento teu (opcional)</label>
+  <textarea id="pmExtra" rows="3" placeholder="Ex.: usar foto do Diego, CTA para o grupo, prazo..." style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin:4px 0 16px;box-sizing:border-box"></textarea>
+  <div style="display:flex;gap:10px">
+   <button id="pmCancelar" style="flex:1;padding:12px;border-radius:10px;border:1px solid #ddd;background:#fff;font-weight:700;cursor:pointer">Cancelar</button>
+   <button id="pmConfirmar" style="flex:2;padding:12px;border-radius:10px;border:0;background:#FF6B00;color:#fff;font-weight:700;cursor:pointer">Criar item no calendário</button>
+  </div>
+ </div>
+</div>
+</body></html>
